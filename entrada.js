@@ -5,7 +5,7 @@
  */
 const Entrada = {
   FIN: 7, solo: null, S: null,
-  VACIO: { paso: 0, moneda: "", tipo: "", cada: "", neto: "", hora: "", horas: "", dias: 5, prox: "", d1: "15", d2: "30", tengo: "", pagos: [], deudas: [] },
+  VACIO: { paso: 0, nombre: "", moneda: "", tipo: "", cada: "", neto: "", hora: "", horas: "", dias: 5, prox: "", d1: "15", d2: "30", tengo: "", pagos: [], deudas: [] },
   SUG: [["Casa", "mes"], ["Luz", "mes"], ["Agua", "mes"], ["Internet", "mes"], ["Teléfono", "mes"], ["Colegio", "mes"], ["Súper", "semana"], ["Transporte", "semana"]],
 
   num(s) { const n = Number(String(s == null ? "" : s).replace(/,/g, "").trim()); return isFinite(n) ? redondear(n) : NaN; },
@@ -59,6 +59,7 @@ const Entrada = {
     const h = hoy(), ahora = Almacen.ahora(), datos = this.datos(S);
     if (!Almacen.guardarDatos(datos)) return false;
     Almacen.guardarDineroInicial({ monto: this.num(S.tengo), fecha: h, momento: ahora });
+    if ((S.nombre || "").trim()) Almacen.guardar("avisosTel", { nombre: S.nombre.trim() });
     const n1 = [];
     S.pagos.forEach(p => {
       const nombre = p.n.trim(), monto = this.num(p.m), categoria = CATEGORIAS.includes(nombre) ? nombre : nombre === "Colegio" ? "Hijos" : "Otros";
@@ -113,7 +114,7 @@ const Entrada = {
 
   PASOS: [
     s => `<div class="en-hola">${Poses.cartera("bien")}</div><div class="en-cab"><h1>Que tu dinero te rinda</h1><p>Anota lo que entra y lo que sale. Rinde te dice cuánto puedes gastar sin quedarte corto.</p></div>
-      <p class="en-seg">Sin cuenta y sin correo. Tus datos se quedan en este teléfono.</p>`,
+      <p class="en-seg">Sin cuenta y sin correo. Tus datos se quedan en este teléfono.</p>${s.txt("en-nombre", s.S.nombre, "¿Cómo te llamas? (opcional)", "Tu nombre", 'maxlength="20"')}`,
     s => `<div class="en-cab"><h1>¿Con qué moneda manejas tu dinero?</h1><p>Toda la app usará esa.</p></div>${s.ops("moneda", [["DOP", "Peso dominicano", "RD$"], ["USD", "Dólar", "$"]])}`,
     s => `<div class="en-cab"><h1>¿Cómo te pagan?</h1><p>Con esto la app te muestra solo lo que necesitas.</p></div>${s.ops("tipo", [["fijo", "Sueldo fijo", "Siempre me llega casi lo mismo"], ["hora", "Por hora", "Depende de las horas que trabajo"], ["varia", "Varía", "Ventas, propinas, por mi cuenta"]])}`,
     s => s.S.tipo === "varia"
@@ -141,7 +142,7 @@ const Entrada = {
 
   leer() {
     const S = this.S, v = id => document.getElementById("en-" + id);
-    ["neto", "hora", "horas", "dias", "prox", "d1", "d2", "tengo"].forEach(k => { if (v(k)) S[k] = v(k).value; });
+    ["nombre", "neto", "hora", "horas", "dias", "prox", "d1", "d2", "tengo"].forEach(k => { if (v(k)) S[k] = v(k).value; });
     S.pagos.forEach((p, i) => { if (v("pm" + i)) p.m = v("pm" + i).value; if (v("pd" + i)) p.d = v("pd" + i).value; if (v("pn" + i)) p.n = v("pn" + i).value; });
     S.deudas.forEach((p, i) => { if (v("dn" + i)) { p.n = v("dn" + i).value; p.t = v("dt" + i).value; p.p = v("dp" + i).value; p.d = v("dd" + i).value; } });
     if (!this.solo) Almacen.guardar("entrada", S); // si cierras a la mitad, sigue donde ibas

@@ -6,7 +6,8 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 - **Para cualquiera.** Nada en el código es de la vida de una persona: todo lo personal es un dato que escribe quien la usa.
 - **Una sola moneda por persona**, a elegir al empezar: peso dominicano (RD$) o dólar.
 - **Todas las formas de cobrar:** cada semana, cada 2 semanas, 2 veces al mes, cada mes o variable. Si no cobra por hora, no ve nada de horas.
-- **Sin cuentas, sin servidor y sin sincronizar.** Todo queda en el teléfono. La página no puede conectarse a otros sitios (CSP `connect-src 'self'`).
+- **Sin cuentas y sin sincronizar.** Los datos quedan en el teléfono. La página solo puede conectarse al servidor de avisos (CSP `connect-src`), y solo si la persona prende las notificaciones.
+- **Notificaciones:** apagadas al empezar. Todo se configura: nombre, tono, dominicano, malas palabras, horas, frecuencia y motivos.
 - **Tu IA:** la app arma el texto, la persona lo lee completo, lo copia y lo pega en la IA que use. La app no lo envía.
 - **Tutoriales:** guía al empezar, botón "?" en cada pantalla y lecciones cortas con sus números.
 - **Personaje neutro:** la cartera azul (`Poses.cartera`).
@@ -29,6 +30,7 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 | `motor.js`, `estratega.js`, `consejero.js` | El consejero: Ahora, Estrategia, Oficina y topes |
 | `ia.js` | "Pregúntale a tu IA" |
 | `ayuda.js` | Guía, "?" y lecciones |
+| `avisosfono.js`, `frases.js`, `sw.js` | Notificaciones y lo que el consejero recuerda haber dicho |
 | `respaldo.js` | Archivo con contraseña (AES-GCM, PBKDF2), recuperar y borrar todo |
 | `piel*.js`, `piel.css` | El diseño. No calculan |
 | `local.js` | Reemplaza la sincronización: siempre dice que no hay |
@@ -38,6 +40,7 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 - `escala()` agranda redondeos y mínimos en pesos. No escribas cantidades fijas en dólares.
 - El pago de la casa se reconoce por el nombre (`Proyeccion.esCasa`). La clave interna del sobre es `renta`.
 - Una deuda con pago mensual ya está en la cuenta; lo que sobra solo la termina antes. `Proyeccion.planDeudas` y `Motor.repartir` siguen la misma regla.
+- **Al servidor de avisos solo van las horas y la dirección de avisos del teléfono.** Nunca nombre, montos ni textos: el teléfono escribe el aviso y `sw.js` lo muestra al llegar una señal vacía. Es el mismo servidor de la otra app; su código está allá (`servidor/avisos.js`). Si Rinde cambia de dirección web, hay que agregarla en `ORIGENES` de ese servidor.
 - El orden de los `<script>` importa: comparten nombres globales.
 
 ## Diseño
@@ -52,3 +55,4 @@ Negro y azul. Fondo `#070708`, tarjeta `#19191d` a `#0f0f11`, campo `#131316`, t
 | Versión | Qué se hizo |
 |---|---|
 | **1** | Primera versión |
+| **2** | Notificaciones en el teléfono, el consejero recuerda lo que mandó, nombre al empezar, ayuda y lección de avisos |

@@ -17,6 +17,9 @@
  *   pagosMovidos   fechas nuevas elegidas en "Mover este pago" (no son pagos)
  *   diasLibres     días que NO voy a trabajar (planeados, futuros): { id, desde, hasta, motivo }
  *   futuro         "Mi futuro": escenario y vista elegidos { escenario, vista }
+ *   avisosTel     ajustes de Notificaciones, con tu nombre (avisosfono.js)
+ *   consejeroDijo  lo que el consejero te mandó y qué contestaste
+ *   avisosAqui     avisos de este teléfono: { id secreto, on, enviado } (no va en el respaldo)
  *   notasConsejero tus notas para el consejero: { id, texto, creado, modificado }
  *   cierres        meses cuyo cierre ya viste (resumen.js, Cierre): { "2026-10": 1 }. Solo en este aparato
  *   acuerdos       bitácora de acuerdos y conversaciones por deuda (acuerdos.js): { id, deudaId, con, fecha, dijo, detalle,
@@ -87,7 +90,7 @@ const Almacen = {
   },
 
   // Se anota cuándo cambió cada dato (para que gane lo más reciente) y se avisa para subirlo.
-  CLAVES_SIN_SYNC: ["sync", "metaSync", "baseSync", "reemplazoSync", "config", "formato", "consejero"],
+  CLAVES_SIN_SYNC: ["sync", "metaSync", "baseSync", "reemplazoSync", "config", "formato", "consejero", "avisosAqui"],
   aplicandoSync: false,
 
   cambioParaSync(clave) {
@@ -583,6 +586,8 @@ const Almacen = {
       rentaCargosDesde: this.leer("rentaCargosDesde"),
       prioridad: this.leer("prioridad"),
       estratega: this.leer("estratega"),
+      avisosTel: this.leer("avisosTel"),
+      consejeroDijo: this.leerLista("consejeroDijo"),
       acuerdoRenta: this.leerLista("acuerdoRenta"),
       progreso: this.leer("progreso"),
       // Lo que solo vive en este aparato pero no debe perderse al restaurar
@@ -649,6 +654,8 @@ const Almacen = {
     else this.borrar("acuerdoSimulado");
     if (respaldo.prioridad) guardar("prioridad", respaldo.prioridad);
     else this.borrar("prioridad");
+    if (respaldo.avisosTel) guardar("avisosTel", respaldo.avisosTel);
+    if (respaldo.consejeroDijo) guardar("consejeroDijo", lista("consejeroDijo"));
     if (respaldo.estratega) guardar("estratega", respaldo.estratega); // un respaldo viejo no lo trae: se queda lo que hay
     if (respaldo.rentaCargosDesde) guardar("rentaCargosDesde", respaldo.rentaCargosDesde);
     else this.borrar("rentaCargosDesde");

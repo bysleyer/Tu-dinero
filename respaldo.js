@@ -2,7 +2,7 @@
  * RESPALDO
  * - Guardar (archivo con contraseña opcional, por el menú de compartir del teléfono) y recuperar.
  * - Avisos en Hoy: respaldo viejo y datos inventados.
- * Todo pasa por Almacen (almacen.js). Nada se envía a ningún servidor.
+ * Todo pasa por Almacen (almacen.js). Tus datos no se envían a ningún servidor.
  */
 const Respaldo = {
   DIAS_AVISO: 7,
@@ -44,14 +44,14 @@ const Respaldo = {
     const esNum = v => typeof v === "number" && isFinite(v);
     const hay = k => r[k] !== undefined && r[k] !== null;
     const listas = ["jornadas", "planeados", "cambiosDatos", "simulaciones", "diasLibres", "deudasPropias",
-      "pagosPropios", "recibos", "notasConsejero", "acuerdos", "acuerdoRenta", "planesDeuda"];
+      "pagosPropios", "recibos", "notasConsejero", "acuerdos", "acuerdoRenta", "planesDeuda", "consejeroDijo"];
     for (const k of listas) {
       if (!hay(k)) continue;
       if (!Array.isArray(r[k])) return `La clave "${k}" del respaldo debe ser una lista.`;
       if (r[k].some(x => !esObj(x))) return `La clave "${k}" del respaldo tiene elementos dañados (cada uno debe ser un registro).`;
     }
     const objetos = ["plan", "config", "futuro", "lineaTiempo", "escenarios", "dineroInicial", "revision",
-      "acuerdoSimulado", "prioridad", "estratega", "progreso", "pagosMovidos", "cierres", "avisosVistos", "dañados"];
+      "acuerdoSimulado", "prioridad", "estratega", "avisosTel", "progreso", "pagosMovidos", "cierres", "avisosVistos", "dañados"];
     for (const k of objetos) {
       if (hay(k) && !esObj(r[k])) return `La clave "${k}" del respaldo debe ser un registro, no ${Array.isArray(r[k]) ? "una lista" : "un valor suelto"}.`;
     }
@@ -415,10 +415,12 @@ const Respaldo = {
   // Borra lo inventado y abre la entrada
   async empezar() {
     if (!await preguntar("¿Empezar con tus datos?\nLos datos inventados se borran.", "Empezar", "Ahora no")) return;
+    if (typeof AvisosFono !== "undefined") await AvisosFono.olvida();
     Almacen.borrarTodo(); location.reload();
   },
   async borrarTodo() {
     if (!await preguntar("¿Borrar todos tus datos de este teléfono?\nNo se puede deshacer. Si los quieres conservar, haz antes un respaldo.", "Borrar todo", "Cancelar")) return;
+    if (typeof AvisosFono !== "undefined") await AvisosFono.olvida();
     Almacen.borrarTodo(); location.reload();
   },
 

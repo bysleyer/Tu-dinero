@@ -25,6 +25,7 @@ const Ayuda = {
     "pantalla-resumen": ["A dónde va", ["Suma tus gastos por categoría.", "<b>¿Cuadra?</b> compara la app con lo que de verdad tienes."]],
     "pantalla-plan": ["Plan y sobres", ["Un <b>sobre</b> marca dinero que ya tiene uso. No lo mueve de sitio.", "El <b>colchón</b> es para emergencias: empieza con una semana de gastos."]],
     "pantalla-consejero": ["Tu consejero", ["<b>Ahora:</b> si te va a faltar dinero, te da caminos con la cuenta hecha.", "<b>Estrategia:</b> en qué orden usar lo que te sobra.", "<b>Oficina:</b> lo que debe saber de ti, tus decisiones y tus topes.", "Lo simple lo contesta la app. Para lo demás, puedes preguntarle a tu propia IA."]],
+    "pantalla-avisosfono": ["Notificaciones", ["Rinde te avisa aunque no la abras: pagos, cobros y si te va a faltar dinero.", "En <b>Cómo te habla</b> eliges el tono. Toca <b>Otra frase</b> para oírlo y <b>Mándamelo</b> para probar.", "En <b>Ajustes</b> cambias las horas y cuántos avisos quieres, o los pausas.", "Tu nombre y tus montos no salen del teléfono: solo las horas y la dirección para avisarte."]],
     "pantalla-datosfijos": ["Datos fijos", ["Aquí cambias cómo y cuánto cobras, el súper, el transporte y la meta del colchón.", "Lo que cambies vale desde la fecha que elijas. Lo que ya pasó no se toca."]],
     "pantalla-respaldo": ["Respaldo", ["Tus datos solo están en este teléfono. Si lo pierdes o borras la app, se van.", "Guarda una copia cada semana en un lugar que no sea este teléfono."]]
   },
@@ -88,6 +89,8 @@ const Ayuda = {
     }],
     ia: ["Preguntarle a tu IA", "Qué ve y qué no", () => `<p>En <b>Tu consejero</b> puedes escribir una pregunta. Lo simple lo contesta la app. Para lo demás, arma un texto con tu situación y tú lo pegas en ChatGPT, Claude, Gemini o la que uses.</p>
       <ul class="ay-fi"><li><span>Rinde no manda nada<small>Tú copias y tú pegas</small></span></li><li><span>Lees todo antes<small>Lleva tus montos, pagos y deudas</small></span></li><li><span>Puede equivocarse<small>Compara lo que te diga con la app</small></span></li></ul>`],
+    avisos: ["Que te avise a tiempo", "Notificaciones a tu manera", () => `<p>Un pago que se olvida sale caro. Rinde te avisa antes, aunque no la abras.</p>
+      <ul class="ay-fi"><li><span>1. Instálala<small>En iPhone, desde Safari: Compartir y luego Agregar a inicio</small></span></li><li><span>2. Actívalas<small>Más, Notificaciones, Activar</small></span></li><li><span>3. Pruébalas<small>Toca “Mándamelo” y bloquea el teléfono</small></span></li></ul><button type="button" class="en-b en-w" data-ay-ir="avisosfono">Ir a Notificaciones</button>`],
     respaldo: ["Guarda una copia", "Para no perder tus datos", () => `<p>Nadie puede recuperar tus datos por ti: solo están en este teléfono. El respaldo es un archivo que guardas donde quieras.</p>
       <ul class="ay-fi"><li><span>1. Pon una contraseña<small>Si la olvidas, el archivo no se abre</small></span></li><li><span>2. Guárdalo fuera del teléfono<small>iCloud, Drive o un mensaje para ti</small></span></li><li><span>3. ¿Teléfono nuevo?<small>Toca “Ya tengo un respaldo” al empezar</small></span></li></ul><button type="button" class="en-b en-w" data-ay-ir="respaldo">Hacer un respaldo</button>`]
   },
