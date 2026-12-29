@@ -10,6 +10,8 @@
  *   movimientos  ingresos, gastos, pagos de deuda y ajustes
  *   plan         horas, porcentaje del colchón, sobres
  *   revision     último "dinero que tengo hoy"
+ *   cuentas      cuentas y tarjetas (cuentas.js explica cada campo). Sin ellas, todo el dinero es uno solo
+ *   cuentasUltima  la última cuenta que elegiste para gastar, cobrar o pagar: { gasto: id, ... }
  *   jornadas     días trabajados (fecha y horas). No son dinero.
  *   lineaTiempo  "Dinero que tengo hoy" de la pantalla ¿Me alcanza?
  *   escenarios   montos de "¿Y si cobro...?" (menos, esperado, más, % colchón)
@@ -37,7 +39,7 @@ const Almacen = {
 
   // Versión del formato de datos. Súbela si cambia la forma de guardar algo
   // y agrega el cambio en migrar().
-  VERSION_FORMATO: 4,
+  VERSION_FORMATO: 5,
 
   // ---------- Funciones básicas ----------
   leer(clave) {
@@ -566,6 +568,8 @@ const Almacen = {
       movimientos: this.leerTodosLosMovimientos(),
       plan: this.leerPlan(),
       revision: this.leerRevision(),
+      cuentas: this.leerLista("cuentas"),
+      cuentasUltima: this.leer("cuentasUltima"),
       jornadas: this.leerTodasLasJornadas(),
       lineaTiempo: this.leerLineaTiempo(),
       escenarios: this.leerEscenarios(),
@@ -629,6 +633,8 @@ const Almacen = {
     try {
     guardar("movimientos", lista("movimientos"));
     guardar("plan", respaldo.plan || {});
+    guardar("cuentas", lista("cuentas")); // un respaldo de antes de la v6 no las trae: queda todo junto, como estaba ese día
+    if (respaldo.cuentasUltima) guardar("cuentasUltima", respaldo.cuentasUltima); else this.borrar("cuentasUltima");
     guardar("jornadas", lista("jornadas"));
     if (respaldo.lineaTiempo) guardar("lineaTiempo", respaldo.lineaTiempo);
     else this.borrar("lineaTiempo");

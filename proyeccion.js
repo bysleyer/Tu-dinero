@@ -84,9 +84,7 @@ const Proyeccion = {
 
   // Gastos de Súper ya registrados que cuentan en "Dinero que tengo hoy" (los mismos que usa Dinero.actual)
   gastosDeComida() {
-    const di = Almacen.leerDineroInicial();
-    const desde = di ? di.momento : "";
-    return Almacen.leerMovimientos().filter(m => m.tipo === "gasto" && esComida(m.categoria) && (!desde || m.creado > desde) && !m.incluidoEnCorreccion);
+    return Almacen.leerMovimientos().filter(m => m.tipo === "gasto" && esComida(m.categoria) && Dinero.cuenta(m));
   },
 
   // ---------- Transporte: días que se reservan ----------
@@ -125,9 +123,8 @@ const Proyeccion = {
     const i = Jornadas.diasEntre(lunes, hoyClave);
     const hoyCuenta = this.diaConTransporte(hoyClave, i, n, jornadas);
     const cerrado = Almacen.leerPlan().transporteCerradoEl === hoyClave;
-    const di = Almacen.leerDineroInicial(), desdeMov = di ? di.momento : "";
     const gastadoHoy = redondear(Almacen.leerMovimientos()
-      .filter(m => m.tipo === "gasto" && m.categoria === "Transporte" && m.fecha === hoyClave && (!desdeMov || m.creado > desdeMov) && !m.incluidoEnCorreccion)
+      .filter(m => m.tipo === "gasto" && m.categoria === "Transporte" && m.fecha === hoyClave && Dinero.cuenta(m))
       .reduce((x, m) => x + m.monto, 0));
     const restoHoy = hoyCuenta && !cerrado ? redondear(Math.max(0, t.porDia - gastadoHoy)) : 0;
     const diasFuturos = this.diasTransporte(lunes, n, Jornadas.sumarDias(hoyClave, 1));
@@ -284,7 +281,7 @@ const Proyeccion = {
         vencidoDesde: vencido ? item.fecha : null,
         nombre: item.planeado ? `${item.nombre} (planeado)` : vencido ? `${item.nombre} (vencido)` : item.nombre,
         detalle: pendientes.length > 1 ? pendientes.map(p => dinero(p.monto)).join(" + ") : "",
-        monto: -pendiente, movido: item.movido || null, claveMov: item.claveMov, inmediato: !!item.inmediato, deudaId: item.deudaId || null,
+        monto: -pendiente, movido: item.movido || null, claveMov: item.claveMov, inmediato: !!item.inmediato, deudaId: item.deudaId || null, ...(item.id === "tarjeta" ? { viejo: item.viejo, compras: item.compras } : {}),
         planeado: !!item.planeado });
     });
     // líneas que solo se simulan (ej.: un préstamo); no se guardan en ningún lado
@@ -397,8 +394,8 @@ const Proyeccion = {
     // la cuenta alcanza) y lo que sobra solo la termina antes. Es la misma regla que Motor.repartir (la Estrategia del consejero).
     const diasPr = Object.keys(pr.porDia).sort(), pagosPlan = {};
     Object.keys(saldos).forEach(id => {
-      pagosPlan[id] = pr.lineas.filter(l => l.id === "plandeuda" && l.deudaId === id)
-        .map(l => ({ fecha: diasPr.find(f => f >= l.fecha && pr.porDia[f].saldoFin >= -0.005) || null, monto: -l.monto })).filter(p => p.fecha);
+      pagosPlan[id] = pr.lineas.filter(l => (l.id === "plandeuda" || l.id === "tarjeta") && l.deudaId === id)
+        .map(l => ({ fecha: diasPr.find(f => f >= l.fecha && pr.porDia[f].saldoFin >= -0.005) || null, monto: l.id === "tarjeta" ? l.viejo : -l.monto })).filter(p => p.fecha && p.monto > 0.005);
     });
     // simular que una deuda baja (ej.: pagarla con un préstamo)
     Object.entries(opciones.deudaAjustes || {}).forEach(([id, cambio]) => {
@@ -447,10 +444,18 @@ const Proyeccion = {
       });
     });
     alDia(diasPr[diasPr.length - 1]);
+    // Una tarjeta queda en cero cuando además pagas las compras que ya hiciste con ella
+    Cuentas.tarjetas().forEach(c => {
+      if (!(c.id in saldos)) ceros[c.id] = "ya";
+      if (!(c.id in ceros)) return;
+      const u = pr.lineas.filter(l => l.id === "tarjeta" && l.deudaId === c.id && l.compras > 0.005).pop(); if (!u) return;
+      const f = diasPr.find(x => x >= u.fecha && pr.porDia[x].saldoFin >= -0.005);
+      if (!f) delete ceros[c.id]; else if (ceros[c.id] === "ya" || ceros[c.id] < f) ceros[c.id] = f;
+    });
     r.ceros = ceros;
     // Las deudas a las que elegiste NO aportar (Mi aporte) no cuentan para tu día de libertad: se avisa cuáles
     const sinAportar = Plan.aporte().excluidas;
-    const cuentan = Object.keys(saldos).filter(id => !sinAportar.includes(id));
+    const cuentan = [...new Set([...Object.keys(saldos), ...Cuentas.tarjetas().map(c => c.id)])].filter(id => !sinAportar.includes(id));
     const fechasQueCuentan = Object.entries(ceros).filter(([id]) => !sinAportar.includes(id)).map(([, f]) => f);
     r.sinContar = Object.keys(saldos).filter(id => sinAportar.includes(id) && saldos[id] > 0.005);
     r.libre = cuentan.every(id => id in ceros) && fechasQueCuentan.every(x => x)

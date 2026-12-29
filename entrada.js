@@ -5,7 +5,8 @@
  */
 const Entrada = {
   FIN: 7, solo: null, S: null,
-  VACIO: { paso: 0, nombre: "", moneda: "", tipo: "", cada: "", neto: "", hora: "", horas: "", dias: 5, prox: "", d1: "15", d2: "30", tengo: "", pagos: [], deudas: [] },
+  VACIO: { paso: 0, nombre: "", moneda: "", tipo: "", cada: "", neto: "", hora: "", horas: "", dias: 5, prox: "", d1: "15", d2: "30", tengo: "", sep: false, ctas: [], pagos: [], deudas: [] },
+  CTAS: [["efectivo", "Efectivo"], ["banco", "Banco"], ["ahorro", "Ahorros"]], // lo que se ofrece al separar; se cambia el nombre después
   SUG: [["Casa", "mes"], ["Luz", "mes"], ["Agua", "mes"], ["Internet", "mes"], ["Teléfono", "mes"], ["Colegio", "mes"], ["Súper", "semana"], ["Transporte", "semana"]],
 
   num(s) { const n = Number(String(s == null ? "" : s).replace(/,/g, "").trim()); return isFinite(n) ? redondear(n) : NaN; },
@@ -55,10 +56,21 @@ const Entrada = {
     };
   },
 
+  // Las cuentas con algo escrito (0 también vale). Lo vacío no se crea
+  ctas(S = this.S) { return S.sep ? S.ctas.filter(c => String(c.m).trim() !== "") : []; },
+  tengo(S = this.S) { return S.sep ? redondear(this.ctas(S).filter(c => c.t !== "ahorro").reduce((s, c) => s + (this.num(c.m) || 0), 0)) : this.num(S.tengo); },
+  guardarCuentas(S, h, ahora) {
+    const l = this.ctas(S), tc = S.deudas.filter(d => d.tc); if (!l.length && !tc.length) return;
+    const pr = l.find(c => c.t === "banco") || l.find(c => c.t !== "ahorro"), base = { momento: ahora, desde: h };
+    if (pr) l.forEach(c => Cuentas.guardar({ nombre: c.n.trim(), tipo: c.t, enTengo: c.t !== "ahorro", principal: c === pr, base: this.num(c.m), ...base })); else Cuentas.estrenar("");
+    tc.forEach(d => Cuentas.guardar({ nombre: d.n.trim(), tipo: "credito", pago: Number(d.d), corte: Number(d.c) || null, pagoViejo: this.num(d.p) || 0, limite: 0, base: this.num(d.t) || 0, ...base }));
+  },
+
   guardar(S = this.S) {
     const h = hoy(), ahora = Almacen.ahora(), datos = this.datos(S);
     if (!Almacen.guardarDatos(datos)) return false;
-    Almacen.guardarDineroInicial({ monto: this.num(S.tengo), fecha: h, momento: ahora });
+    Almacen.guardarDineroInicial({ monto: this.tengo(S), fecha: h, momento: ahora });
+    this.guardarCuentas(S, h, ahora);
     if ((S.nombre || "").trim()) Almacen.guardar("avisosTel", { nombre: S.nombre.trim() });
     const n1 = [];
     S.pagos.forEach(p => {
@@ -75,7 +87,7 @@ const Entrada = {
       }
     });
     if (n1.length) Almacen.guardar("prioridad", { n1: [...n1, "transporte", "comida"] });
-    S.deudas.forEach((d, i) => {
+    S.deudas.filter(d => !d.tc).forEach((d, i) => {
       const x = Almacen.guardarDeudaPropia({ nombre: d.n.trim(), monto: this.num(d.t), prioridad: i + 1 }), cuota = this.num(d.p);
       if (cuota > 0) {
         let f = h; while (!Cobro._delMes(f, Number(d.d))) f = Jornadas.sumarDias(f, 1);
@@ -97,12 +109,12 @@ const Entrada = {
   ejemplo(m) {
     const S = { ...JSON.parse(JSON.stringify(this.VACIO)), ejemplo: true, moneda: m };
     Object.assign(S, m === "USD"
-      ? { tipo: "hora", cada: "dos", neto: "1450", hora: "22", horas: "40", prox: Jornadas.sumarDias(hoy(), 4), tengo: "1180",
+      ? { tipo: "hora", cada: "dos", neto: "1450", hora: "22", horas: "40", prox: Jornadas.sumarDias(hoy(), 4), tengo: "1180", sep: true, ctas: [{ t: "efectivo", n: "Efectivo", m: "130" }, { t: "banco", n: "Banco", m: "1050" }, { t: "ahorro", n: "Ahorros", m: "300" }],
           pagos: [{ n: "Casa", c: "mes", m: "950", d: "1" }, { n: "Luz", c: "mes", m: "85", d: "14" }, { n: "Teléfono", c: "mes", m: "60", d: "20" }, { n: "Súper", c: "semana", m: "110" }],
-          deudas: [{ n: "Tarjeta", t: "1900", p: "75", d: "22" }] }
-      : { tipo: "fijo", cada: "quin", neto: "16500", tengo: "14300",
+          deudas: [{ n: "Visa", tc: true, t: "1900", p: "75", d: "22", c: "2" }] }
+      : { tipo: "fijo", cada: "quin", neto: "16500", tengo: "14300", sep: true, ctas: [{ t: "efectivo", n: "Efectivo", m: "1500" }, { t: "banco", n: "Banco", m: "12800" }, { t: "ahorro", n: "Ahorros", m: "3000" }],
           pagos: [{ n: "Casa", c: "mes", m: "9000", d: "30" }, { n: "Luz", c: "mes", m: "1850", d: "12" }, { n: "Internet", c: "mes", m: "1500", d: "20" }, { n: "Súper", c: "semana", m: "2400" }, { n: "Transporte", c: "semana", m: "600" }],
-          deudas: [{ n: "Tarjeta", t: "18000", p: "1500", d: "22" }, { n: "Un primo", t: "5000", p: "1000", d: "5" }] });
+          deudas: [{ n: "Visa", tc: true, t: "18000", p: "1500", d: "22", c: "2" }, { n: "Un primo", t: "5000", p: "1000", d: "5" }] });
     return S;
   },
 
@@ -125,25 +137,36 @@ const Entrada = {
         <p class="en-nota">Si trabajas más o menos horas, la app ajusta tu próximo cobro.</p>` : ""}
       ${S.cada === "quin" ? `<div class="en-dos">${s.txt("en-d1", S.d1, "Primer día", "15", 'inputmode="numeric"')}${s.txt("en-d2", S.d2, "Segundo día", "30", 'inputmode="numeric"')}</div>`
         : `<label class="en-ca"><span>¿Cuándo es tu próximo cobro?</span><span class="en-fecha"><input id="en-prox" type="date" required min="${Jornadas.sumarDias(hoy(), 1)}" value="${escapar(S.prox)}"><i aria-hidden="true">Elige el día</i></span></label>`}`; },
-    s => `<div class="en-cab"><h1>¿Cuánto dinero tienes hoy?</h1><p>Suma lo del banco y el efectivo. No tiene que ser exacto: se corrige después.</p></div>${s.din("en-tengo", s.S.tengo, "Tengo", 1)}`,
+    s => `<div class="en-cab"><h1>¿Cuánto dinero tienes hoy?</h1><p>No tiene que ser exacto: se corrige después.</p></div>
+      <div class="en-ch" role="group" aria-label="Cómo lo anotas"><button type="button" data-en-sep="0" aria-pressed="${!s.S.sep}">Todo junto</button><button type="button" data-en-sep="1" aria-pressed="${!!s.S.sep}">Separado por cuenta</button></div>
+      ${s.S.sep ? `<p class="en-nota">Llena solo las que tengas. Después puedes agregar más o cambiarles el nombre.</p>${s.S.ctas.map((c, i) => `${c.o ? `<div class="en-dos">${s.txt("en-cn" + i, c.n, "Otra cuenta", "Ej.: otro banco", 'maxlength="24"')}${s.din("en-cm" + i, c.m, "Cuánto hay")}</div>` : s.din("en-cm" + i, c.m, { efectivo: "En efectivo", banco: "En el banco", ahorro: "Ahorros (aparte: no se cuentan para gastar)" }[c.t])}`).join("")}
+        <button type="button" class="en-b en-w" data-en-cta>+ Otra cuenta</button><p class="en-nota" id="en-suma">${s.suma()}</p>` : `<p class="en-nota">Suma lo del banco y el efectivo.</p>${s.din("en-tengo", s.S.tengo, "Tengo", 1)}`}`,
     s => `<div class="en-cab"><h1>¿Qué pagas siempre?</h1><p>Toca solo lo que tengas. Si no pagas casa o luz, no lo pongas.</p></div>
       <div class="en-ch">${s.SUG.filter(([n]) => !s.S.pagos.some(p => p.n === n && !p.o)).map(([n, c]) => `<button type="button" data-en-mas="${n}" data-c="${c}">+ ${n}</button>`).join("")}<button type="button" data-en-mas="" data-c="mes">+ Otro</button></div>
       ${s.S.pagos.map((p, i) => `<section class="en-ta"><div class="en-li"><h2>${escapar(p.o ? "Otro pago" : p.n)}</h2><button type="button" data-en-quita="pagos" data-i="${i}" aria-label="Quitar ${escapar(p.n || "este pago")}">Quitar</button></div>
         ${p.o ? s.txt("en-pn" + i, p.n, "Nombre", "Ej.: gimnasio", 'maxlength="40"') : ""}
         <div class="en-ch"><button type="button" data-en-cada="mes" data-i="${i}" aria-pressed="${p.c === "mes"}">Cada mes</button><button type="button" data-en-cada="semana" data-i="${i}" aria-pressed="${p.c === "semana"}">Cada semana</button></div>
         <div class="${p.c === "mes" ? "en-dos" : ""}">${s.din("en-pm" + i, p.m, "Monto")}${p.c === "mes" ? s.txt("en-pd" + i, p.d, "Día que vence", "1 a 31", 'inputmode="numeric"') : ""}</div></section>`).join("")}`,
-    s => `<div class="en-cab"><h1>¿Debes dinero?</h1><p>Tarjetas, préstamos o a una persona. Si no debes, sigue adelante.</p></div>
-      ${s.S.deudas.map((p, i) => `<section class="en-ta"><div class="en-li"><h2>Deuda</h2><button type="button" data-en-quita="deudas" data-i="${i}" aria-label="Quitar esta deuda">Quitar</button></div>
-        ${s.txt("en-dn" + i, p.n, "¿A quién o qué?", "Ej.: tarjeta", 'maxlength="40"')}${s.din("en-dt" + i, p.t, "Cuánto debes en total")}
+    s => `<div class="en-cab"><h1>¿Tienes tarjetas de crédito o deudas?</h1><p>La tarjeta agrégala aunque hoy no debas nada. Si no tienes, sigue adelante.</p></div>
+      ${s.S.deudas.map((p, i) => p.tc ? `<section class="en-ta"><div class="en-li"><h2>Tarjeta de crédito</h2><button type="button" data-en-quita="deudas" data-i="${i}" aria-label="Quitar esta tarjeta">Quitar</button></div>
+        ${s.txt("en-dn" + i, p.n, "Un nombre para reconocerla", "Ej.: Visa azul", 'maxlength="24"')}
+        <div class="en-dos">${s.txt("en-dd" + i, p.d, "La pagas el día", "1 a 31", 'inputmode="numeric"')}${s.txt("en-dc" + i, p.c || "", "Corta el día (opcional)", "1 a 31", 'inputmode="numeric"')}</div>
+        <div class="en-dos">${s.din("en-dt" + i, p.t, "Lo que debes hoy")}${s.din("en-dp" + i, p.p, "Le pagas al mes")}</div>
+        <p class="en-nota">El corte es el día que el banco cierra la cuenta del mes. Nunca te pedimos el número, la clave ni el código.</p></section>` : `<section class="en-ta"><div class="en-li"><h2>Deuda</h2><button type="button" data-en-quita="deudas" data-i="${i}" aria-label="Quitar esta deuda">Quitar</button></div>
+        ${s.txt("en-dn" + i, p.n, "¿A quién o qué?", "Ej.: préstamo", 'maxlength="40"')}${s.din("en-dt" + i, p.t, "Cuánto debes en total")}
         <div class="en-dos">${s.din("en-dp" + i, p.p, "Pagas al mes")}${s.txt("en-dd" + i, p.d, "Día que vence", "1 a 31", 'inputmode="numeric"')}</div></section>`).join("")}
-      <button type="button" class="en-b en-w" data-en-deuda>+ Agregar una deuda</button>`
+      <button type="button" class="en-b en-w" data-en-deuda="tc">+ Agregar una tarjeta de crédito</button><button type="button" class="en-b en-w" data-en-deuda>+ Agregar otra deuda</button>`
   ],
+
+  suma() { const n = this.tengo(); return n > 0 ? `Tienes ${this.signo()}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} para usar` : ""; },
 
   leer() {
     const S = this.S, v = id => document.getElementById("en-" + id);
     ["nombre", "neto", "hora", "horas", "dias", "prox", "d1", "d2", "tengo"].forEach(k => { if (v(k)) S[k] = v(k).value; });
     S.pagos.forEach((p, i) => { if (v("pm" + i)) p.m = v("pm" + i).value; if (v("pd" + i)) p.d = v("pd" + i).value; if (v("pn" + i)) p.n = v("pn" + i).value; });
-    S.deudas.forEach((p, i) => { if (v("dn" + i)) { p.n = v("dn" + i).value; p.t = v("dt" + i).value; p.p = v("dp" + i).value; p.d = v("dd" + i).value; } });
+    S.deudas.forEach((p, i) => { if (v("dn" + i)) { p.n = v("dn" + i).value; p.t = v("dt" + i).value; p.p = v("dp" + i).value; p.d = v("dd" + i).value; if (p.tc) p.c = v("dc" + i).value; } });
+    S.ctas.forEach((c, i) => { if (v("cm" + i)) c.m = v("cm" + i).value; if (v("cn" + i)) c.n = v("cn" + i).value; });
+    if ($("en-suma")) $("en-suma").textContent = this.suma();
     if (!this.solo) Almacen.guardar("entrada", S); // si cierras a la mitad, sigue donde ibas
   },
 
@@ -165,9 +188,24 @@ const Entrada = {
       if (!(S.prox > hoy())) return "Elige una fecha desde mañana.";
       if (Jornadas.diasEntre(hoy(), S.prox) > { semana: 7, dos: 14, mes: 31 }[S.cada]) return `Si cobras ${Cobro.NOMBRES[S.cada]}, tu próximo cobro no puede estar tan lejos.`;
     }
-    if (n === 5 && (String(S.tengo).trim() === "" || mal(S.tengo, 1))) return "Escribe cuánto tienes. Si no tienes nada, pon 0.";
+    const repite = l => l.map(x => x.trim().toLowerCase()).find((x, i, t) => x && t.indexOf(x) !== i);
+    if (n === 5 && S.sep) {
+      const l = this.ctas(); if (!l.some(c => c.t !== "ahorro")) return "Escribe cuánto hay en efectivo o en el banco. Si no tienes nada, pon 0.";
+      for (const c of l) { if (!c.n.trim()) return "Ponle nombre a la otra cuenta."; if (mal(c.m, 1)) return `Escribe con números lo que hay en ${c.n}.`; }
+      if (repite(l.map(c => c.n))) return "Dos cuentas tienen el mismo nombre. Cámbiale el nombre a una.";
+    }
+    if (n === 5 && !S.sep && (String(S.tengo).trim() === "" || mal(S.tengo, 1))) return "Escribe cuánto tienes. Si no tienes nada, pon 0.";
     if (n === 6) for (const p of S.pagos) { if (!p.n.trim()) return "Ponle nombre a cada pago."; if (mal(p.m)) return `Falta el monto de ${p.n}.`; if (p.c === "mes" && !this.dia(p.d)) return `¿Qué día vence ${p.n}? Del 1 al 31.`; }
+    if (n === 7 && repite([...this.ctas(), ...S.deudas.filter(d => d.tc)].map(x => x.n))) return "Ponle a la tarjeta un nombre distinto al de tus cuentas y otras tarjetas.";
     if (n === 7) for (const p of S.deudas) {
+      if (p.tc) {
+        if (!p.n.trim()) return "Ponle un nombre a la tarjeta.";
+        if (!this.dia(p.d)) return `¿Qué día pagas ${p.n}? Del 1 al 31.`;
+        if (String(p.c || "").trim() !== "" && !this.dia(p.c)) return `El corte de ${p.n} es un día, del 1 al 31. Si no lo sabes, déjalo vacío.`;
+        if (String(p.t).trim() !== "" && mal(p.t, 1)) return `Escribe con números lo que debes en ${p.n}.`;
+        if (this.num(p.t) > 0 && mal(p.p)) return `¿Cuánto le pagas al mes a lo que debes en ${p.n}?`;
+        continue;
+      }
       if (!p.n.trim() || mal(p.t)) return "Escribe a quién le debes y cuánto.";
       if (String(p.p).trim() !== "" && mal(p.p, 1)) return `Revisa lo que pagas al mes en ${p.n}.`;
       if (this.num(p.p) > 0 && !this.dia(p.d)) return `¿Qué día vence ${p.n}? Del 1 al 31.`;
@@ -229,7 +267,9 @@ const Entrada = {
       else if (h("enResp")) this.caja("resp");
       else if (h("enEjm")) { if (this.guardar(this.ejemplo(d.enEjm))) location.reload(); else $("en-error").textContent = "No se pudo guardar en este teléfono."; }
       else if (h("enMas")) { this.leer(); S.pagos.push({ n: d.enMas, o: !d.enMas, c: d.c, m: "", d: "" }); this.pinta(); foco((d.enMas ? "en-pm" : "en-pn") + (S.pagos.length - 1)); }
-      else if (h("enDeuda")) { this.leer(); S.deudas.push({ n: "", t: "", p: "", d: "" }); this.pinta(); foco("en-dn" + (S.deudas.length - 1)); }
+      else if (h("enSep")) { this.leer(); S.sep = d.enSep === "1"; if (S.sep && !S.ctas.length) S.ctas = this.CTAS.map(([t, n]) => ({ t, n, m: t === "banco" ? S.tengo : "" })); this.leer(); this.pinta(); P.querySelector(`[data-en-sep="${d.enSep}"]`).focus(); }
+      else if (h("enCta")) { this.leer(); S.ctas.push({ t: "banco", n: "", m: "", o: 1 }); this.pinta(); foco("en-cn" + (S.ctas.length - 1)); }
+      else if (h("enDeuda")) { this.leer(); S.deudas.push({ n: "", t: "", p: "", d: "", ...(d.enDeuda ? { tc: true, c: "" } : {}) }); this.pinta(); foco("en-dn" + (S.deudas.length - 1)); }
       else if (h("enQuita")) { this.leer(); S[d.enQuita].splice(Number(d.i), 1); this.pinta(); this.leer(); }
       else if (h("enCada")) { this.leer(); S.pagos[Number(d.i)].c = d.enCada; this.pinta(); }
     });

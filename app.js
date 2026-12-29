@@ -52,7 +52,7 @@ const $ = id => document.getElementById(id);
 
 // Versión de la app: se muestra al final de la pantalla principal para saber si ya se actualizó.
 // Súbela en cada cambio, junto con CACHE en sw.js (mismo número).
-const VERSION_APP = { numero: 5, fecha: "29 dic 2026" };
+const VERSION_APP = { numero: 6, fecha: "29 dic 2026" };
 
 // Ingreso de tipo "cheque" (el pago del trabajo). Los "Otro ingreso" no cuentan como cheque.
 // Los ingresos viejos sin tipo se toman como cheque.
@@ -149,9 +149,15 @@ const Datos = {
     t.monto = redondear(t.porDia * t.diasPorSemana);
   },
 
+  // Sin las que ahora son una tarjeta (cuentas.js): esas se cuentan en la tarjeta
   deudas() {
-    return this.actual.deudasAtrasadas;
+    const q = Cuentas.tarjetas().map(c => c.deudaId).filter(Boolean);
+    return q.length ? this.actual.deudasAtrasadas.filter(d => !q.includes(d.id)) : this.actual.deudasAtrasadas;
   },
+  deudasDeAntes() { return this.actual.deudasAtrasadas; },
+  // Las deudas y las tarjetas, juntas: para saber cuánto debes y cuándo terminas
+  todoLoQueDebes() { return [...this.deudas(), ...Cuentas.comoDeudas()]; },
+  nombreDeuda(id) { return (this.todoLoQueDebes().find(d => d.id === id) || {}).nombre || id; },
 
   claveDe(d) {
     const p = n => String(n).padStart(2, "0");
@@ -179,10 +185,10 @@ const Datos = {
 
   saldoDeudaVista(deudaId) { return this.saldoDeuda(deudaId); },
   // Lo que se reparte con lo que sobra
-  saldoReparto(deudaId) { return this.saldoDeuda(deudaId); },
+  saldoReparto(deudaId) { const c = Cuentas.de(deudaId); return c ? Cuentas.viejo(c) : this.saldoDeuda(deudaId); },
 
   deudaTotal() {
-    return redondear(this.deudas().reduce((s, d) => s + Math.max(0, this.saldoDeudaVista(d.id)), 0));
+    return redondear(this.deudas().reduce((s, d) => s + Math.max(0, this.saldoDeudaVista(d.id)), 0) + Cuentas.debo());
   }
 };
 
@@ -583,13 +589,15 @@ async function guardarFormulario(evento) {
       else if (!acepto) return; // "Volver a revisarlo": el formulario sigue abierto
     }
   }
+  if ($("f-cuenta")) Cuentas.poner(mov, $("f-cuenta").value);
   // ¿Ya estaba dentro de lo que contaste al corregir tu dinero? Así no se cuenta dos veces.
-  const inicial = ["ingreso", "gasto", "pagoDeuda"].includes(mov.tipo) && Dinero.podriaEstarIncluido(mov.fecha);
+  const inicial = ["ingreso", "gasto", "pagoDeuda"].includes(mov.tipo) && Dinero.podriaEstarIncluido(mov.fecha, mov);
   const textoInicial = inicial ? (() => {
     const cuando = new Date(inicial.momento).toLocaleString("es", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
-    return `Corregiste tu dinero el ${cuando} a ${dinero(inicial.monto)}.\n` +
+    const c = inicial.cuenta, cr = c && c.tipo === "credito";
+    return (!c ? `Corregiste tu dinero el ${cuando} a ${dinero(inicial.monto)}.\n` : cr ? `Agregaste ${c.nombre} el ${cuando}, debiendo ${dinero(inicial.monto)}.\n` : `El ${cuando} dijiste que en ${c.nombre} había ${dinero(inicial.monto)}.\n`) +
       `Este ${{ ingreso: "ingreso", gasto: "gasto", pagoDeuda: "pago" }[mov.tipo]} es del ${fechaCorta(mov.fecha)}: ¿ya estaba incluido en ese número?\n` +
-      "Si sí, se guarda en tu historial pero no se vuelve a contar en tu dinero.";
+      `Si sí, se guarda en tu historial pero no se vuelve a contar en ${cr ? "lo que debes" : "tu dinero"}.`;
   })() : "";
   // Tu consejero: si el gasto se pasa de una regla, pide la razón (y la pregunta de arriba va en el mismo paso)
   const rotas = typeof Vigilante !== "undefined" && mov.tipo === "gasto" ? Vigilante.revisar(mov) : [];
@@ -677,6 +685,7 @@ function editarMovimiento(id, valores) {
 
 // Guarda un movimiento ya validado (lo usan el formulario y los registros rápidos)
 function registrarMovimiento(mov) {
+  Cuentas.poner(mov);
   // Pago a la casa: se descuenta del sobre de casa
   const descuentoRenta = Plan.cuantoDescontarDeRenta(mov);
   if (descuentoRenta > 0) mov.descontadoSobreRenta = descuentoRenta;
@@ -696,10 +705,11 @@ function registrarMovimiento(mov) {
 
 function textoGuardado(mov) {
   const m = dineroCorto(mov.monto);
-  if (mov.tipo === "gasto") return `Guardado: ${m} en ${mov.categoria || "gastos"}${consecuenciaGasto(mov)}`;
+  const c = Cuentas.de(mov.cuenta), con = c && c.tipo === "credito" && !mov.incluidoEnCorreccion ? ` con ${c.nombre}. La pagas ${Cuentas.fecha(Cuentas.sePaga(c, mov.fecha))}` : "";
+  if (mov.tipo === "gasto") return `Guardado: ${m} en ${mov.categoria || "gastos"}${con}${consecuenciaGasto(mov)}`;
   if (mov.tipo === "ingreso") return `Guardado: te pagaron ${m}`;
   if (mov.tipo === "pagoDeuda") {
-    const d = Datos.deudas().find(x => x.id === mov.deudaId);
+    const d = Datos.deudasDeAntes().find(x => x.id === mov.deudaId);
     return `Guardado: ${m} a ${d ? d.nombre : "la deuda"}`;
   }
   return "Guardado";
@@ -752,6 +762,7 @@ function avisarCambioMovimientos() {
 // Los ajustes de saldo y las jornadas no cuentan.
 const Dinero = {
   actual() {
+    if (Cuentas.hay()) return Cuentas.total();
     const inicial = Almacen.leerDineroInicial(); // { monto, fecha, momento } o null
     const desde = inicial ? inicial.momento : "";
     return redondear(Almacen.leerMovimientos()
@@ -763,8 +774,16 @@ const Dinero = {
       }, inicial ? Number(inicial.monto) || 0 : 0));
   },
 
+  // ¿Un movimiento cuenta en el dinero de hoy? (se anotó después de la última corrección y no estaba incluido en ella)
+  cuenta(m) {
+    if (Cuentas.hay()) return Cuentas.vale(m);
+    const inicial = Almacen.leerDineroInicial(), desde = inicial ? inicial.momento : "";
+    return (!desde || m.creado > desde) && !m.incluidoEnCorreccion;
+  },
+
   // La cuenta paso a paso: la última corrección y cada movimiento que cuenta desde entonces
   pasoAPaso() {
+    if (Cuentas.hay()) return Cuentas.pasoAPaso();
     const inicial = Almacen.leerDineroInicial();
     const desde = inicial ? inicial.momento : "";
     const movs = Almacen.leerMovimientos()
@@ -775,7 +794,8 @@ const Dinero = {
 
   // ¿Un movimiento con esta fecha pudo estar ya incluido en la última corrección?
   // Sí si es de antes del día en que corregiste, o del mismo día pero lo registras un día después.
-  podriaEstarIncluido(fecha) {
+  podriaEstarIncluido(fecha, mov = {}) {
+    if (Cuentas.hay()) return Cuentas.incluido(Cuentas.cuentaDe(mov), fecha);
     const inicial = Almacen.leerDineroInicial();
     if (!inicial || !fecha) return null;
     if (fecha < inicial.fecha || (fecha === inicial.fecha && hoy() > inicial.fecha)) return inicial;
@@ -832,7 +852,7 @@ Formularios.corregirDinero = {
 };
 
 // ---------- Pantalla ----------
-const NOMBRES_TIPO = { ingreso: "Ingreso", gasto: "Gasto", pagoDeuda: "Pago de deuda", ajuste: "Ajuste de saldo" };
+const NOMBRES_TIPO = { ingreso: "Ingreso", gasto: "Gasto", pagoDeuda: "Pago de deuda", ajuste: "Ajuste de saldo", traspaso: "Pasé dinero", pagoTarjeta: "Pagué la tarjeta" };
 
 // Una fila de movimiento (la usan "Últimos movimientos" del inicio y la pantalla Movimientos: así no pueden diferir)
 function filaMovimiento(m) {

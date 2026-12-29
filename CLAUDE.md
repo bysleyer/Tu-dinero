@@ -10,6 +10,11 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 - **Notificaciones:** apagadas al empezar. Todo se configura: nombre, tono, dominicano, malas palabras, horas, frecuencia y motivos.
 - **Tu IA:** la app arma el texto, la persona lo lee completo, lo copia y lo pega en la IA que use. La app no lo envía.
 - **Tutoriales:** la app se explica sola para quien nunca la ha usado. Cada pantalla señala sus partes la primera vez que se abre; se repite desde "?" o Más → Aprende, donde también se apaga. Además hay lecciones cortas con sus números. **Si agregas o cambias una parte de una pantalla, actualiza su recorrido.**
+- **Cuentas y tarjetas (v6):** son opcionales, al empezar o después. Sin ellas, la app queda como antes.
+  - Tengo suma las cuentas; los ahorros van aparte y cada quien puede cambiarlo.
+  - Comprar con crédito es un gasto ese día, pero no baja Tengo: aparta el pago para su fecha. Pagar la tarjeta sí baja Tengo y no es otro gasto. La persona escribe cuánto pagó.
+  - Si no la paga, el dinero sigue apartado hasta que toque "Este mes no puedo". Ahí se libera y la deuda pasa al pago siguiente.
+  - Nunca se pide el número, la clave ni el código, ni hay conexión con bancos.
 - **Personaje neutro:** la cartera azul (`Poses.cartera`).
 
 ## Cómo trabajamos (léelo antes de empezar)
@@ -81,6 +86,8 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 | `cobro.js` | Única fuente de los días de cobro y de cuánto llega |
 | `jornadas.js` | Días y horas trabajadas (solo si cobra por hora) |
 | `proyeccion.js`, `plan.js` | La cuenta día por día y "Puedes gastar" |
+| `cuentas.js` | Saldos y tarjetas: cuánto hay, cuánto toca pagar y cuándo. No dibuja |
+| `cuentas-pantalla.js`, `cuentas.css` | Las ventanas de cuentas, "¿Con qué pagaste?" y ¿Cuadra? por cuenta |
 | `motor.js`, `estratega.js`, `consejero.js` | El consejero: Ahora, Estrategia, Oficina y topes |
 | `ia.js` | "Pregúntale a tu IA" |
 | `recorrido.js` | La explicación de cada pantalla, parte por parte. Los textos están en `TOURS` |
@@ -95,6 +102,9 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 - `escala()` agranda redondeos y mínimos en pesos. No escribas cantidades fijas en dólares.
 - El pago de la casa se reconoce por el nombre (`Proyeccion.esCasa`). La clave interna del sobre es `renta`.
 - Una deuda con pago mensual ya está en la cuenta; lo que sobra solo la termina antes. `Proyeccion.planDeudas` y `Motor.repartir` siguen la misma regla.
+- **Tarjetas:** `Datos.deudas()` no las trae; `Datos.todoLoQueDebes()` sí, solo por lo que ya se debía al agregarlas. Las compras se pagan completas en su fecha y ya están en la cuenta: si las sumas como deuda, se cuentan dos veces.
+- Un movimiento sin cuenta es de la principal, nunca de una tarjeta. Los de una cuenta borrada siguen siendo de ella.
+- `cuentas.js` va antes de `app.js` porque hace falta al arrancar; no uses ahí archivos que cargan después para el saldo ni para la fecha de pago.
 - **Al servidor de avisos solo van las horas y la dirección de avisos del teléfono.** Nunca nombre, montos ni textos: el teléfono escribe el aviso y `sw.js` lo muestra al llegar una señal vacía. Es el mismo servidor de la otra app; su código está allá (`servidor/avisos.js`). Si Rinde cambia de dirección web, hay que agregarla en `ORIGENES` de ese servidor.
 - El orden de los `<script>` importa: comparten nombres globales.
 
@@ -114,3 +124,4 @@ Negro y azul. Fondo `#070708`, tarjeta `#19191d` a `#0f0f11`, campo `#131316`, t
 | **3** | Recorrido por todas las pantallas (antes solo Hoy), rutina y palabras de la app en Aprende. En iPhone: la fecha ya no se sale, la pantalla no se corre y se corrige la franja negra de abajo (al final de `entrada.css`) |
 | **4** | Menú de abajo: solo la pantalla abierta dice su nombre, al lado del ícono, y el fondo se desliza de una a otra (`barra.css`, `barra.js`; van iguales en Mi dinero) |
 | **5** | "Cómo cobro" ya no se mueve ni oscurece su botón: con el menú escondido se quitan también su espacio y su sombra (principio de `entrada.css`). Los dos campos de "Por hora" quedan a la misma altura |
+| **6** | Cuentas y tarjetas: separar el dinero por cuenta, tarjetas de crédito con corte y día de pago, pagar o abonar, pasar dinero, corregir cuenta por cuenta. Salen al empezar, en Tengo, Debo, Más, el consejero, el respaldo y los tutoriales. Falta: Futuro por cuenta, avisos propios de la tarjeta y anotar una devolución (por ahora se borra o corrige la compra) |

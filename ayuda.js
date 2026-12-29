@@ -15,10 +15,10 @@ const Ayuda = {
 
   // ---------- Ayuda de cada pantalla: para qué sirve y qué hacer ahí ----------
   PANTALLAS: {
-    "pantalla-inicio": ["Hoy", ["<b>Puedes gastar</b> es lo que puedes usar sin fallar en ningún pago de los próximos 3 meses.", "<b>Para después</b> es dinero que tienes, pero ya está comprometido.", "Toca <b>Anotar</b> cada vez que gastes o cobres. Toca lo que tienes para corregirlo."]],
+    "pantalla-inicio": ["Hoy", ["<b>Puedes gastar</b> es lo que puedes usar sin fallar en ningún pago de los próximos 3 meses.", "<b>Para después</b> es dinero que tienes, pero ya está comprometido.", "Toca <b>Anotar</b> cada vez que gastes o cobres. Toca lo que tienes para ver tus cuentas y tarjetas, o para corregirlo."]],
     "pantalla-futuro": ["Futuro", ["Muestra cuánto te queda cada día, con tus cobros y tus pagos.", "Si un día sale en rojo, ese día falta dinero. Tócalo para ver por qué.", "<b>¿Y si…?</b> prueba un gasto o un cobro distinto sin cambiar nada."]],
     "pantalla-calendario": ["Calendario", ["Cada día muestra lo que cobras y lo que vence.", "Toca un día para ver el detalle."]],
-    "pantalla-deudas": ["Mis deudas", ["Anota lo que debes en total. Cada pago que registres lo baja.", "<b>Planear pagos</b> aparta ese dinero antes de que lo gastes.", "El <b>día de libertad</b> cambia solo, según lo que te sobra."]],
+    "pantalla-deudas": ["Mis deudas", ["Anota lo que debes en total. Cada pago que registres lo baja. Toca una tarjeta de crédito para ver sus compras y pagarla.", "<b>Planear pagos</b> aparta ese dinero antes de que lo gastes.", "El <b>día de libertad</b> cambia solo, según lo que te sobra."]],
     "pantalla-pagosfijos": ["Pagos fijos", ["Aquí va lo que pagas todos los meses: casa, luz, internet, suscripciones.", "Cuando pagues uno, toca <b>Ya lo pagué</b> en Lo que viene.", "¿Un mes no toca? Púlsalo y elige Pausar."]],
     "pantalla-planeados": ["Metas", ["Pon lo que quieres comprar y para cuándo.", "La app te dice si cabe y cuánto apartar en cada cobro."]],
     "pantalla-movimientos": ["Movimientos", ["Todo lo que anotaste, día por día.", "Toca uno para corregirlo o borrarlo. Lo borrado se puede recuperar por 30 días."]],
@@ -46,18 +46,25 @@ const Ayuda = {
   LECCIONES: {
     rutina: ["Cómo se usa la app", "Lo que haces cada día, semana y mes", () => `<p>La app no se conecta a tu banco. Sabe lo que tú le dices, por eso hay que anotar. Son segundos.</p>
       <ul class="ay-fi"><li><span><b>Cada vez que gastas</b><small>Toca Anotar, pon el monto y la categoría</small></span></li><li><span><b>Cuando cobras</b><small>Toca Me pagaron y pon lo que te llegó</small></span></li><li><span><b>Cuando pagas algo fijo</b><small>En Lo que viene, tócalo y elige Ya lo pagué</small></span></li><li><span><b>Una vez por semana</b><small>Compara con tu banco en A dónde va, ¿Cuadra?, y haz un respaldo</small></span></li><li><span><b>Antes de un gasto grande</b><small>Pruébalo en ¿Y si…?</small></span></li></ul>
-      <p class="en-nota">¿Se te olvidó anotar unos días? No empieces de nuevo: toca Tengo en Hoy y corrige el monto.</p>`],
-    palabras: ["Las palabras de la app", "Qué significa cada una", () => `<ul class="ay-fi">${[["Tengo", "Todo tu dinero de hoy: banco y efectivo"], ["Puedes gastar", "Lo que queda libre después de cuidar tus pagos"], ["Para después", "Dinero que tienes, pero ya hace falta para algo"], ["Pago fijo", "Lo que pagas siempre: casa, luz, suscripciones"], ["Sobre", "Dinero marcado para un uso. No se mueve de tu cuenta"], ["Colchón", "Tu ahorro para emergencias"], ["Meta", "Algo que quieres comprar en una fecha"], ["Tope", "Lo máximo que quieres gastar en algo por semana"], ["Estimado", "La app lo calcula: todavía no es seguro"], ["Día de libertad", "El día en que terminas de pagar tus deudas"]].map(([a, b]) => `<li><span><b>${a}</b><small>${b}</small></span></li>`).join("")}</ul>`],
+      <p class="en-nota">¿Se te olvidó anotar unos días? No empieces de nuevo: toca Tengo en Hoy y corrige el monto. Si separaste tus cuentas, corrige el saldo de cada una.</p>`],
+    palabras: ["Las palabras de la app", "Qué significa cada una", () => `<ul class="ay-fi">${[["Tengo", "Todo tu dinero de hoy: banco y efectivo"], ["Cuenta", "Cada lugar donde está tu dinero: el banco, el bolsillo, los ahorros"], ["Tarjeta de débito", "Usa el dinero de tu cuenta. Gastar con ella baja Tengo"], ["Tarjeta de crédito", "Compras ahora y pagas después. No es dinero tuyo"], ["Día de corte", "El día que el banco cierra la cuenta del mes de tu tarjeta"], ["Puedes gastar", "Lo que queda libre después de cuidar tus pagos"], ["Para después", "Dinero que tienes, pero ya hace falta para algo"], ["Pago fijo", "Lo que pagas siempre: casa, luz, suscripciones"], ["Sobre", "Dinero marcado para un uso. No se mueve de tu cuenta"], ["Colchón", "Tu ahorro para emergencias"], ["Meta", "Algo que quieres comprar en una fecha"], ["Tope", "Lo máximo que quieres gastar en algo por semana"], ["Estimado", "La app lo calcula: todavía no es seguro"], ["Día de libertad", "El día en que terminas de pagar tus deudas"]].map(([a, b]) => `<li><span><b>${a}</b><small>${b}</small></span></li>`).join("")}</ul>`],
     puedes: ["Qué es “Puedes gastar”", "Por qué no es lo mismo que lo que tienes", () => {
       const s = Plan.semanaReal(), a = s.apretado, t = Dinero.actual();
       return `<p>Lo que tienes no es lo mismo que lo que puedes gastar: parte ya tiene dueño. La app sigue tus cobros y tus pagos por 3 meses, busca el día en que te queda menos, y ese es tu número.</p>
         <ul class="ay-fi"><li><span>Tienes hoy</span><b>${dinero(t)}</b></li>${a ? `<li><span>Tu día más apretado<small>${Futuro.dia(a.fecha)}</small></span><b>${Futuro.plata(a.saldo)}</b></li>` : ""}<li><span>Puedes gastar</span><b>${dinero(s.libre)}</b></li></ul>`;
     }],
     deudas: ["Salir de las deudas", "Por cuál empezar", () => {
-      const d = Datos.deudas().map(x => [x.nombre, Datos.saldoReparto(x.id)]).filter(x => x[1] > 0.005).sort((a, b) => a[1] - b[1]);
+      const d = Datos.todoLoQueDebes().map(x => [x.nombre, Datos.saldoReparto(x.id)]).filter(x => x[1] > 0.005).sort((a, b) => a[1] - b[1]);
       return d.length ? `<p>Una forma sencilla: paga lo mínimo en todas y pon lo extra en <b>la más pequeña</b>. Cuando la termines, ese pago pasa a la siguiente.</p>
         <ul class="ay-fi">${d.map(([n, m], i) => `<li><span>${escapar(n)}<small>${i ? "Después" : "Primero esta"}</small></span><b>${dinero(m)}</b></li>`).join("")}</ul>
         <p class="en-nota">Si una cobra intereses altos, conviene pagar esa primero: te sale más barato.</p>` : `<p>No tienes deudas anotadas. Si un día tomas una, agrégala en Debo con su fecha, para que la app aparte el pago.</p>`;
+    }],
+    tarjeta: ["Usar bien la tarjeta de crédito", "Cómo no pagar de más", () => {
+      const t = Cuentas.tarjetas().map(c => [c, Cuentas.estado(c)]).filter(([, e]) => e.toca);
+      return `<p>Comprar con crédito es pagar después. Si pagas <b>todo lo del mes</b> en su fecha, no te cuesta nada. Si pagas solo una parte, el banco cobra interés.</p>
+        ${t.length ? `<ul class="ay-fi">${t.map(([c, e]) => `<li><span>${escapar(c.nombre)}<small>${e.vencido ? "Venció" : "Pagas"} ${Cuentas.fecha(e.toca.fecha)}</small></span><b>${dinero(e.toca.monto)}</b></li>`).join("")}</ul>` : ""}
+        <ul class="ay-fi"><li><span><b>Compras</b><small>Lo que tienes no baja. La app aparta el pago para su fecha</small></span></li><li><span><b>Pagas la tarjeta</b><small>Ahí baja lo que tienes. No es otro gasto: ya se contó al comprar</small></span></li><li><span><b>Compras después del corte</b><small>Se paga un mes más tarde</small></span></li><li><span><b>El límite</b><small>Es lo que te prestan, no lo que puedes gastar</small></span></li></ul>
+        <button type="button" class="en-b en-w" data-ay-cuentas>${t.length ? "Ver mis tarjetas" : "Agregar una tarjeta"}</button>`;
     }],
     colchon: ["Tu primer colchón", "Cuánto y cómo empezar", () => {
       const m = Plan.metaColchon(), ya = Proyeccion.colchon(), falta = Math.max(0, m - ya), r = signo() === "RD$" ? 50 : 5, c = Math.max(r, Math.ceil(falta / 8 / r) * r);
@@ -94,6 +101,7 @@ const Ayuda = {
       if (d.ayPantalla) this.pantalla(d.ayPantalla);
       else if ("ayCerrar" in d) this.cerrar();
       else if ("ayAprende" in d) { if (Nav.cerrarHoja && !$("hoja").hidden) Nav.cerrarHoja(); this.aprende(); }
+      else if ("ayCuentas" in d) { this.cerrar(); Nav.ir("inicio"); Cuentas.abrir("inicio"); }
       else if (d.ayLec) this.leccion(d.ayLec);
       else if (d.ayIr) { this.cerrar(); Nav.ir(d.ayIr); }
     });

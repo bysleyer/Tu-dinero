@@ -291,7 +291,7 @@ const Futuro = {
     const largo = Proyeccion.planDeudas({ chequeEscenario: Escenarios.config()[escenario] });
     const fechaTexto = f => f === "ya" ? "Ya está en cero" : f ? this.dia(f) : null;
     const nunca = `No se alcanza en ${Math.round(largo.dias / 365)} años con estos números`;
-    if (Datos.deudas().length) tarjetas.push({ titulo: "¿Cuándo quedo libre de deudas?", grande: largo.libre === "ya" ? "Ya no debes nada" : fechaTexto(largo.libre) || nunca,
+    if (Datos.deudas().length || Cuentas.debo() > 0.005) tarjetas.push({ titulo: "¿Cuándo quedo libre de deudas?", grande: largo.libre === "ya" ? "Ya no debes nada" : fechaTexto(largo.libre) || nunca,
       texto: largo.libre && largo.libre !== "ya" ? "Con lo que sobra cada semana, en tu orden de deudas." : "", clase: largo.libre ? "positivo" : "negativo" });
 
     // 4. ¿Cuánto cobro al mes?

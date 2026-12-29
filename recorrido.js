@@ -9,6 +9,8 @@ const Recorrido = {
   // Lo que se ve en Más → Aprende: [pantalla, nombre, para qué sirve]
   LISTA: [
     ["pantalla-inicio", "Hoy", "Cuánto tienes y cuánto puedes gastar"],
+    ["cu-inicio", "Tu dinero", "Tus cuentas y tarjetas"],
+    ["cu-tarjeta", "Tu tarjeta de crédito", "Cuánto te toca pagar y cuándo"],
     ["hoja-registrar", "Anotar", "Un gasto, un cobro o un pago"],
     ["pantalla-futuro", "Futuro", "Cuánto te va a quedar cada día"],
     ["pantalla-calendario", "Días trabajados", "Tus horas y tu próximo cobro"],
@@ -26,6 +28,7 @@ const Recorrido = {
     ["pantalla-progreso", "Mi progreso", "Nivel, medallas y colores"],
     ["pantalla-respaldo", "Respaldo", "Guardar y recuperar tus datos"]
   ],
+  CONQUE: ["Con qué pagaste", "Elige de dónde salió. Con <b>efectivo o banco</b>, baja lo que tienes. Con <b>tarjeta de crédito</b> no baja: la app aparta ese pago para su fecha. Recuerda la última que usaste."],
   de(s) { return () => document.querySelector(s); },
   sec(s) { return () => { const e = document.querySelector(s); return e && e.closest("section"); }; },
   con(s, t) { return () => [...document.querySelectorAll(s)].find(x => x.textContent.includes(t)); },
@@ -34,7 +37,7 @@ const Recorrido = {
     const { de, sec, con } = this;
     return {
       "pantalla-inicio": [
-        [de("#dinero-tengo"), "Esto es lo que tienes", "Banco y efectivo, juntos. Baja cuando anotas un gasto y sube cuando cobras. ¿No coincide? Tócalo y corrígelo."],
+        [de("#dinero-tengo"), "Esto es lo que tienes", "Banco y efectivo, juntos. Baja cuando anotas un gasto y sube cuando cobras. Tócalo para ver cuánto hay en cada cuenta, agregar una tarjeta o corregirlo."],
         [de(".px-globo"), "El número más importante", () => {
           const s = Plan.semanaReal(), t = Dinero.actual();
           return s.libre > 0.005 ? `Tienes ${dinero(t)}, pero parte ya tiene dueño. Puedes gastar <b>${dinero(s.libre)}</b> sin fallar en ningún pago. Tócalo para ver de dónde sale.` : `Tienes ${dinero(t)}, pero ya está comprometido. Por eso dice ${dinero(0)}. Tócalo para ver el motivo.`;
@@ -49,11 +52,30 @@ const Recorrido = {
         [de("#nav"), "Las demás pantallas", "Después de Hoy, en este orden. <b>Futuro:</b> cuánto te va a quedar. <b>Debo:</b> deudas y pagos fijos. <b>Más:</b> todo lo demás. Cada una se explica la primera vez que entras."],
         [de("#nav-registrar"), "Anota cada gasto", "Es lo único que tienes que hacer todos los días. Con eso la app hace las cuentas por ti."]
       ],
+      "cu-inicio": [
+        [de(".cu .dx-cifra"), "Todo lo que tienes", "Es la suma de tus cuentas. Las tarjetas de crédito no suman aquí: ese dinero no es tuyo."],
+        [de(".cu-vacio"), "Sepáralo si quieres", "Puedes decir cuánto está en efectivo, en el banco y en ahorros. Si prefieres verlo todo junto, déjalo así: la app funciona igual."],
+        [de(".cu-lista"), "Cada cuenta", "Tócala para ver sus movimientos o corregir su saldo."],
+        [con(".cu-h", "Aparte"), "Lo que no quieres gastar", "Los ahorros van aparte. No suman en lo que tienes ni en lo que puedes gastar. Si quieres que sumen, lo cambias en esa cuenta."],
+        [con(".cu-h", "Tarjetas"), "Tus tarjetas de crédito", "Aquí ves cuánto debes y cuándo toca pagar. Toca una para ver sus compras."],
+        [de('.cu [data-cu="pasar"]'), "Pasar dinero", "Úsalo cuando saques del cajero o guardes en ahorros. No es un gasto: solo cambia de lugar."],
+        [de('.cu [data-cu="tipos"]'), "Agrega las que tengas", "Efectivo, banco, ahorros o una tarjeta. Solo pedimos un nombre: nunca el número ni la clave."]
+      ],
+      "cu-tarjeta": [
+        [de(".cu .dx-cifra"), "Lo que toca pagar", "Suma tus compras y la parte de lo que ya debías. Ese dinero ya está apartado: por eso <b>Puedes gastar</b> no lo cuenta."],
+        [de('.cu [data-cu="pagar"]'), "Cuando la pagues", "Tócalo y pon cuánto pagaste. Puede ser todo o una parte. Ahí baja lo que tienes, no cuando compras."],
+        [de('.cu [data-cu="no-puedo"]'), "Si este mes no puedes", "Ese dinero vuelve a contar para gastar, pero la deuda sigue y pasa al próximo pago."],
+        [de(".cu-datos"), "Lo que debes", "El total de la tarjeta y lo que viene después de este pago."],
+        [con(".cu-h", "Compras"), "Cada compra, con su fecha", "Si la tarjeta tiene día de corte, lo que compras después se paga el mes siguiente."],
+        [de('.cu [data-cu="cargo"]'), "Intereses y cargos", "Si el banco te cobra algo, anótalo aquí para que la deuda sea la de verdad."]
+      ],
+      "cu-conque": [[de("#cu-hoja"), ...this.CONQUE]],
       "hoja-registrar": [
         [de("#hoja-registrar .hoja-monto"), "Cuánto", "Escribe el monto."],
         [de("#hoja-fecha"), "Qué día fue", "Si se te olvidó anotarlo, elige <b>Ayer</b> u <b>Otro día</b>."],
         [de("#hoja-deudas"), "A cuál deuda", "Elige la deuda que pagaste. Lo que debes baja solo."],
         [de("#hoja-ingreso"), "Qué te entró", "<b>Mi cobro</b> es tu sueldo. <b>Otro ingreso</b> es dinero aparte: una venta o un regalo."],
+        [de("#cu-hoja"), ...this.CONQUE],
         [de("#hoja-categorias"), "En qué lo gastaste", "Elige una categoría. Usa <b>Súper</b> para la compra de la casa: baja de tu presupuesto de la semana. <b>Comida</b> es para comer en la calle."],
         [de("#hoja-registrar .hoja-nota"), "Una nota, si quieres", "Te ayuda a acordarte y a buscarlo después."],
         [de("#hoja-continuar"), "Guárdalo", "Si te equivocas, no pasa nada: se corrige o se borra después."]
@@ -85,7 +107,7 @@ const Recorrido = {
       ],
       "pantalla-deudas": [
         [de("#dx-total"), "Todo lo que debes", "La barra crece con cada pago que anotas."],
-        [sec("#d-lista"), "Cada deuda", "Dice cuánto falta y cuándo toca pagar. Toca una para planear sus pagos o corregirla."],
+        [sec("#d-lista"), "Cada deuda", "Dice cuánto falta y cuándo toca pagar. Toca una para planear sus pagos o corregirla. Las tarjetas de crédito salen primero."],
         [de("#dx-semana"), "Pagar esta semana", "Cuánto te toca poner ahora, y a cuál."],
         [de("#d-aporte"), "Mi aporte", "Tú decides cuánto quieres poner: todo lo que te sobra o una parte."],
         [de("#dx-fin"), "Día de libertad", "La fecha en que terminas de pagar todo. Se acerca o se aleja según lo que pagues."],
@@ -98,13 +120,13 @@ const Recorrido = {
         [de("#pantalla-pagosfijos .pestanas"), "Cuatro partes", "<b>Esenciales:</b> casa, luz, agua. <b>Suscripciones:</b> Netflix y parecidas. <b>Se repiten:</b> gastos de cada semana. <b>Orden:</b> qué se paga primero si no alcanza."]
       ],
       "hoja-mas": [
-        [con("#hoja-mas .hoja-lista", "Movimientos"), "Tu dinero", "<b>Movimientos</b> es todo lo anotado. <b>A dónde va</b> suma tus gastos. <b>Plan y sobres</b> es para apartar."],
+        [con("#hoja-mas .hoja-lista", "Movimientos"), "Tu dinero", "En <b>Cuentas y tarjetas</b> ves cuánto hay en cada una. <b>Movimientos</b> es todo lo anotado. <b>A dónde va</b> suma tus gastos. <b>Plan y sobres</b> es para apartar."],
         [con("#hoja-mas .hoja-lista", "Aprende"), "Ayuda", "<b>Tu consejero</b> te dice qué hacer. En <b>Aprende</b> repites estas explicaciones cuando quieras."],
         [con("#hoja-mas .hoja-lista", "Datos fijos"), "Ajustes", "Cambia cómo cobras, prende las <b>Notificaciones</b> y guarda un <b>Respaldo</b>. Tus datos solo están en este teléfono."]
       ],
       "pantalla-movimientos": [
         [de("#pantalla-movimientos .mv-busca"), "Busca", "Escribe un nombre, una nota o un monto."],
-        [de("#mv-tipos"), "Filtra", "Mira solo gastos, ingresos o pagos de deudas."],
+        [de("#mv-tipos"), "Filtra", "Mira solo gastos, ingresos o pagos de deudas y tarjetas."],
         [de("#mv-lista"), "Todo lo que anotaste", "Está por día. Toca uno para corregirlo o borrarlo. Lo borrado se puede recuperar por 30 días en Respaldo."]
       ],
       "pantalla-resumen": [
@@ -112,7 +134,7 @@ const Recorrido = {
         [de("#mx-salio"), "Lo que salió y lo que entró", "Si sale más de lo que entra, aquí lo ves primero."],
         [sec("#r-categorias"), "En qué se va", "Tus gastos por categoría. Súper y transporte dicen cuánto te queda de lo que apartas por semana."],
         [de("#abrir-cierre"), "Cierre del mes", "Cómo terminó el mes y si fue mejor que el anterior."],
-        [de("#pantalla-resumen .mx-cuadra"), "¿Cuadra mi dinero?", "Cuenta lo que tienes de verdad y escríbelo. Si no coincide, la app te ayuda a corregirlo. Hazlo una vez por semana."]
+        [de("#pantalla-resumen .mx-cuadra"), "¿Cuadra mi dinero?", "Cuenta lo que tienes de verdad y escríbelo, cuenta por cuenta si las separaste. Si no coincide, la app te ayuda a corregirlo. Hazlo una vez por semana."]
       ],
       "pantalla-plan": [
         [de("#mx-apartar"), "Aparta tu dinero", "La app dice cuánto separar esta semana para los pagos que vienen."],
@@ -151,15 +173,17 @@ const Recorrido = {
   },
 
   vistos() { return Almacen.leerConfig().vistos || {}; },
-  hay(id) { return this.LISTA.some(x => x[0] === id); },
-  lista() { return this.LISTA.filter(x => x[0] !== "pantalla-calendario" || Cobro.porHora()); },
+  hay(id) { return id === "cu-conque" || this.LISTA.some(x => x[0] === id); },
+  lista() { return this.LISTA.filter(x => (x[0] !== "pantalla-calendario" || Cobro.porHora()) && (x[0] !== "cu-tarjeta" || Cuentas.tarjetas().length)); },
   ve(e) { return !!e && e.getClientRects().length > 0 && e.getBoundingClientRect().height > 8; },
 
   // Lo que se está viendo ahora: una hoja o una pantalla. null si no toca explicar nada
   actual() {
     if (document.documentElement.classList.contains("bloqueado") || $("ay-velo") || $("af-capa") || Nav.menuAbierto() || document.body.classList.contains("ordenando-hoy")) return null;
     if ([...document.querySelectorAll(".ventana, .xp-subida, .lg-aviso")].some(x => this.ve(x))) return null;
-    if (!$("hoja").hidden) { const h = [...$("hoja").querySelectorAll(".hoja-caja > div[id]")].find(x => !x.hidden); return h && !(h.id === "hoja-registrar" && Nav.editando) ? h.id : null; }
+    if (!$("hoja").hidden) { const h = [...$("hoja").querySelectorAll(".hoja-caja > div[id]")].find(x => !x.hidden); if (!h || (h.id === "hoja-registrar" && Nav.editando)) return null;
+      if (h.id === "hoja-explica" && h.dataset.cu) return `cu-${h.dataset.cu}`;
+      return h.id === "hoja-registrar" && this.vistos()[h.id] && this.ve($("cu-hoja")) ? "cu-conque" : h.id; }
     return $("nav").classList.contains("en-oculto") ? null : Nav.visible();
   },
   mira() {
@@ -177,14 +201,15 @@ const Recorrido = {
   // Desde "?" o Aprende: abre la pantalla y la explica, aunque ya se haya visto
   abre(id) {
     clearTimeout(this._t);
-    if (id.startsWith("hoja-")) { Nav.ir("inicio"); Nav.abrirHoja(id.slice(5)); } else Nav.ir(id.slice(9));
+    if (id.startsWith("cu-")) { Nav.ir("inicio"); const t = Cuentas.tarjetas()[0]; Cuentas.abrir(id.slice(3), t && t.id); }
+    else if (id.startsWith("hoja-")) { Nav.ir("inicio"); Nav.abrirHoja(id.slice(5)); } else Nav.ir(id.slice(9));
     clearTimeout(this._a); this._a = setTimeout(() => { if (this.paso < 0) this.empezar(id); }, 420);
   },
   fin() {
     const g = $("ay-guia"); if (g) g.remove();
     if (this.paso < 0) return;
     this.paso = -1; document.body.style.overflow = "";
-    Almacen.guardarConfig({ vistos: { ...this.vistos(), [this.id]: 1 } });
+    Almacen.guardarConfig({ vistos: { ...this.vistos(), [this.id]: 1, ...(this.id === "hoja-registrar" && this.ve($("cu-hoja")) ? { "cu-conque": 1 } : {}) } });
     if (this.id === "pantalla-inicio") window.scrollTo(0, 0);
   },
   va(n) {

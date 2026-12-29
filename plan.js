@@ -81,8 +81,8 @@ const Plan = {
 
   // Deudas con prioridad, en su orden
   deudasEnOrden() {
-    return Datos.deudas()
-      .filter(d => !d.automatico && d.prioridad != null)
+    return Datos.todoLoQueDebes()
+      .filter(d => !d.automatico && d.prioridad != null && !(d.tarjeta && d.monto <= 0.005)) // una tarjeta, solo por lo que ya debía
       .sort((a, b) => a.prioridad - b.prioridad);
   },
 

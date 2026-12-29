@@ -67,7 +67,7 @@ const Estratega = {
   lista(g) {
     const pr = this.base(), limpio = n => n.replace(/\s*\(.*/, "");
     const falta = redondear(Plan.metaColchon() - Proyeccion.colchon()), C = falta > 0.005 ? [{ id: "colchon", nombre: "Colchón", monto: falta }] : [];
-    const D = Datos.deudas().filter(d => Datos.saldoReparto(d.id) > 0.005).sort((a, b) => (a.prioridad ?? 99) - (b.prioridad ?? 99)).map(d => ({ id: d.id, nombre: limpio(d.nombre), monto: Datos.saldoReparto(d.id), deuda: true, luz: false, plan: pr.lineas.filter(l => l.id === "plandeuda" && l.deudaId === d.id).map(l => ({ fecha: l.fecha, monto: -l.monto })) }));
+    const D = Datos.todoLoQueDebes().filter(d => Datos.saldoReparto(d.id) > 0.005).sort((a, b) => (a.prioridad ?? 99) - (b.prioridad ?? 99)).map(d => ({ id: d.id, nombre: limpio(d.nombre), monto: Datos.saldoReparto(d.id), deuda: true, luz: false, plan: pr.lineas.filter(l => (l.id === "plandeuda" || l.id === "tarjeta") && l.deudaId === d.id).map(l => ({ fecha: l.fecha, monto: l.id === "tarjeta" ? l.viejo : -l.monto })).filter(p => p.monto > 0.005) }));
     const hueco = Motor.hueco(), P = Almacen.leerPlaneados().filter(x => !Planeados.comprado(x) && !Planeados.repetido(x) && !(x.elegido && x.elegido.length)).map(x => ({ id: x.id, nombre: x.nombre, monto: x.monto, limite: x.fechaLimite, gusto: true }));
     const grande = P.filter(x => x.monto >= 500 * escala()).sort((a, b) => b.monto - a.monto)[0], chicos = P.filter(x => x !== grande), G = grande ? [grande] : [], r = [];
     // Lo que se pasó al otro cobro ya está en la cuenta: aquí solo se dice cuándo queda pagado
