@@ -151,8 +151,9 @@ Object.assign(Cuentas, {
     this.alEscribir();
   },
   atras() { this.pila.pop(); const p = this.pila[this.pila.length - 1]; p ? this.ver(p[0], p[1], -1) : Nav.cerrarHoja(); },
-  // Después de guardar: vuelve a la vista de antes, ya con el número nuevo
-  volver(veces = 1) { for (let i = 0; i < veces; i++) this.pila.pop(); if (!this.pila.length) return Nav.cerrarHoja(); const p = this.pila[this.pila.length - 1]; this.ver(p[0], p[1], -1); },
+  // Después de guardar: primero se cierra la ventana y luego se actualiza lo demás, igual que al anotar un gasto.
+  // (En la v6 volvía a la vista de antes y en el iPhone se quedaba en el formulario, con la cuenta ya guardada.)
+  listo(texto) { const a = document.activeElement; if (a && a.matches("#hoja input")) a.blur(); this.pila = []; Nav.cerrarHoja(); this.cambio(texto); },
   error(t, id) { $("cu-error").textContent = t; const el = id && $(id); if (el) { (el.closest(".cu-campo") || el.closest(".en-fecha")).classList.add("con-error"); el.focus({ preventScroll: true }); el.scrollIntoView({ block: "center" }); } },
   cambio(texto) { Pantalla.actualizar(); avisarCambioMovimientos(); if (texto) Pantalla.aviso(texto, $("hoja").hidden ? 5000 : 2600); },
 
@@ -190,13 +191,13 @@ const d = $("cu-dice"), pasa = m > n + 0.005; d.classList.toggle("cu-ojo", pasa)
     atras() { this.atras(); },
     "guardar-saldo"(id) {
       const m = this.num("cu-monto"); if ($("cu-monto").value.trim() === "" || !(m >= 0)) return this.error("Escribe cuánto hay.", "cu-monto");
-      this.guardar({ id, base: m, momento: Almacen.ahora() }); this.cambio(`Listo: en ${this.de(id).nombre} hay ${dinero(m)}`); this.volver();
+      this.guardar({ id, base: m, momento: Almacen.ahora() }); this.listo(`Listo: en ${this.de(id).nombre} hay ${dinero(m)}`);
     },
     "guardar-pasar"() {
       const m = this.num("cu-monto"), p = this._pasar, de = this.de(p.de);
       if (!(m > 0)) return this.error("Escribe cuánto.", "cu-monto"); if (m > this.saldo(de) + 0.005) return this.error(`En ${de.nombre} no hay tanto.`, "cu-monto");
       Almacen.agregarMovimiento({ tipo: "traspaso", monto: m, fecha: hoy(), cuenta: p.de, a: p.a, nota: `De ${de.nombre} a ${this.de(p.a).nombre}` });
-      this.cambio(`Pasaste ${dinero(m)} a ${this.de(p.a).nombre}`); this.volver();
+      this.listo(`Pasaste ${dinero(m)} a ${this.de(p.a).nombre}`);
     },
     async "guardar-pago"() {
       const m = this.num("cu-monto"), p = this._pago, c = this.de(p.id), v = this.estado(c).vencido;
@@ -209,19 +210,17 @@ const d = $("cu-dice"), pasa = m > n + 0.005; d.classList.toggle("cu-ojo", pasa)
       const t = this.estado(c).toca, cubre = t && m >= t.monto - 0.005;
       if (!Almacen.agregarMovimiento({ tipo: "pagoTarjeta", monto: m, fecha: f, cuenta: p.de, tarjeta: p.id, nota: c.nombre, ...(cubre ? { vencimiento: `tarjeta-${c.id}@${t.fecha}` } : {}), ...(ya ? { incluidoEnCorreccion: true } : {}) })) return this.error("No se pudo guardar en este teléfono.");
       if (v && p.resto === "pasar" && m < p.toca) this.guardar({ id: c.id, saltos: [...(c.saltos || []), ...v.fechas] });
-      this.cambio(`Pagaste ${dinero(m)} de ${c.nombre}. Puedes gastar ${dinero(Plan.semanaReal().libre)}`);
-      while (this.pila.length && this.pila[this.pila.length - 1][0] !== "tarjeta") this.pila.pop();
-      this.volver(0);
+      this.listo(`Pagaste ${dinero(m)} de ${c.nombre}. Puedes gastar ${dinero(Plan.semanaReal().libre)}`);
     },
     saltar(id) {
       const c = this.de(id), v = this.estado(c).vencido; this.guardar({ id, saltos: [...(c.saltos || []), ...v.fechas] });
-      this.cambio(`Pasó al próximo pago. Puedes gastar ${dinero(Plan.semanaReal().libre)}`); this.volver();
+      this.listo(`Pasó al próximo pago. Puedes gastar ${dinero(Plan.semanaReal().libre)}`);
     },
     cargo(id) { Nav.cerrarHoja(); this._pre = id; Nav.abrirHoja("registrar", "gasto"); Nav.elegirCategoriaHoja("Comisiones", false); $("hoja-nota").value = "Interés o cargo"; Nav.textoBotonHoja(); },
     async borrar(id) {
       const c = this.de(id), n = c.tipo === "credito" ? this.deuda(c) : this.saldo(c);
       if (Math.abs(n) > 0.005) return this.error(c.tipo === "credito" ? `Todavía debes ${dinero(n)}. Págala primero.` : `Todavía hay ${dinero(n)}. Pásalo a otra cuenta primero.`);
-      this.guardar({ id, borrado: true }); this.cambio(`${c.nombre} ya no está`); this.volver(2);
+      this.guardar({ id, borrado: true }); this.listo(`${c.nombre} ya no está`);
     },
     guardar() {
       const f = this._form, cr = f.tipo === "credito", nombre = $("cu-nombre").value.trim() || (cr ? "" : this.TIPOS[f.tipo][0].replace("Cuenta o débito", ""));
@@ -242,15 +241,15 @@ const d = $("cu-dice"), pasa = m > n + 0.005; d.classList.toggle("cu-ojo", pasa)
         if (!cr && !this.hay() && f.origen === "estaba" && Math.abs(m - hay) < 0.005) {
           const di = Almacen.leerDineroInicial();
           this.guardar({ ...c, principal: true, base: di ? Number(di.monto) || 0 : 0, momento: di ? di.momento : "", desde: hoy() });
-          this.cambio(`${nombre} ya está en tu dinero`); return this.volver(2);
+          this.listo(`${nombre} ya está en tu dinero`); return;
         }
         this.estrenar(nombre);
         const antes = this.principal(), ahora = Almacen.ahora();
         if (!cr && f.origen === "estaba" && m > 0) this.guardar({ id: antes.id, base: redondear(antes.base - m) });
         Object.assign(c, { base: m, momento: ahora, desde: hoy() });
       }
-      this.guardar(c); this.cambio(f.id ? "Cambios guardados" : `${nombre} ya está en tu dinero`);
-      this.volver(f.id ? 1 : 2);
+      this.guardar(c); this.listo(f.id ? "Cambios guardados" : `${nombre} ya está en tu dinero`);
+     
     }
   },
   // ---------- Con qué cuenta, al anotar ----------
