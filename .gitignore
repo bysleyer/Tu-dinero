@@ -1,0 +1,6 @@
+# Respaldos y datos de cualquier persona: NUNCA se publican
+rinde-*.txt
+rinde-*.json
+rinde-*.csv
+mis-datos.json
+node_modules/
