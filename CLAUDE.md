@@ -113,4 +113,4 @@ Negro y azul. Fondo `#070708`, tarjeta `#19191d` a `#0f0f11`, campo `#131316`, t
 | **2** | Notificaciones en el teléfono, el consejero recuerda lo que mandó, nombre al empezar, ayuda y lección de avisos |
 | **3** | Recorrido por todas las pantallas (antes solo Hoy), rutina y palabras de la app en Aprende. En iPhone: la fecha ya no se sale, la pantalla no se corre y se corrige la franja negra de abajo (al final de `entrada.css`) |
 | **4** | Menú de abajo: solo la pantalla abierta dice su nombre, al lado del ícono, y el fondo se desliza de una a otra (`barra.css`, `barra.js`; van iguales en Mi dinero) |
-| **5** | "Cómo cobro" ya no se mueve ni oscurece su botón: con el menú escondido se quitan también su espacio y su sombra (principio de `entrada.css`) |
+| **5** | "Cómo cobro" ya no se mueve ni oscurece su botón: con el menú escondido se quitan también su espacio y su sombra (principio de `entrada.css`). Los dos campos de "Por hora" quedan a la misma altura |
