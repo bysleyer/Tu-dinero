@@ -46,7 +46,7 @@ const Recorrido = {
         [de("#inicio-movimientos"), "Últimos movimientos", "Lo último que anotaste. Toca uno para corregirlo o borrarlo. <b>Ver todos</b> abre la lista completa."],
         [de("#ordenar-hoy"), "Ponlo a tu gusto", "Con <b>Ordenar</b> decides qué va primero en esta pantalla."],
         [de(".cabeza-inicio"), "Los botones de arriba", "El <b>número</b> es tu nivel. La <b>lupa</b> busca lo que anotaste. El <b>?</b> te explica la pantalla. La <b>campana</b> guarda tus avisos."],
-        [de("#nav"), "Las demás pantallas", "<b>Futuro:</b> cuánto te va a quedar. <b>Debo:</b> deudas y pagos fijos. <b>Más:</b> todo lo demás. Cada una se explica la primera vez que entras."],
+        [de("#nav"), "Las demás pantallas", "Después de Hoy, en este orden. <b>Futuro:</b> cuánto te va a quedar. <b>Debo:</b> deudas y pagos fijos. <b>Más:</b> todo lo demás. Cada una se explica la primera vez que entras."],
         [de("#nav-registrar"), "Anota cada gasto", "Es lo único que tienes que hacer todos los días. Con eso la app hace las cuentas por ti."]
       ],
       "hoja-registrar": [
