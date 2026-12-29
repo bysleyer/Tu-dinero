@@ -43,3 +43,29 @@ body.con-nav .nav.en-oculto, .nav.en-oculto { display: none !important; }
 .rs-clave { display: grid; gap: 6px; margin: 14px 0; } .rs-clave input { width: 100%; box-sizing: border-box; min-height: 52px; border: 1px solid #3c3c44; border-radius: 16px; background: #131316; color: #f7f7f9; padding: 0 14px; font: inherit; font-size: 1.0625rem; }
 .es-tope { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; } .es-tope select, .es-tope input { min-width: 0; min-height: 48px; box-sizing: border-box; width: 100%; border: 1px solid #34343c; border-radius: 24px; background: #131316; color: #f7f7f9; font: inherit; font-size: 1rem; padding: 0 14px; } .es-tope button { grid-column: 1 / -1; margin-top: 0; }
 @media (prefers-reduced-motion: no-preference) { .en-pr i { transition: width .25s; } .en-hola .px-cartera { animation: respira 3.6s ease-in-out infinite; transform-origin: 50% 95%; } @keyframes respira { 50% { transform: scale(1.02, .98); } } }
+/* Recorrido y Aprende */
+.ay-tip .ay-arr { align-items: start; } .ay-x { border: 0; background: none; color: #a6a6b0; font: inherit; font-size: .9375rem; min-height: 44px; margin: -12px -8px -12px 0; padding: 0 8px; flex: none; }
+.ay-tip .ay-dos { display: flex; gap: 8px; } .ay-tip .en-b.en-w { background: #34343c; } .ay-tip b { color: #f7f7f9; font-weight: 600; }
+.ay-hoja h3 { margin: 10px 0 -8px; font-size: .9375rem; font-weight: 600; color: #a6a6b0; } .ay-le.ay-solo { border-top: 1px solid #2a2a30; }
+/* Fecha: el iPhone le pone su propio ancho y alto. La caja la dibuja .en-fecha y recorta lo que sobre */
+.en-ca .en-fecha { position: relative; display: block; height: 52px; box-sizing: border-box; border: 1px solid #3c3c44; border-radius: 16px; background: #131316; overflow: hidden; font-size: 1.0625rem; font-weight: 400; } .en-fecha:focus-within { outline: 2px solid #59a0ff; }
+.en-ca .en-fecha input { position: absolute; inset: 0; -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0 0 0 14px; border: 0; border-radius: 0; background: none; outline: 0; text-align: left; line-height: 50px; }
+.en-fecha input::-webkit-date-and-time-value { text-align: left; margin: 0; } .en-fecha i { position: absolute; left: 14px; top: 0; line-height: 50px; font-style: normal; color: #a6a6b0; pointer-events: none; display: none; }
+.en-fecha input:invalid:not(:focus) { color: transparent; } .en-fecha input:invalid:not(:focus) + i { display: block; }
+#pantalla-primera { overflow-x: clip; }
+/* Las demás fechas de la app, solo en iPhone: no pueden salirse de su campo */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; box-sizing: border-box; padding-left: 0; padding-right: 0; text-align: left; }
+  input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0 14px; min-height: 1.3em; }
+  .en-ca .en-fecha input[type="date"] { padding-left: 14px; } .en-fecha input[type="date"]::-webkit-date-and-time-value { margin: 0; }
+  /* iOS 26: en la app instalada, 100dvh y bottom: 0 se quedan cortos por el alto de la barra de la hora. 100lvh sí llega al final.
+     Si el teléfono no tiene el fallo, --corto vale 0 y nada cambia. */
+  @media (display-mode: standalone) and (max-width: 899px) {
+    :root { --corto: calc(100lvh - 100dvh); }
+    html { min-height: 100lvh; }
+    #pantalla-primera { min-height: calc(100lvh - env(safe-area-inset-top)); }
+    .hoja, .ventana, .menu-reg, .xp-subida, .lg-aviso, .ay-velo, .ay-guia, #af-capa, html.bloqueado .candado { bottom: auto; height: 100lvh; }
+    body.con-nav .nav { bottom: calc(14px + env(safe-area-inset-bottom) - var(--corto)); }
+    body.con-nav::after { bottom: calc(0px - var(--corto)); }
+  }
+}

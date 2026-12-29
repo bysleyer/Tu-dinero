@@ -1,5 +1,5 @@
 /*
- * AYUDA: la guía al empezar (4 pasos), el botón "?" de cada pantalla y las lecciones cortas (Más → Aprende).
+ * AYUDA: el botón "?" de cada pantalla y Más → Aprende. Lo que se señala en la pantalla está en recorrido.js.
  * Las cifras de las lecciones salen de la misma cuenta que usa la app, en el momento de abrirlas. Aquí no se calcula nada nuevo.
  */
 const Ayuda = {
@@ -31,7 +31,7 @@ const Ayuda = {
   },
   pantalla(id) {
     const [t, l] = this.PANTALLAS[id];
-    this.hoja(`<h2>${t}</h2><ul class="ay-fi">${l.map(x => `<li><span>${x}</span></li>`).join("")}</ul>${id === "pantalla-inicio" ? '<button type="button" class="en-b en-w" data-ay-guia>Ver la guía otra vez</button><button type="button" class="en-b en-w" data-ay-aprende>Lecciones de un minuto</button>' : ""}<button type="button" class="en-b" data-ay-cerrar>Entendido</button>`, t);
+    this.hoja(`<h2>${t}</h2><ul class="ay-fi">${l.map(x => `<li><span>${x}</span></li>`).join("")}</ul><button type="button" class="en-b" data-ay-rec="${id}">Muéstrame cada parte</button><button type="button" class="en-b en-w" data-ay-aprende>Todo sobre la app</button><button type="button" class="en-b en-l" data-ay-cerrar>Cerrar</button>`, t);
   },
   botones() {
     Object.keys(this.PANTALLAS).forEach(id => {
@@ -42,35 +42,12 @@ const Ayuda = {
     });
   },
 
-  // ---------- Guía al empezar ----------
-  paso: -1,
-  GUIA: [
-    [() => $("dinero-tengo"), () => ["Esto es lo que tienes", "Banco y efectivo, juntos. Baja cuando anotas un gasto y sube cuando cobras."]],
-    [() => document.querySelector(".px-globo") || $("dinero-tengo"), () => {
-      const s = Plan.semanaReal(), t = Dinero.actual();
-      return ["El número más importante", s.libre > 0.005 ? `Tienes ${dinero(t)}, pero parte ya tiene dueño. Puedes gastar ${dinero(s.libre)} sin fallar en ningún pago.` : `Tienes ${dinero(t)}, pero ya está comprometido. Por eso dice ${dinero(0)} y te explica el motivo.`];
-    }],
-    [() => $("proximos-pagos") && $("proximos-pagos").closest("section"), () => ["Lo que viene", "Tus próximos cobros y pagos, en orden. Así nada te toma por sorpresa."]],
-    [() => $("nav-registrar"), () => ["Anota cada gasto", "Es lo único que tienes que hacer todos los días. Son tres toques."]]
-  ],
-  guia(n) {
-    let g = $("ay-guia"); if (g) g.remove();
-    const fin = () => { this.paso = -1; document.body.style.overflow = ""; Almacen.guardarConfig({ guia: "vista" }); };
-    if (n >= this.GUIA.length) return fin();
-    const e = this.GUIA[n][0]();
-    if (!e || !e.getClientRects().length) return this.guia(n + 1);
-    this.paso = n; document.body.style.overflow = "";
-    if (e.closest("main")) e.scrollIntoView({ block: "center" });
-    const r = e.getBoundingClientRect(), p = 6, alto = innerHeight, y0 = Math.max(8, r.top - p), y1 = Math.min(alto - 8, r.bottom + p), arriba = r.top + r.height / 2 < alto / 2, u = n === this.GUIA.length - 1, [t, x] = this.GUIA[n][1]();
-    g = document.createElement("div"); g.id = "ay-guia"; g.className = "ay-guia";
-    g.innerHTML = `<div class="ay-luz" style="left:${r.left - p}px;top:${y0}px;width:${r.width + p * 2}px;height:${y1 - y0}px"></div>
-      <div class="ay-tip" role="dialog" aria-modal="true" aria-label="Guía" style="${arriba ? `top:${Math.min(y1 + 16, alto - 220)}px` : `bottom:${Math.min(alto - y0 + 16, alto - 220)}px`}"><h2>${t}</h2><p>${x}</p>
-      <div><span class="en-nota">${n + 1} de ${this.GUIA.length}</span><span><button type="button" class="en-b en-l" data-ay-salta style="display:inline-flex">Saltar</button><button type="button" class="en-b" data-ay-sigue style="display:inline-flex">${u ? "Listo" : "Seguir"}</button></span></div></div>`;
-    document.body.append(g); document.body.style.overflow = "hidden"; g.querySelector("[data-ay-sigue]").focus({ preventScroll: true });
-  },
-
   // ---------- Lecciones ----------
   LECCIONES: {
+    rutina: ["Cómo se usa la app", "Lo que haces cada día, semana y mes", () => `<p>La app no se conecta a tu banco. Sabe lo que tú le dices, por eso hay que anotar. Son segundos.</p>
+      <ul class="ay-fi"><li><span><b>Cada vez que gastas</b><small>Toca Anotar, pon el monto y la categoría</small></span></li><li><span><b>Cuando cobras</b><small>Toca Me pagaron y pon lo que te llegó</small></span></li><li><span><b>Cuando pagas algo fijo</b><small>En Lo que viene, tócalo y elige Ya lo pagué</small></span></li><li><span><b>Una vez por semana</b><small>Compara con tu banco en A dónde va, ¿Cuadra?, y haz un respaldo</small></span></li><li><span><b>Antes de un gasto grande</b><small>Pruébalo en ¿Y si…?</small></span></li></ul>
+      <p class="en-nota">¿Se te olvidó anotar unos días? No empieces de nuevo: toca Tengo en Hoy y corrige el monto.</p>`],
+    palabras: ["Las palabras de la app", "Qué significa cada una", () => `<ul class="ay-fi">${[["Tengo", "Todo tu dinero de hoy: banco y efectivo"], ["Puedes gastar", "Lo que queda libre después de cuidar tus pagos"], ["Para después", "Dinero que tienes, pero ya hace falta para algo"], ["Pago fijo", "Lo que pagas siempre: casa, luz, suscripciones"], ["Sobre", "Dinero marcado para un uso. No se mueve de tu cuenta"], ["Colchón", "Tu ahorro para emergencias"], ["Meta", "Algo que quieres comprar en una fecha"], ["Tope", "Lo máximo que quieres gastar en algo por semana"], ["Estimado", "La app lo calcula: todavía no es seguro"], ["Día de libertad", "El día en que terminas de pagar tus deudas"]].map(([a, b]) => `<li><span><b>${a}</b><small>${b}</small></span></li>`).join("")}</ul>`],
     puedes: ["Qué es “Puedes gastar”", "Por qué no es lo mismo que lo que tienes", () => {
       const s = Plan.semanaReal(), a = s.apretado, t = Dinero.actual();
       return `<p>Lo que tienes no es lo mismo que lo que puedes gastar: parte ya tiene dueño. La app sigue tus cobros y tus pagos por 3 meses, busca el día en que te queda menos, y ese es tu número.</p>
@@ -96,7 +73,12 @@ const Ayuda = {
   },
   aprende() {
     const v = Almacen.leerConfig().lecciones || [];
-    this.hoja(`<h2>Aprende</h2><div>${Object.entries(this.LECCIONES).map(([k, [t, s]]) => `<button type="button" class="ay-le" data-ay-lec="${k}"><span><b>${t}</b><small>${s}</small></span><i class="${v.includes(k) ? "ya" : ""}">${v.includes(k) ? "Leída" : "1 min"}</i></button>`).join("")}</div><button type="button" class="en-b en-l" data-ay-cerrar>Cerrar</button>`, "Aprende");
+    const r = Recorrido.vistos(), solo = !Almacen.leerConfig().sinRecorrido, fila = (at, t, s, ya, no) => `<button type="button" class="ay-le" ${at}><span><b>${t}</b><small>${s}</small></span><i class="${ya ? "ya" : ""}">${ya ? "Vista" : no}</i></button>`;
+    this.hoja(`<h2>Aprende</h2><h3>Empieza por aquí</h3><div>${["rutina", "palabras"].map(k => fila(`data-ay-lec="${k}"`, this.LECCIONES[k][0], this.LECCIONES[k][1], v.includes(k), "1 min")).join("")}</div>
+      <h3>Cada pantalla, parte por parte</h3><div>${Recorrido.lista().map(([id, t, s]) => fila(`data-ay-rec="${id}"`, t, s, r[id], "Ver")).join("")}</div>
+      <h3>Lecciones de dinero</h3><div>${Object.entries(this.LECCIONES).filter(([k]) => !["rutina", "palabras"].includes(k)).map(([k, [t, s]]) => fila(`data-ay-lec="${k}"`, t, s, v.includes(k), "1 min")).join("")}</div>
+      <button type="button" class="ay-le ay-solo" data-ay-solo role="switch" aria-checked="${solo}"><span><b>Explicar cada pantalla al entrar</b><small>Solo la primera vez</small></span><i class="${solo ? "ya" : ""}">${solo ? "Sí" : "No"}</i></button>
+      <button type="button" class="en-b en-l" data-ay-cerrar>Cerrar</button>`, "Aprende");
   },
   leccion(k) {
     const [t, , f] = this.LECCIONES[k], v = Almacen.leerConfig().lecciones || [];
@@ -114,13 +96,8 @@ const Ayuda = {
       else if ("ayAprende" in d) { if (Nav.cerrarHoja && !$("hoja").hidden) Nav.cerrarHoja(); this.aprende(); }
       else if (d.ayLec) this.leccion(d.ayLec);
       else if (d.ayIr) { this.cerrar(); Nav.ir(d.ayIr); }
-      else if ("ayGuia" in d) { this.cerrar(); this.guia(0); }
-      else if ("aySigue" in d) this.guia(this.paso + 1);
-      else if ("aySalta" in d) this.guia(99);
     });
-    document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (this.paso >= 0) this.guia(99); else this.cerrar(); });
-    window.addEventListener("resize", () => { if (this.paso >= 0) this.guia(this.paso); });
-    if (Almacen.leerConfig().guia === "pendiente") setTimeout(() => { if (!document.documentElement.classList.contains("bloqueado")) this.guia(0); }, 500);
+    document.addEventListener("keydown", e => { if (e.key !== "Escape") return; this.cerrar(); });
   }
 };
 if (Datos.actual) { try { Ayuda.iniciar(); } catch (e) { console.error(e); } }

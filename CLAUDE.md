@@ -9,8 +9,45 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 - **Sin cuentas y sin sincronizar.** Los datos quedan en el teléfono. La página solo puede conectarse al servidor de avisos (CSP `connect-src`), y solo si la persona prende las notificaciones.
 - **Notificaciones:** apagadas al empezar. Todo se configura: nombre, tono, dominicano, malas palabras, horas, frecuencia y motivos.
 - **Tu IA:** la app arma el texto, la persona lo lee completo, lo copia y lo pega en la IA que use. La app no lo envía.
-- **Tutoriales:** guía al empezar, botón "?" en cada pantalla y lecciones cortas con sus números.
+- **Tutoriales:** la app se explica sola para quien nunca la ha usado. Cada pantalla señala sus partes la primera vez que se abre; se repite desde "?" o Más → Aprende, donde también se apaga. Además hay lecciones cortas con sus números. **Si agregas o cambias una parte de una pantalla, actualiza su recorrido.**
 - **Personaje neutro:** la cartera azul (`Poses.cartera`).
+
+## Cómo trabajamos (léelo antes de empezar)
+Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de bien. Sale de lo que dijo y de cómo respondió.
+
+**Al conversar**
+- Primero la respuesta, después el motivo. Frases cortas, sin palabras técnicas. Si hace falta una, se explica.
+- Si tienes varias preguntas, numéralas: las contesta por número. No preguntes lo que puedas revisar tú.
+- Pide opiniones de verdad: "no tienes por qué estar de acuerdo conmigo". Di lo que ves mal y por qué; él decide.
+- Si duda de un número, no lo defiendas. Revísalo desde el principio y enséñale de dónde sale.
+- Si manda capturas y dice "antes de hacer nada", solo di lo que ves. Espera su sí para arreglar.
+- Separa lo que probaste de lo que no. Lo que solo se ve en su iPhone, dilo.
+- Si en medio del trabajo cambia de tema, contesta eso y luego retoma.
+
+**Al diseñar (donde más problemas ha tenido con otras sesiones)**
+1. Pregunta qué no le gusta de lo que hay antes de proponer.
+2. Si manda imágenes, son inspiración. Di qué tomas de cada una y qué no; no las copies.
+3. Haz una maqueta que funcione, con sus datos y en privado. No sirve una imagen ni datos inventados.
+4. Muestra una pantalla a la vez. Su visto bueno es corto: "me gusta, sigue X". Si no llega, no avances.
+5. Deja un punto de retorno antes de publicar.
+6. Si dice "no hagas maqueta, hazlo y súbelo", vale para ese pedido: hazlo completo, pruébalo y publícalo.
+
+**Qué le gusta en una pantalla**
+- Que se entienda sin saber de finanzas, como si fuera la primera vez que la abre.
+- Una respuesta grande arriba y su motivo debajo. Un $0 o una alerta sin motivo no sirve.
+- Que cada cosa se pueda tocar, corregir, mover, configurar o apagar.
+- Que lo parecido esté junto y con un solo nombre.
+- Que tenga vida: el personaje, el tono al hablar, los colores del dinero.
+
+**Qué ha rechazado**
+- Gráficas que no ayudan a decidir. La misma información dos veces. Dos pantallas con números distintos.
+- Nombres que se entienden mal, vistas confusas y botones difíciles de encontrar.
+- Que "simplificar" quite funciones, o que una pregunta termine en un cambio.
+
+**En iPhone (en Chrome no se ve; revísalo siempre)**
+- `input type="date"` se sale de su campo y mueve toda la pantalla. Ponle una caja propia que lo recorte.
+- iOS 26, en la app instalada: `100dvh` y `bottom: 0` se quedan cortos y dejan una franja negra abajo. Usa `100lvh`.
+- Los avisos solo funcionan desde el ícono de inicio, y borrar ese ícono borra los datos de ese aparato.
 
 ## Reglas
 - En español, claro, corto y con números. Poco texto en pantalla.
@@ -29,7 +66,8 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 | `proyeccion.js`, `plan.js` | La cuenta día por día y "Puedes gastar" |
 | `motor.js`, `estratega.js`, `consejero.js` | El consejero: Ahora, Estrategia, Oficina y topes |
 | `ia.js` | "Pregúntale a tu IA" |
-| `ayuda.js` | Guía, "?" y lecciones |
+| `recorrido.js` | La explicación de cada pantalla, parte por parte. Los textos están en `TOURS` |
+| `ayuda.js` | "?", Aprende y lecciones |
 | `avisosfono.js`, `frases.js`, `sw.js` | Notificaciones y lo que el consejero recuerda haber dicho |
 | `respaldo.js` | Archivo con contraseña (AES-GCM, PBKDF2), recuperar y borrar todo |
 | `piel*.js`, `piel.css` | El diseño. No calculan |
@@ -56,3 +94,4 @@ Negro y azul. Fondo `#070708`, tarjeta `#19191d` a `#0f0f11`, campo `#131316`, t
 |---|---|
 | **1** | Primera versión |
 | **2** | Notificaciones en el teléfono, el consejero recuerda lo que mandó, nombre al empezar, ayuda y lección de avisos |
+| **3** | Recorrido por todas las pantallas (antes solo Hoy), rutina y palabras de la app en Aprende. En iPhone: la fecha ya no se sale, la pantalla no se corre y se corrige la franja negra de abajo (al final de `entrada.css`) |

@@ -82,7 +82,6 @@ const Entrada = {
         Almacen.guardarPlanDeuda({ deudaId: x.id, monto: cuota, frecuencia: "mensual", dia: Number(d.d), desde: f, hasta: null });
       }
     });
-    Almacen.guardarConfig({ guia: "pendiente" });
     Almacen.borrar("entrada");
     return true;
   },
@@ -125,7 +124,7 @@ const Entrada = {
         <label class="en-ca"><span>Días que trabajas por semana</span><select id="en-dias">${[1, 2, 3, 4, 5, 6, 7].map(n => `<option${Number(S.dias) === n ? " selected" : ""}>${n}</option>`).join("")}</select></label>
         <p class="en-nota">Si trabajas más o menos horas, la app ajusta tu próximo cobro.</p>` : ""}
       ${S.cada === "quin" ? `<div class="en-dos">${s.txt("en-d1", S.d1, "Primer día", "15", 'inputmode="numeric"')}${s.txt("en-d2", S.d2, "Segundo día", "30", 'inputmode="numeric"')}</div>`
-        : `<label class="en-ca"><span>¿Cuándo es tu próximo cobro?</span><input id="en-prox" type="date" min="${Jornadas.sumarDias(hoy(), 1)}" value="${escapar(S.prox)}"></label>`}`; },
+        : `<label class="en-ca"><span>¿Cuándo es tu próximo cobro?</span><span class="en-fecha"><input id="en-prox" type="date" required min="${Jornadas.sumarDias(hoy(), 1)}" value="${escapar(S.prox)}"><i aria-hidden="true">Elige el día</i></span></label>`}`; },
     s => `<div class="en-cab"><h1>¿Cuánto dinero tienes hoy?</h1><p>Suma lo del banco y el efectivo. No tiene que ser exacto: se corrige después.</p></div>${s.din("en-tengo", s.S.tengo, "Tengo", 1)}`,
     s => `<div class="en-cab"><h1>¿Qué pagas siempre?</h1><p>Toca solo lo que tengas. Si no pagas casa o luz, no lo pongas.</p></div>
       <div class="en-ch">${s.SUG.filter(([n]) => !s.S.pagos.some(p => p.n === n && !p.o)).map(([n, c]) => `<button type="button" data-en-mas="${n}" data-c="${c}">+ ${n}</button>`).join("")}<button type="button" data-en-mas="" data-c="mes">+ Otro</button></div>

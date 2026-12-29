@@ -1,0 +1,231 @@
+/*
+ * RECORRIDO: explica cada pantalla señalando sus partes, una por una.
+ * Sale solo la primera vez que se abre cada pantalla. Se repite desde "?" o Más → Aprende, donde también se apaga.
+ * Cada paso es [dónde, título, texto]. Si esa parte no está en la pantalla de la persona, el paso no sale.
+ * Lo visto se guarda en config (vistos, sinRecorrido): es de este teléfono y no va en el respaldo.
+ */
+const Recorrido = {
+  id: null, paso: -1, pasos: [],
+  // Lo que se ve en Más → Aprende: [pantalla, nombre, para qué sirve]
+  LISTA: [
+    ["pantalla-inicio", "Hoy", "Cuánto tienes y cuánto puedes gastar"],
+    ["hoja-registrar", "Anotar", "Un gasto, un cobro o un pago"],
+    ["pantalla-futuro", "Futuro", "Cuánto te va a quedar cada día"],
+    ["pantalla-calendario", "Días trabajados", "Tus horas y tu próximo cobro"],
+    ["pantalla-planeados", "Metas", "Lo que quieres comprar"],
+    ["hoja-ysi", "¿Y si…?", "Probar antes de decidir"],
+    ["pantalla-deudas", "Deudas", "Lo que debes y cuándo terminas"],
+    ["pantalla-pagosfijos", "Pagos fijos", "Casa, luz y lo que se repite"],
+    ["hoja-mas", "Más", "Dónde está todo lo demás"],
+    ["pantalla-movimientos", "Movimientos", "Buscar y corregir lo anotado"],
+    ["pantalla-resumen", "A dónde va", "En qué se va tu dinero"],
+    ["pantalla-plan", "Plan y sobres", "Apartar dinero y tu colchón"],
+    ["pantalla-consejero", "Tu consejero", "Qué hacer con tu dinero"],
+    ["pantalla-datosfijos", "Datos fijos", "Cambiar cómo cobras y tu súper"],
+    ["pantalla-avisosfono", "Notificaciones", "Avisos con la app cerrada"],
+    ["pantalla-progreso", "Mi progreso", "Nivel, medallas y colores"],
+    ["pantalla-respaldo", "Respaldo", "Guardar y recuperar tus datos"]
+  ],
+  de(s) { return () => document.querySelector(s); },
+  sec(s) { return () => { const e = document.querySelector(s); return e && e.closest("section"); }; },
+  con(s, t) { return () => [...document.querySelectorAll(s)].find(x => x.textContent.includes(t)); },
+
+  TOURS() {
+    const { de, sec, con } = this;
+    return {
+      "pantalla-inicio": [
+        [de("#dinero-tengo"), "Esto es lo que tienes", "Banco y efectivo, juntos. Baja cuando anotas un gasto y sube cuando cobras. ¿No coincide? Tócalo y corrígelo."],
+        [de(".px-globo"), "El número más importante", () => {
+          const s = Plan.semanaReal(), t = Dinero.actual();
+          return s.libre > 0.005 ? `Tienes ${dinero(t)}, pero parte ya tiene dueño. Puedes gastar <b>${dinero(s.libre)}</b> sin fallar en ningún pago. Tócalo para ver de dónde sale.` : `Tienes ${dinero(t)}, pero ya está comprometido. Por eso dice ${dinero(0)}. Tócalo para ver el motivo.`;
+        }],
+        [con("#inicio-semana .kpi", "Para después"), "Para después", "Es dinero que tienes hoy, pero hace falta para pagos que vienen. No lo gastes. Tócalo para ver cuáles son."],
+        [de("#piel-semana"), "Tus próximos 7 días", "Punto <b>verde</b>: ese día cobras. Punto <b>amarillo</b>: tienes un pago. Aro <b>rojo</b>: ese día te falta dinero. Toca un día para ver qué pasa."],
+        [de("#piel-rapidos"), "Lo que más vas a usar", "Un toque para anotar un gasto, un cobro o un pago de deuda. <b>¿Y si…?</b> te deja probar algo antes de hacerlo."],
+        [de("#inicio-pagos"), "Lo que viene", "Lo que te toca pagar en 14 días, en orden. Cuando pagues algo, tócalo y elige <b>Ya lo pagué</b>. Así se descuenta y no se cuenta dos veces."],
+        [de("#inicio-movimientos"), "Últimos movimientos", "Lo último que anotaste. Toca uno para corregirlo o borrarlo. <b>Ver todos</b> abre la lista completa."],
+        [de("#ordenar-hoy"), "Ponlo a tu gusto", "Con <b>Ordenar</b> decides qué va primero en esta pantalla."],
+        [de(".cabeza-inicio"), "Los botones de arriba", "El <b>número</b> es tu nivel. La <b>lupa</b> busca lo que anotaste. El <b>?</b> te explica la pantalla. La <b>campana</b> guarda tus avisos."],
+        [de("#nav"), "Las demás pantallas", "<b>Futuro:</b> cuánto te va a quedar. <b>Debo:</b> deudas y pagos fijos. <b>Más:</b> todo lo demás. Cada una se explica la primera vez que entras."],
+        [de("#nav-registrar"), "Anota cada gasto", "Es lo único que tienes que hacer todos los días. Con eso la app hace las cuentas por ti."]
+      ],
+      "hoja-registrar": [
+        [de("#hoja-registrar .hoja-monto"), "Cuánto", "Escribe el monto."],
+        [de("#hoja-fecha"), "Qué día fue", "Si se te olvidó anotarlo, elige <b>Ayer</b> u <b>Otro día</b>."],
+        [de("#hoja-deudas"), "A cuál deuda", "Elige la deuda que pagaste. Lo que debes baja solo."],
+        [de("#hoja-ingreso"), "Qué te entró", "<b>Mi cobro</b> es tu sueldo. <b>Otro ingreso</b> es dinero aparte: una venta o un regalo."],
+        [de("#hoja-categorias"), "En qué lo gastaste", "Elige una categoría. Usa <b>Súper</b> para la compra de la casa: baja de tu presupuesto de la semana. <b>Comida</b> es para comer en la calle."],
+        [de("#hoja-registrar .hoja-nota"), "Una nota, si quieres", "Te ayuda a acordarte y a buscarlo después."],
+        [de("#hoja-continuar"), "Guárdalo", "Si te equivocas, no pasa nada: se corrige o se borra después."]
+      ],
+      "pantalla-futuro": [
+        [de("#pantalla-futuro .fx-graf"), "¿Te va a faltar dinero?", "La respuesta sale aquí primero. Si te va a faltar, dice qué día y cuánto."],
+        [de("#fu-ysi"), "Prueba antes de decidir", "¿Un gasto grande? ¿Un cobro menor? Míralo aquí sin cambiar nada de lo tuyo."],
+        [de("#fu-libre"), "Un día sin trabajar", "Dile a la app qué día no vas a trabajar y ajusta tu próximo cobro."],
+        [de("#pantalla-futuro .fx-cal"), "Día por día", "El número pequeño es lo que te queda ese día. <b>Verde</b>: bien. <b>Amarillo</b>: casi nada. <b>Rojo</b>: te falta. <b>$</b> es un cobro y las letras son pagos. Toca un día para ver el detalle."],
+        [de("#fu-colchon"), "Lo más importante, cubierto", "Aquí ves tu ahorro para emergencias y si el pago de tu casa está seguro."],
+        [de("#fu-tarjetas"), "Tus preguntas", "Respuestas hechas con tus números: cuándo sales de deudas y cuánto vas a cobrar."],
+        [de("#pantalla-futuro .partes"), "Hay más aquí", "Con estos botones cambias de parte. En <b>Metas</b> planeas lo que quieres comprar."]
+      ],
+      "pantalla-calendario": [
+        [de("#pantalla-calendario .fx-mes"), "Lo que llevas ganado", "Sale de los días y las horas que anotas."],
+        [de("#pantalla-calendario .cal-tarjeta"), "Tus días", "Toca un día y di si trabajaste y cuántas horas. Si haces más o menos horas, tu próximo cobro cambia solo."],
+        [sec("#cal-libres"), "Días que no vas a trabajar", "Anótalos antes. Así la app no cuenta con dinero que no va a llegar."]
+      ],
+      "pantalla-planeados": [
+        [sec("#pl-lista"), "Tus metas", "Lo que quieres comprar: un teléfono, un viaje, una reparación. Cada una dice si te alcanza y para cuándo."],
+        [de("#pl-agregar"), "Agrega una", "Pon el nombre, el monto y la fecha. La app aparta poco a poco sin tocar tus pagos."],
+        [de("#pl-ysigasto"), "¿Es algo de momento?", "Prueba el gasto aquí. Te dice si puedes hoy o qué día te conviene."]
+      ],
+      "hoja-ysi": [
+        [de("#fu-gasto"), "¿Y si gasto…?", "Escribe lo que quieres comprar y mira si te falta para algo después."],
+        [de("#fu-abrir-escenarios"), "¿Y si cobro…?", "Mira qué pasa si te llega menos o más de lo normal."],
+        [de("#abrir-alcanza"), "¿Me alcanza?", "Tus próximas 3 semanas, un día detrás del otro."],
+        [de("#abrir-prestamo"), "¿Me conviene un préstamo?", "Compara tomarlo y no tomarlo antes de comprometerte. Nada de esto cambia tus datos."]
+      ],
+      "pantalla-deudas": [
+        [de("#dx-total"), "Todo lo que debes", "La barra crece con cada pago que anotas."],
+        [sec("#d-lista"), "Cada deuda", "Dice cuánto falta y cuándo toca pagar. Toca una para planear sus pagos o corregirla."],
+        [de("#dx-semana"), "Pagar esta semana", "Cuánto te toca poner ahora, y a cuál."],
+        [de("#d-aporte"), "Mi aporte", "Tú decides cuánto quieres poner: todo lo que te sobra o una parte."],
+        [de("#dx-fin"), "Día de libertad", "La fecha en que terminas de pagar todo. Se acerca o se aleja según lo que pagues."],
+        [de("#pantalla-deudas .partes"), "Pagos fijos", "Aquí al lado están la casa, la luz y lo que pagas siempre."]
+      ],
+      "pantalla-pagosfijos": [
+        [de("#pf-esenciales .pf-cabeza"), "Lo que pagas siempre", "Es lo que necesitas cada mes solo para vivir."],
+        [de("#pf-esenciales .pf-lista"), "Cada pago", "Toca uno para cambiar el monto, la fecha o pausarlo un mes. Si dice <b>Llegó el recibo</b>, pon el monto exacto cuando lo tengas."],
+        [de("#pf-esenciales .pf-agregar"), "Agrega lo que falte", "Mientras más completo, más real es el número de lo que puedes gastar."],
+        [de("#pantalla-pagosfijos .pestanas"), "Cuatro partes", "<b>Esenciales:</b> casa, luz, agua. <b>Suscripciones:</b> Netflix y parecidas. <b>Se repiten:</b> gastos de cada semana. <b>Orden:</b> qué se paga primero si no alcanza."]
+      ],
+      "hoja-mas": [
+        [con("#hoja-mas .hoja-lista", "Movimientos"), "Tu dinero", "<b>Movimientos</b> es todo lo anotado. <b>A dónde va</b> suma tus gastos. <b>Plan y sobres</b> es para apartar."],
+        [con("#hoja-mas .hoja-lista", "Aprende"), "Ayuda", "<b>Tu consejero</b> te dice qué hacer. En <b>Aprende</b> repites estas explicaciones cuando quieras."],
+        [con("#hoja-mas .hoja-lista", "Datos fijos"), "Ajustes", "Cambia cómo cobras, prende las <b>Notificaciones</b> y guarda un <b>Respaldo</b>. Tus datos solo están en este teléfono."]
+      ],
+      "pantalla-movimientos": [
+        [de("#pantalla-movimientos .mv-busca"), "Busca", "Escribe un nombre, una nota o un monto."],
+        [de("#mv-tipos"), "Filtra", "Mira solo gastos, ingresos o pagos de deudas."],
+        [de("#mv-lista"), "Todo lo que anotaste", "Está por día. Toca uno para corregirlo o borrarlo. Lo borrado se puede recuperar por 30 días en Respaldo."]
+      ],
+      "pantalla-resumen": [
+        [de("#pantalla-resumen .selector"), "Elige el tiempo", "Una semana, un mes o las últimas 4 semanas."],
+        [de("#mx-salio"), "Lo que salió y lo que entró", "Si sale más de lo que entra, aquí lo ves primero."],
+        [sec("#r-categorias"), "En qué se va", "Tus gastos por categoría. Súper y transporte dicen cuánto te queda de lo que apartas por semana."],
+        [de("#abrir-cierre"), "Cierre del mes", "Cómo terminó el mes y si fue mejor que el anterior."],
+        [de("#pantalla-resumen .mx-cuadra"), "¿Cuadra mi dinero?", "Cuenta lo que tienes de verdad y escríbelo. Si no coincide, la app te ayuda a corregirlo. Hazlo una vez por semana."]
+      ],
+      "pantalla-plan": [
+        [de("#mx-apartar"), "Aparta tu dinero", "La app dice cuánto separar esta semana para los pagos que vienen."],
+        [de("#p-sobres"), "Tus sobres", "Un sobre marca dinero que ya tiene uso. No sale de tu cuenta: solo evita que lo gastes sin querer."],
+        [de("#pantalla-plan .pestanas"), "Hay más aquí", "<b>Esta semana</b> explica de dónde sale lo que puedes gastar. <b>Colchón</b> es tu ahorro para emergencias."]
+      ],
+      "pantalla-consejero": [
+        [de("#es-ya"), "Lo urgente primero", "Si te va a faltar dinero, aquí te da caminos con la cuenta hecha y te recomienda uno."],
+        [sec("#cj-preguntar"), "Pregúntale", "Escribe con tus palabras. Lo simple te lo contesta la app. Para lo demás te prepara un texto y tú lo pegas en la IA que uses."],
+        [de("#pantalla-consejero .es-tabs"), "Sus tres partes", "<b>Ahora:</b> qué hacer hoy. <b>Estrategia:</b> en qué orden usar lo que te sobra. <b>Oficina:</b> lo que sabe de ti, tus decisiones y tus topes de gasto."]
+      ],
+      "pantalla-datosfijos": [
+        [de("#df-cobro"), "Cómo cobras", "¿Cambiaste de trabajo o te subieron el sueldo? Cámbialo aquí."],
+        [de("#df-secciones"), "Colchón, súper y transporte", "Cuánto quieres guardar para emergencias y cuánto apartas cada semana."],
+        [con("#pantalla-datosfijos .dx-filas", "Historial"), "Historial de cambios", "Lo que cambiaste y cuándo. Desde ahí también se deshace."]
+      ],
+      "pantalla-avisosfono": [
+        [de("#af-cuerpo .af-top"), "Prende los avisos", "Llegan aunque la app esté cerrada. Nadie los activa por ti y se apagan cuando quieras."],
+        [con("#af-cuerpo .af-filas", "Vence un pago"), "Tu dinero", "Elige de qué quieres que te avise: pagos, cobros o si te va a faltar."],
+        [con("#af-cuerpo .af-filas", "Tono"), "Cómo te habla", "Suave, directo o sin pelos en la lengua. Toca <b>Otra frase</b> para oírlo."],
+        [con("#af-cuerpo .af-filas", "Cuántos avisos"), "Ajustes", "Las horas, cuántos avisos al día y si se ven tus montos."],
+        [de("#af-cuerpo .af-priv"), "Tu privacidad", "Tu nombre y tus montos no salen del teléfono. Aquí dice qué sale."]
+      ],
+      "pantalla-progreso": [
+        [con("#pantalla-progreso .tarjeta", "XP para el nivel"), "Tu nivel", "Sube cuando anotas y pagas a tiempo. Es un juego: no cambia tu dinero."],
+        [con("#pantalla-progreso .tarjeta", "Registra tus gastos"), "Lo de hoy", "Cosas pequeñas para hacer cada día."],
+        [con("#pantalla-progreso .tarjeta", "Temas de color"), "Tus colores", "Con cada nivel se abren colores nuevos para la app."]
+      ],
+      "pantalla-respaldo": [
+        [sec("#descargar-respaldo"), "Guarda una copia", "Tus datos solo están en este teléfono. Pon una contraseña y guarda el archivo en otro lugar, una vez por semana."],
+        [de("#candado-tarjeta"), "Candado", "Protege la app con tu cara o tu huella, si tu teléfono lo permite."],
+        [de("#papelera"), "Borrados recientes", "¿Borraste algo sin querer? Aquí lo recuperas durante 30 días."],
+        [con("#pantalla-respaldo .mas-opciones", "cargar"), "Recuperar tus datos", "Si cambias de teléfono, carga aquí el archivo que guardaste."]
+      ]
+    };
+  },
+
+  vistos() { return Almacen.leerConfig().vistos || {}; },
+  hay(id) { return this.LISTA.some(x => x[0] === id); },
+  lista() { return this.LISTA.filter(x => x[0] !== "pantalla-calendario" || Cobro.porHora()); },
+  ve(e) { return !!e && e.getClientRects().length > 0 && e.getBoundingClientRect().height > 8; },
+
+  // Lo que se está viendo ahora: una hoja o una pantalla. null si no toca explicar nada
+  actual() {
+    if (document.documentElement.classList.contains("bloqueado") || $("ay-velo") || $("af-capa") || Nav.menuAbierto() || document.body.classList.contains("ordenando-hoy")) return null;
+    if ([...document.querySelectorAll(".ventana, .xp-subida, .lg-aviso")].some(x => this.ve(x))) return null;
+    if (!$("hoja").hidden) { const h = [...$("hoja").querySelectorAll(".hoja-caja > div[id]")].find(x => !x.hidden); return h && !(h.id === "hoja-registrar" && Nav.editando) ? h.id : null; }
+    return $("nav").classList.contains("en-oculto") ? null : Nav.visible();
+  },
+  mira() {
+    clearTimeout(this._t);
+    this._t = setTimeout(() => {
+      if (this.paso >= 0 || Almacen.leerConfig().sinRecorrido) return;
+      const id = this.actual();
+      if (id && this.hay(id) && !this.vistos()[id]) this.empezar(id);
+    }, 550);
+  },
+  empezar(id) {
+    this.id = id; this.pasos = this.TOURS()[id].filter(p => this.ve(p[0]()));
+    if (this.pasos.length) this.va(0);
+  },
+  // Desde "?" o Aprende: abre la pantalla y la explica, aunque ya se haya visto
+  abre(id) {
+    clearTimeout(this._t);
+    if (id.startsWith("hoja-")) { Nav.ir("inicio"); Nav.abrirHoja(id.slice(5)); } else Nav.ir(id.slice(9));
+    clearTimeout(this._a); this._a = setTimeout(() => { if (this.paso < 0) this.empezar(id); }, 420);
+  },
+  fin() {
+    const g = $("ay-guia"); if (g) g.remove();
+    if (this.paso < 0) return;
+    this.paso = -1; document.body.style.overflow = "";
+    Almacen.guardarConfig({ vistos: { ...this.vistos(), [this.id]: 1 } });
+    if (this.id === "pantalla-inicio") window.scrollTo(0, 0);
+  },
+  va(n) {
+    if (n >= this.pasos.length) return this.fin();
+    const e = this.pasos[n][0](), [, t, x] = this.pasos[n];
+    if (!this.ve(e)) return this.va(n + 1);
+    let g = $("ay-guia"); if (g) g.remove();
+    this.paso = n; document.body.style.overflow = "";
+    const alto = innerHeight, tope = alto * .46, caja = e.closest(".hoja-caja");
+    if (e.closest("main") || caja) {
+      const r = e.getBoundingClientRect(), y = r.height > tope ? 80 : (alto - Math.min(r.height, tope)) / 2 - alto * .08;
+      (caja || window).scrollBy({ top: r.top - y, behavior: "instant" });
+    }
+    const r = e.getBoundingClientRect(), p = 6, x0 = Math.max(4, r.left - p), x1 = Math.min(innerWidth - 4, r.right + p), y0 = Math.max(6, r.top - p), y1 = Math.min(alto - 4, r.bottom + p, y0 + Math.max(tope, 60));
+    const uno = this.pasos.length === 1;
+    g = document.createElement("div"); g.id = "ay-guia"; g.className = "ay-guia";
+    g.innerHTML = `<div class="ay-luz" style="left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px"></div>
+      <div class="ay-tip" role="dialog" aria-modal="true" aria-label="Explicación de la pantalla"><div class="ay-arr"><h2>${t}</h2><button type="button" class="ay-x" data-ay-salta>Saltar</button></div><p>${typeof x === "function" ? x() : x}</p>
+      <div>${uno ? "<span></span>" : `<span class="en-nota">${n + 1} de ${this.pasos.length}</span>`}<span class="ay-dos">${n ? '<button type="button" class="en-b en-w" data-ay-atras>Atrás</button>' : ""}<button type="button" class="en-b" data-ay-sigue>${n === this.pasos.length - 1 ? "Listo" : "Seguir"}</button></span></div></div>`;
+    document.body.append(g); document.body.style.overflow = "hidden";
+    // El texto va donde quepa: debajo, encima o al final de la pantalla
+    const tip = g.querySelector(".ay-tip"), h = tip.offsetHeight;
+    tip.style.top = `${y1 + 14 + h <= alto - 10 ? y1 + 14 : y0 - 14 - h >= 10 ? y0 - 14 - h : alto - h - 10}px`;
+    if (y1 + 14 + h > alto - 10 && y0 - 14 - h < 10) g.querySelector(".ay-luz").style.height = `${Math.max(40, alto - h - 24 - y0)}px`; // pantalla baja: se ilumina lo que cabe
+    g.querySelector("[data-ay-sigue]").focus({ preventScroll: true });
+  },
+
+  iniciar() {
+    document.addEventListener("click", e => {
+      const b = e.target.closest("button"), d = b && b.dataset; if (!d) return;
+      if ("aySigue" in d) this.va(this.paso + 1);
+      else if ("ayAtras" in d) this.va(this.paso - 1);
+      else if ("aySalta" in d) this.fin();
+      else if (d.ayRec) { Ayuda.cerrar(); this.abre(d.ayRec); }
+      else if ("aySolo" in d) { Almacen.guardarConfig({ sinRecorrido: !Almacen.leerConfig().sinRecorrido }); Ayuda.aprende(); }
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && this.paso >= 0) this.fin(); });
+    window.addEventListener("resize", () => { if (this.paso >= 0) this.va(this.paso); });
+    const o = new MutationObserver(() => this.mira()), a = { attributes: true, attributeFilter: ["hidden", "class"] };
+    [document.documentElement, $("hoja"), $("menu-reg"), $("nav"), ...document.querySelectorAll("main.contenedor, .hoja-caja > div[id], .xp-subida, .lg-aviso")].forEach(x => o.observe(x, a));
+    this.mira();
+  }
+};
+if (Datos.actual) { try { Recorrido.iniciar(); } catch (e) { console.error(e); } }

@@ -1605,7 +1605,7 @@ details.mas-detalles > summary .opcional { display: none; }
 .hoja-barra { position: sticky; top: -20px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   margin: -20px -16px 8px; padding: 14px 16px 10px; background: var(--tarjeta); border-radius: 20px 20px 0 0; }
 .hoja-caja .hoja-barra h2 { margin: 0; font-size: 1.3rem; color: var(--texto); text-transform: none; letter-spacing: 0; }
-.hoja-barra #hoja-cerrar { margin: 0; min-height: 44px; width: auto; padding: 0 16px; border: 1px solid #24508a; border-radius: 12px; color: var(--menta); font-weight: 700; }
+.hoja-barra #hoja-cerrar { margin: 0; min-height: 44px; width: auto; padding: 0 16px; border: 1px solid #24508a; border-radius: 22px; color: var(--menta); font-weight: 700; }
 #hoja-registrar > h2, #hoja-mas > h2, #hoja-ysi > h2, #hoja-avisos > h2 { display: none; }
 /* Hoja del +: categorías en la misma hoja; errores junto al campo */
 .hoja-cats { margin: 10px 0 0; }
