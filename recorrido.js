@@ -192,7 +192,7 @@ const Recorrido = {
       if (this.paso >= 0 || Almacen.leerConfig().sinRecorrido) return;
       const id = this.actual();
       if (id && this.hay(id) && !this.vistos()[id]) this.empezar(id);
-    }, 550);
+    }, $("hoja").hidden ? 550 : 950); // con la ventana ya quieta: si no, la luz quedaría corrida
   },
   empezar(id) {
     this.id = id; this.pasos = this.TOURS()[id].filter(p => this.ve(p[0]()));
@@ -203,7 +203,7 @@ const Recorrido = {
     clearTimeout(this._t);
     if (id.startsWith("cu-")) { Nav.ir("inicio"); const t = Cuentas.tarjetas()[0]; Cuentas.abrir(id.slice(3), t && t.id); }
     else if (id.startsWith("hoja-")) { Nav.ir("inicio"); Nav.abrirHoja(id.slice(5)); } else Nav.ir(id.slice(9));
-    clearTimeout(this._a); this._a = setTimeout(() => { if (this.paso < 0) this.empezar(id); }, 420);
+    clearTimeout(this._a); this._a = setTimeout(() => { if (this.paso < 0) this.empezar(id); }, id.startsWith("pantalla-") ? 420 : 950);
   },
   fin() {
     const g = $("ay-guia"); if (g) g.remove();

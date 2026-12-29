@@ -152,7 +152,7 @@ Object.assign(Cuentas, {
     };
     $("hoja").hidden ? arma() : Suave.cambia(document.querySelector(".hoja-caja"), arma);
     if (typeof Recorrido !== "undefined") Recorrido.mira();
-    if (dir && !Suave.quieto()) h.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" }); // sin moverse de lado: la ventana ya se está deslizando
+    if (dir && !Suave.quieto()) h.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "ease-out" }); // sin moverse de lado: la ventana ya se está deslizando
   },
   atras() { this.pila.pop(); const p = this.pila[this.pila.length - 1]; p ? this.ver(p[0], p[1], -1) : Nav.cerrarHoja(); },
   // Después de guardar: primero se cierra la ventana y luego se actualiza lo demás, igual que al anotar un gasto.
