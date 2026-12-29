@@ -142,13 +142,17 @@ Object.assign(Cuentas, {
   ver(vista, id, dir = 1) {
     if (dir >= 0) this.pila.push([vista, id]);
     const [titulo, html] = this.VISTAS[vista].call(this, id), h = $("hoja-explica"), atras = this.pila.length > 1;
-    h.innerHTML = `<div class="cu">${atras ? `<button type="button" class="cu-atras" data-cu="atras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6 8.500 12l6 6"/></svg>Atrás</button>` : ""}${html}</div>`;
-    if (dir === 0) Nav.abrirHoja("explica", titulo); else { $("hoja-titulo-barra").textContent = titulo; document.querySelector(".hoja-caja").scrollTop = 0; }
-    this.largas(h);
-    h.dataset.cu = vista; if (typeof Recorrido !== "undefined") Recorrido.mira();
-    if (dir && !matchMedia("(prefers-reduced-motion: reduce)").matches) h.firstElementChild.animate([{ transform: `translateX(${dir * 28}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.23,1,.32,1)" });
-    if (vista === "nueva" && $("cu-deb")) { const d = this.enDebo().find(x => /tarjeta|visa|master|cr[eé]dito|amex/i.test(x.nombre)); if (d) this.elegirDeuda(d.id); }
-    this.alEscribir();
+    // Todo lo que cambia el alto va aquí adentro, para que la ventana se deslice una sola vez hasta el alto final
+    const arma = () => {
+      h.innerHTML = `<div class="cu">${atras ? `<button type="button" class="cu-atras" data-cu="atras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6 8.500 12l6 6"/></svg>Atrás</button>` : ""}${html}</div>`;
+      if (dir === 0) Nav.abrirHoja("explica", titulo); else { $("hoja-titulo-barra").textContent = titulo; document.querySelector(".hoja-caja").scrollTop = 0; }
+      this.largas(h); h.dataset.cu = vista;
+      if (vista === "nueva" && $("cu-deb")) { const d = this.enDebo().find(x => /tarjeta|visa|master|cr[eé]dito|amex/i.test(x.nombre)); if (d) this.elegirDeuda(d.id); }
+      this.alEscribir();
+    };
+    $("hoja").hidden ? arma() : Suave.cambia(document.querySelector(".hoja-caja"), arma);
+    if (typeof Recorrido !== "undefined") Recorrido.mira();
+    if (dir && !Suave.quieto()) h.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" }); // sin moverse de lado: la ventana ya se está deslizando
   },
   atras() { this.pila.pop(); const p = this.pila[this.pila.length - 1]; p ? this.ver(p[0], p[1], -1) : Nav.cerrarHoja(); },
   // Después de guardar: primero se cierra la ventana y luego se actualiza lo demás, igual que al anotar un gasto.

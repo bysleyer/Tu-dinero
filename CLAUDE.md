@@ -28,6 +28,7 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 - Si manda capturas y dice "antes de hacer nada", solo di lo que ves. Espera su sí para arreglar.
 - Separa lo que probaste de lo que no. Lo que solo se ve en su iPhone, dilo.
 - Si en medio del trabajo cambia de tema, contesta eso y luego retoma.
+- **Cada error corregido se anota aquí.** Cuando ya se probó que el arreglo funciona, su solución va a la tabla de errores: qué se vio, por qué pasó y cómo se evita. Lo pidió el dueño y no hace falta que lo repita. Si falta que lo confirme en su iPhone, dilo en la fila y quítalo cuando confirme.
 
 **Al diseñar (donde más problemas ha tenido con otras sesiones)**
 1. Pregunta qué no le gusta de lo que hay antes de proponer.
@@ -64,6 +65,7 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 | "Cerrar" era casi un rectángulo | Tenía un radio distinto a los demás | Todos los botones son píldoras y los campos de una pantalla tienen la misma altura |
 | El tutorial solo explicaba lo básico de Hoy | Se dio por hecho que lo demás se entendía | Se explica cada parte de cada pantalla, para alguien que nunca ha usado la app. Si cambias una parte, cambia su explicación |
 | Al guardar una cuenta o tarjeta, la ventana se quedaba abierta con el formulario, aunque ya había guardado | Después de guardar se intentaba volver a la vista de antes. La causa exacta no se sabe: no se pudo repetir en computadora | Al guardar: primero se cierra la ventana, después se actualiza la pantalla y al final sale el aviso, igual que al anotar un gasto. En Rinde lo hace `Cuentas.listo()`; úsalo en toda ventana nueva que guarde |
+| La ventana pegaba un brinco al subir y al cambiar de vista | Al abrir, empezaba a moverse mientras todavía se dibujaba y se perdían los primeros cuadros; además el borde del fondo se animaba y obligaba a redibujar toda la pantalla. Al cambiar de vista, el alto saltaba de golpe | Primero se dibuja fuera de la pantalla y después sube (menos de medio segundo). Al cambiar lo de adentro, se desliza del alto viejo al nuevo. Anima solo `transform` y opacidad; nunca alto, borde ni sombra. En Rinde lo hace `suave.js`: las ventanas `.hoja` y `.ventana` suben solas, y para cambiar lo de adentro se usa `Suave.cambia()`. Falta que lo confirme en su iPhone |
 
 **Antes de enseñar o publicar una pantalla:**
 1. Mírala tú, en captura, en 320, 390 y 1280 px. No basta con que el código corra.
@@ -90,6 +92,7 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 | `proyeccion.js`, `plan.js` | La cuenta día por día y "Puedes gastar" |
 | `cuentas.js` | Saldos y tarjetas: cuánto hay, cuánto toca pagar y cuándo. No dibuja |
 | `cuentas-pantalla.js`, `cuentas.css` | Las ventanas de cuentas, "¿Con qué pagaste?" y ¿Cuadra? por cuenta |
+| `suave.js` | Cómo suben y cambian de alto las ventanas de abajo. Solo movimiento |
 | `motor.js`, `estratega.js`, `consejero.js` | El consejero: Ahora, Estrategia, Oficina y topes |
 | `ia.js` | "Pregúntale a tu IA" |
 | `recorrido.js` | La explicación de cada pantalla, parte por parte. Los textos están en `TOURS` |
@@ -128,3 +131,4 @@ Negro y azul. Fondo `#070708`, tarjeta `#19191d` a `#0f0f11`, campo `#131316`, t
 | **5** | "Cómo cobro" ya no se mueve ni oscurece su botón: con el menú escondido se quitan también su espacio y su sombra (principio de `entrada.css`). Los dos campos de "Por hora" quedan a la misma altura |
 | **6** | Cuentas y tarjetas: separar el dinero por cuenta, tarjetas de crédito con corte y día de pago, pagar o abonar, pasar dinero, corregir cuenta por cuenta. Salen al empezar, en Tengo, Debo, Más, el consejero, el respaldo y los tutoriales. Falta: Futuro por cuenta, avisos propios de la tarjeta y anotar una devolución (por ahora se borra o corrige la compra) |
 | **7** | Al agregar o cambiar una cuenta o tarjeta, pagar o pasar dinero, la ventana se cierra sola. En el iPhone se quedaba abierta aunque ya había guardado (`listo()` en `cuentas-pantalla.js`; no se pudo repetir en Chrome ni en WebKit de escritorio) |
+| **8** | Las ventanas suben sin brinco y se deslizan al cambiar de vista (`suave.js`) |

@@ -845,7 +845,7 @@ body { font-variant-numeric: tabular-nums; }
 .barra-relleno { width: 100%; transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform 250ms var(--ease-out); }
 /* Ventanas de abajo (＋, Más, Avisos, formularios): suben al abrir, el fondo se oscurece suave; al cerrar, más rápido */
 .hoja, .ventana { transition: background-color 250ms ease, display 200ms allow-discrete, overlay 200ms allow-discrete; }
-.hoja-caja, .ventana-caja { transition: transform 300ms var(--ease-drawer), opacity 200ms ease; }
+.hoja-caja, .ventana-caja { transition: transform 460ms var(--ease-drawer), opacity 200ms ease; } /* suave.js la suelta cuando ya está dibujada */
 @starting-style {
   .hoja, .ventana { background-color: rgba(0, 0, 0, 0); }
   .hoja-caja, .ventana-caja { transform: translateY(100%); }
@@ -2043,7 +2043,7 @@ html, body { overscroll-behavior: none; }
 @media (max-width: 899px) {
   .hoja-barra { padding-top: 22px; touch-action: none; cursor: grab; }
   .hoja-barra::before { content: ""; position: absolute; top: 8px; left: 50%; translate: -50% 0; width: 40px; height: 5px; border-radius: 3px; background: #46464e; }
-  main.contenedor { transition: transform 300ms var(--ease-drawer), border-radius 300ms var(--ease-drawer); }
+  main.contenedor { transition: transform 460ms var(--ease-drawer) 34ms; } /* sin animar el borde: obligaba a redibujar toda la pantalla en cada cuadro */
   body.hoja-abierta main.contenedor:not([hidden]) { transform: scale(.94); transform-origin: 50% var(--hoja-origen, 0px); border-radius: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
