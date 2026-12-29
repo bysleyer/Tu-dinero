@@ -1,5 +1,7 @@
 /* Entrada, ayuda, guía, lecciones y "pregúntale a tu IA" (entrada.js, ayuda.js, ia.js) */
 body.con-nav .nav.en-oculto, .nav.en-oculto { display: none !important; }
+/* Sin menú, tampoco su espacio (movía la pantalla) ni su sombra (oscurecía "Seguir" y "Guardar") */
+@media (max-width: 899px) { body.con-nav:has(.nav.en-oculto) { padding-bottom: 0; } body.con-nav:has(.nav.en-oculto)::after { display: none; } }
 #pantalla-primera { min-height: calc(100dvh - env(safe-area-inset-top)); box-sizing: border-box; display: flex; flex-direction: column; max-width: 460px; padding-bottom: calc(20px + env(safe-area-inset-bottom)) !important; }
 #pantalla-primera[hidden] { display: none; }
 .en-top { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-bottom: 20px; }
