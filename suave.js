@@ -6,7 +6,7 @@
  * Con "Reducir movimiento" no se anima.
  */
 const Suave = {
-  MS: 700,
+  MS: 560,
   get CURVA() { const c = getComputedStyle(document.documentElement).getPropertyValue("--resorte").trim(); return CSS.supports("transition-timing-function", c) ? c : "ease-in-out"; },
   quieto() { return innerWidth >= 900 || matchMedia("(prefers-reduced-motion: reduce)").matches; },
 
