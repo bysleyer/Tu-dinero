@@ -1,5 +1,5 @@
 /* Cuentas y tarjetas */
-.cu { padding-bottom: 8px; }
+.cu { min-width: 0; padding-bottom: 8px; }
 .cu .dx-cifra { margin: 2px 0 8px; font-size: clamp(2rem, 11vw, 2.75rem); overflow-wrap: anywhere; } .cu .dx-cifra.bien { font-size: 1.75rem; color: var(--ok); } .cu .dx-cifra.falta { color: #ff6b6b; }
 .cu-motivo { margin: 0 0 16px; font-size: .9375rem; line-height: 1.4; color: #a6a6b0; } .cu-motivo b { color: #f7f7f9; font-weight: 600; }
 .cu .cu-h { margin: 20px 0 8px; font-size: .9375rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: #a6a6b0; }
