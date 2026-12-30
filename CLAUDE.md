@@ -5,7 +5,7 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 **Orden para leer:** 1) Empieza aquí. 2) Lo que ya se decidió y Cómo trabajamos. 3) Para no romperla. 4) Cómo probar y Cómo sacar una versión, antes de publicar.
 
 ## Empieza aquí
-**La versión publicada es la 23 y ya la usan otras personas.** Un error aquí le llega a gente que no puede preguntarte. Sus datos están solo en su teléfono: nadie puede verlos ni recuperarlos desde aquí.
+**La versión publicada es la 24 y ya la usan otras personas.** Un error aquí le llega a gente que no puede preguntarte. Sus datos están solo en su teléfono: nadie puede verlos ni recuperarlos desde aquí.
 
 **Qué es.** HTML, CSS y JavaScript sin librerías ni compilación: lo que está en el repositorio es lo que corre. Se publica con GitHub Pages desde `main`, en https://bysleyer.github.io/Tu-dinero/ (con T mayúscula). El repositorio es `bysleyer/tu-dinero`.
 
@@ -20,6 +20,7 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 *Falta que lo confirme en un teléfono:*
 1. Que la ventana se cierre al guardar una cuenta o tarjeta, y que la fecha no se salga (iPhone).
 2. Los pasos para instalar, en un Android de verdad.
+3. Modo claro (v24): cómo se ve la franja negra de la hora y la batería en el iPhone, y que cambie sola con el teléfono.
 
 *Se le propuso y no ha contestado. No lo hagas hasta que diga que sí:* traer de Mi dinero el promedio que no cuenta las compras de una sola vez (allá v142, `sinEsperar()` en `motor.js`). Aquí una compra grande todavía sube el promedio y puede alejar la fecha de quedar sin deudas.
 
@@ -241,3 +242,4 @@ git restore --source origin/respaldo/vNN --staged --worktree . && git restore --
 | **21** | Los pasos para instalar en iPhone van con **dibujos de los menús de Safari y un anillo azul en lo que se toca** (`Entrada.pasosSafari()`), porque hay gente que se pierde con solo texto. Mandó tres capturas de su Safari como guía: son dibujos hechos en la app, no las capturas. En Safari anterior al 26, Compartir sale en la barra. En iPad y otros navegadores quedan los pasos con texto |
 | **22** | Para compartirla sin miedo a las actualizaciones. **Copia automática:** al abrir una versión nueva se guardan los datos como estaban, antes de tocarlos (`Almacen.alActualizar`). Quedan las 3 últimas en Más, Respaldo, Copias automáticas; al volver a una se guarda antes lo de ahora, y si falta espacio se suelta la más vieja para que siempre se pueda anotar. No van en el respaldo. **Aviso en Hoy** con lo que cambió, una sola vez (`NOVEDADES` en `version.js`). A quien empieza no le sale |
 | **23** | **Nivel y logros en pausa**, porque están desactualizados y se van a rehacer. Un solo interruptor: `Xp.ACTIVO` en `xp.js`. Apagado, no salen el círculo de Hoy, "Mi progreso", los carteles, los colores que se ganan ni su tutorial. No se borra nada: lo ganado sigue guardado y en el respaldo, y al prenderlo se cuenta lo anotado en la pausa. "7 días seguidos anotando" es del personaje y sigue: ahora sale de los movimientos (`poses.js`). En Mi dinero no se tocó |
+| **24** | **Modo claro y oscuro**, pedido para las dos apps. Automático (sigue al teléfono), Claro u Oscuro en Más, Apariencia. El oscuro no cambió. Cómo funciona: los colores están todos en `tema.css`, cada uno en una variable con su valor oscuro y su valor claro. La letra dice para qué es: `--f` fondo, `--t` texto, `--b` borde, `--s` letra sobre un botón de color. **No escribas colores fijos en otro archivo:** en el otro modo no se leerían. `arranque.js` pone la clase `claro` antes de dibujar, para que no haya destello; `tema.js` la cambia. La elección es de cada aparato (`apariencia`): no se sincroniza ni va en el respaldo. En claro, la hora del iPhone va sobre una franja negra, porque iOS la escribe siempre en blanco con la barra que usa la app; cambiar ese tipo de barra mueve toda la pantalla. **Toda pantalla nueva se mira en los dos modos**, también con dinero faltando. `tema.js` es idéntico en las dos apps. |
