@@ -197,7 +197,7 @@ const Recorrido = {
       ],
       "pantalla-progreso": [
         [con("#pantalla-progreso .tarjeta", "XP para el nivel"), "Tu nivel", "Sube cuando anotas y pagas a tiempo. Es un juego: no cambia tu dinero."],
-        [con("#pantalla-progreso .tarjeta", "Registra tus gastos"), "Lo de hoy", "Cosas pequeñas para hacer cada día."],
+        [con("#pantalla-progreso .tarjeta", "Anota tus gastos"), "Lo de hoy", "Cosas pequeñas para hacer cada día."],
         [con("#pantalla-progreso .tarjeta", "Temas de color"), "Tus colores", "Con cada nivel se abren colores nuevos para la app."]
       ],
       "pantalla-respaldo": [

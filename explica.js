@@ -45,7 +45,7 @@ const Explica = {
           <div><span>Lo que salió (${r.movs.filter(m => m.tipo !== "ingreso").length} gastos y pagos)</span><b class="ex-sale">−${dinero(sale)}</b></div>
           <div class="ex-total"><span>Tengo</span><b>${this.signo(r.total)}</b></div>
         </div>
-        <p class="ex-ayuda">Solo cuentan los movimientos que registraste después de esa corrección. Si tu banco dice otra cosa, corrígelo y la cuenta empieza de nuevo desde ahí.</p>
+        <p class="ex-ayuda">Solo cuentan los movimientos que anotaste después de esa corrección. Si tu banco dice otra cosa, corrígelo y la cuenta empieza de nuevo desde ahí.</p>
         ${html || '<p class="vacio">Todavía no hay movimientos desde la corrección.</p>'}
         <button type="button" class="boton-grande ex-corregir" data-explica-accion="cuadrar">Cuadrar con mi banco</button>
         <button type="button" class="enlace ex-corregir" data-explica-accion="corregir">Corregir mi dinero sin buscar la diferencia</button>`

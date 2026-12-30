@@ -125,7 +125,7 @@ const Nav = {
   deudaHoja: "",
   ingresoHoja: "cheque",
   tipoHoja() { return this.tipoActual || "gasto"; },
-  tituloHoja() { return { gasto: "Gasté", ingreso: "Me pagaron", pagoDeuda: "Deuda", colchon: "Emergencias" }[this.tipoHoja()] || "Registrar"; },
+  tituloHoja() { return { gasto: "Gasté", ingreso: "Me pagaron", pagoDeuda: "Deuda", colchon: "Emergencias" }[this.tipoHoja()] || "Anotar"; },
 
   // Íconos de las categorías (mismo trazo que los atajos)
   ICONOS_CAT: {

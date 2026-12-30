@@ -452,10 +452,10 @@ const Plan = {
     const origen = this.horasEfectivas(c.plan);
     $("p-enfermedad").value = this.enfermedadEfectiva(c.plan) || 0;
     $("p-horas-origen").innerHTML = origen.auto
-      ? (origen.registrados ? "Basado en tus días registrados" : "Basado en tus días de trabajo") +
+      ? (origen.registrados ? "Basado en tus días anotados" : "Basado en tus días de trabajo") +
         (origen.libres ? ` (${origen.libres} ${origen.libres === 1 ? "día libre" : "días libres"})` : "")
       : origen.sugeridas != null
-        ? `Lo cambiaste a mano. <button id="p-usar-dias" class="enlace">Usar mis días registrados (${origen.sugeridas} h)</button>`
+        ? `Lo cambiaste a mano. <button id="p-usar-dias" class="enlace">Usar mis días anotados (${origen.sugeridas} h)</button>`
         : "";
     $("p-ingreso-origen").innerHTML = c.usaReal
       ? `Basado en tu cobro real: <strong>${dinero(c.real.total)}</strong>
@@ -599,7 +599,7 @@ const Plan = {
     const ultimo = lista[lista.length - 1];
     const caja = $("p-cobre-pregunta");
     caja.innerHTML = `
-      <p>Ya registraste esta semana <strong>${dinero(total)}</strong>
+      <p>Ya anotaste esta semana <strong>${dinero(total)}</strong>
         (${lista.map(x => `${dinero(x.monto)} el ${fechaCorta(x.fecha)}`).join(", ")}). ¿Qué quieres hacer?</p>
       <button class="boton-chico lleno" data-cobre="sumar">Sumar otro ingreso de ${dinero(monto)}</button>
       <button class="boton-chico" data-cobre="corregir">Corregir: cambiar ${dinero(ultimo.monto)} por ${dinero(monto)}</button>

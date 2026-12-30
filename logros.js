@@ -46,11 +46,11 @@ const Logros = {
 
   // v = animación propia al desbloquear ("giro" la moneda, "estrella", "temblar" el cofre)
   LISTA: [
-    { id: "primer-registro", g: "Registro", n: "Primer registro", r: "Pulsa Start", c: "Registraste tu primer gasto.", xp: 25, i: "inicio" },
-    { id: "mes-completo", g: "Registro", n: "Un mes completo", r: "Final de nivel", c: "Un mes con gastos registrados en 20 días.", xp: 50, i: "bandera" },
-    { id: "combo-30", g: "Registro", n: "Combo de 30", r: "Combo", c: "30 días con gastos registrados, no necesariamente seguidos.", xp: 100, i: "combo" },
-    { id: "campana-90", g: "Registro", n: "Campaña de 90", r: "Mapa del mundo", c: "90 días con gastos registrados.", xp: 150, i: "mapa" },
-    { id: "un-ano", g: "Registro", n: "Un año de registros", r: "Corona final", c: "365 días con gastos registrados.", xp: 300, i: "corona" },
+    { id: "primer-registro", g: "Registro", n: "Primer registro", r: "Pulsa Start", c: "Anotaste tu primer gasto.", xp: 25, i: "inicio" },
+    { id: "mes-completo", g: "Registro", n: "Un mes completo", r: "Final de nivel", c: "Un mes con gastos anotados en 20 días.", xp: 50, i: "bandera" },
+    { id: "combo-30", g: "Registro", n: "Combo de 30", r: "Combo", c: "30 días con gastos anotados, no necesariamente seguidos.", xp: 100, i: "combo" },
+    { id: "campana-90", g: "Registro", n: "Campaña de 90", r: "Mapa del mundo", c: "90 días con gastos anotados.", xp: 150, i: "mapa" },
+    { id: "un-ano", g: "Registro", n: "Un año de registros", r: "Corona final", c: "365 días con gastos anotados.", xp: 300, i: "corona" },
     { id: "semana-perfecta", g: "Registro", n: "Semana perfecta", r: "Sin game over", c: "7 días seguidos registrando gastos.", xp: 40, i: "corazon" },
     { id: "primer-pago", g: "Pagos", n: "Primer pago a tiempo", r: "Moneda", c: "Un pago fijo pagado en su fecha.", xp: 20, i: "moneda", v: "giro" },
     { id: "cinco-a-tiempo", g: "Pagos", n: "Cinco a tiempo", r: "Estrella de combo", c: "5 pagos fijos seguidos en su fecha.", xp: 40, i: "estrella", v: "estrella" },
@@ -63,11 +63,11 @@ const Logros = {
     { id: "respaldo-constante", g: "Emergencias y respaldos", n: "Respaldo constante", r: "Punto de control", c: "Un respaldo cada semana, 4 semanas seguidas.", xp: 60, i: "checkpoint" },
     { id: "un-ano-partidas", g: "Emergencias y respaldos", n: "Un año de partidas", r: "Tarjeta de memoria", c: "Respaldos en 12 meses distintos.", xp: 150, i: "partidas" },
     { id: "vuelta", g: "Secretos", n: "Vuelta sin reproches", r: "Continuar", c: "Volver a la app después de 7 días sin entrar. Sin castigos por faltar.", xp: 20, i: "continuar", s: true },
-    { id: "madrugador", g: "Secretos", n: "Madrugador", r: "Huevo de Pascua", c: "Registrar un gasto antes de las 6 a. m.", xp: 15, i: "huevo", s: true },
-    { id: "fin-de-ano", g: "Secretos", n: "Fin de año", r: "Fuegos artificiales", c: "Registrar gastos el 31 de diciembre.", xp: 30, i: "fuegos", s: true },
+    { id: "madrugador", g: "Secretos", n: "Madrugador", r: "Huevo de Pascua", c: "Anotar un gasto antes de las 6 a. m.", xp: 15, i: "huevo", s: true },
+    { id: "fin-de-ano", g: "Secretos", n: "Fin de año", r: "Fuegos artificiales", c: "Anotar gastos el 31 de diciembre.", xp: 30, i: "fuegos", s: true },
     { id: "jefe-derrotado", g: "Secretos", n: "Final del juego", r: "Espada legendaria", c: "Llegar al nivel 10.", xp: 200, i: "espada", s: true },
     // Jefes de deudas (1.3). Los jefes mismos ("Derrotaste a ...") salen de tus deudas: ver jefes()
-    { id: "primer-golpe", g: "Logros de jefes", n: "Primer golpe", r: "Tutorial de combate", c: "Registrar tu primer pago a una deuda.", xp: 15, i: "golpe" },
+    { id: "primer-golpe", g: "Logros de jefes", n: "Primer golpe", r: "Tutorial de combate", c: "Anotar tu primer pago a una deuda.", xp: 15, i: "golpe" },
     { id: "jefe-mitad", g: "Logros de jefes", n: "Jefe a la mitad", r: "Segunda fase", c: "Quitarle la mitad de la vida a un jefe.", xp: 30, i: "mitad" },
     { id: "libre-de-deudas", g: "Logros de jefes", n: "Libre de deudas", r: "Créditos finales", c: "Derrotar a todos los jefes. Sin castigos por tardar.", xp: 300, i: "libre" }
   ],

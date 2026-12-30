@@ -97,7 +97,7 @@ const Mensajes = {
     if (this._movsDeHoy().length) return null;
     const h = Patrones.horaHabitual();
     if (h == null || ahora.getHours() < h + 1 || ahora.getHours() >= 22) return null; // pasó su hora (y no es de madrugada ya tarde)
-    return `Hoy todavía no registras nada. Sueles hacerlo hacia las ${this._hora(h)} Anota lo que llevas.`;
+    return `Hoy todavía no anotas nada. Sueles hacerlo hacia las ${this._hora(h)} Anota lo que llevas.`;
   },
 
   _libre(ahora) {

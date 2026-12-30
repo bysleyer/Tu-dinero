@@ -182,7 +182,7 @@ const Proyeccion = {
       if (chequeEscenario != null && !escenarioUsado) { monto = chequeEscenario; origen = "escenario"; escenarioUsado = true; }
       cheques.push({ fecha, monto, origen, horas: esperado.horas, libres: esperado.libres });
       lineas.push({ fecha, orden: 0, tipo: "cheque", id: "cheque", monto, origen, sinRegistrar: cobro < hoyClave ? cobro : undefined,
-        nombre: origen === "escenario" ? "Cobro (este escenario)" : cobro < hoyClave ? "Cobro (todavía no lo registras)" : Cobro.nombre(esperado) });
+        nombre: origen === "escenario" ? "Cobro (este escenario)" : cobro < hoyClave ? "Cobro (todavía no lo anotas)" : Cobro.nombre(esperado) });
     };
     // Si no cobra cada semana, sus días de cobro van aparte de lo que se aparta cada semana (súper y transporte)
     if (!Cobro.semanal()) {
@@ -205,7 +205,7 @@ const Proyeccion = {
           if (chequeEscenario != null && !escenarioUsado) { monto = chequeEscenario; origen = "escenario"; escenarioUsado = true; }
           cheques.push({ fecha: hoyClave, monto, origen, horas: esp.horas, libres: esp.libres, sinRegistrar: cobroPrev });
           lineas.push({ fecha: hoyClave, orden: 0, tipo: "cheque", id: "cheque", monto, origen, sinRegistrar: cobroPrev,
-            nombre: origen === "escenario" ? "Cobro (este escenario)" : `Cobro del ${Jornadas.aFecha(cobroPrev).toLocaleDateString("es", { weekday: "long", day: "numeric" })} (todavía no lo registras)` });
+            nombre: origen === "escenario" ? "Cobro (este escenario)" : `Cobro del ${Jornadas.aFecha(cobroPrev).toLocaleDateString("es", { weekday: "long", day: "numeric" })} (todavía no lo anotas)` });
         }
         const { comida, transporte, minima } = Datos.conFecha(dispPrev, () => ({
           comida: Vencimientos.gasto("comida"), transporte: Vencimientos.gasto("transporte"), minima: this.comidaMinima() }));

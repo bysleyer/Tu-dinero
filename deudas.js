@@ -162,7 +162,7 @@ const Deudas = {
   },
 
   async quitarPlan(id) {
-    if (!(await preguntar("¿Quitar este plan de pagos?\nLos pagos que ya registraste se quedan.", "Sí, quitar"))) return;
+    if (!(await preguntar("¿Quitar este plan de pagos?\nLos pagos que ya anotaste se quedan.", "Sí, quitar"))) return;
     Almacen.borrarPlanDeuda(id);
     Pantalla.aviso("Plan quitado");
     window.dispatchEvent(new Event("movimientos-cambiaron"));

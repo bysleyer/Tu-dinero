@@ -115,7 +115,7 @@ const Acuerdos = {
     $("ac-lista").hidden = true;
     $("ac-form").hidden = false;
     $("ac-form").innerHTML = `
-      <p class="ayuda">${escapar(d ? d.nombre : "")}. Solo anota: no registra ningún pago.</p>
+      <p class="ayuda">${escapar(d ? d.nombre : "")}. Solo guarda el acuerdo: no anota ningún pago.</p>
       <div class="campo"><label for="ac-con">¿Con quién hablaste?</label>
         <input id="ac-con" type="text" maxlength="${this.MAX_CON}" autocomplete="off" placeholder="Ej.: casero, administración, PSE&amp;G" value="${escapar(v.con)}"></div>
       <div class="campo"><label for="ac-fecha">¿Qué día?</label><input id="ac-fecha" type="date" value="${v.fecha}"></div>

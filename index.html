@@ -41,7 +41,7 @@
     <button class="nav-item" data-nav="inicio"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg><span id="nav-inicio-num" class="badge" hidden></span></span><span class="nav-txt">Hoy</span></button>
     <button id="nav-avisos" class="nav-item solo-pc"><span class="nav-ico" aria-hidden="true">🔔</span><span class="nav-txt">Avisos <span id="nav-avisos-num" class="badge-txt" hidden></span></span></button>
     <button class="nav-item" data-nav="futuro"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/><path d="M9 5h10v10"/></svg></span><span class="nav-txt"><span class="nav-largo">Futuro</span><span class="nav-corto">Futuro</span></span></button>
-    <button id="nav-registrar" class="nav-item nav-registrar" aria-label="Registrar" aria-haspopup="menu" aria-expanded="false"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="nav-txt">Registrar</span></button>
+    <button id="nav-registrar" class="nav-item nav-registrar" aria-label="Anotar" aria-haspopup="menu" aria-expanded="false"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="nav-txt">Anotar</span></button>
     <button class="nav-item solo-pc" data-nav="plan"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></span><span class="nav-txt">Pagos y emergencias</span></button>
     <button class="nav-item solo-pc" data-nav="consejero"><span class="nav-ico" aria-hidden="true">🧑‍💼</span><span class="nav-txt">Tu consejero</span></button>
     <button class="nav-item solo-pc" data-nav="deudas"><span class="nav-ico" aria-hidden="true">💳</span><span class="nav-txt">Debo</span></button>
@@ -60,7 +60,7 @@
   <!-- Menú del +: salen 3 opciones con animación -->
   <div id="menu-reg" class="menu-reg" aria-hidden="true">
     <div class="menu-reg-fondo" id="menu-reg-fondo"></div>
-    <div class="menu-reg-lista" role="menu" aria-label="Qué vas a registrar">
+    <div class="menu-reg-lista" role="menu" aria-label="Qué vas a anotar">
       <button type="button" role="menuitem" data-reg-tipo="gasto" class="menu-reg-op gasto" tabindex="-1"><span aria-hidden="true">−</span>Gasté</button>
       <button type="button" role="menuitem" data-reg-tipo="ingreso" class="menu-reg-op ingreso" tabindex="-1"><span aria-hidden="true">+</span>Me pagaron</button>
       <button type="button" role="menuitem" data-reg-tipo="pagoDeuda" class="menu-reg-op deuda" tabindex="-1"><span aria-hidden="true">↓</span>Deuda</button>
@@ -76,9 +76,9 @@
 
   <div id="hoja" class="hoja" hidden>
     <div class="hoja-caja" role="dialog" aria-modal="true" aria-labelledby="hoja-titulo-barra">
-      <div class="hoja-barra"><h2 id="hoja-titulo-barra">Registrar</h2><button id="hoja-cerrar" class="boton-chico">Cerrar</button></div>
+      <div class="hoja-barra"><h2 id="hoja-titulo-barra">Anotar</h2><button id="hoja-cerrar" class="boton-chico">Cerrar</button></div>
       <div id="hoja-registrar">
-        <h2>Registrar</h2>
+        <h2>Anotar</h2>
         <div class="campo campo-monto hoja-monto">
           <label for="hoja-monto">Monto</label>
           <div class="monto-caja"><span class="monto-signo" aria-hidden="true">$</span><input id="hoja-monto" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0.00"></div>
@@ -209,7 +209,7 @@
     <div hidden>
     <button id="aviso-ejemplo" class="aviso-hoy aviso-boton" hidden>Son datos inventados. Toca aquí para empezar con los tuyos.</button>
     <button id="aviso-respaldo" class="aviso-hoy aviso-boton" hidden></button>
-    <p id="aviso-hoy" class="aviso-hoy" hidden>Hoy no has registrado nada</p>
+    <p id="aviso-hoy" class="aviso-hoy" hidden>Hoy no has anotado nada</p>
     </div>
 
     <!-- Resumen de esta semana (con el menú: el inicio es un resumen; registrar está en ＋) -->
@@ -480,7 +480,7 @@
   <main id="pantalla-prestamo" class="contenedor" hidden>
     <button id="volver-prestamo" class="volver">← Volver</button>
     <h1>¿Me conviene un préstamo?</h1>
-    <p class="estado">Solo simula: no registra dinero ni agrega deudas.</p>
+    <p class="estado">Solo simula: no anota dinero ni agrega deudas.</p>
     <section class="tarjeta">
       <div class="campo"><label for="ps-tipo">¿Qué tipo de préstamo?</label>
         <select id="ps-tipo">
@@ -562,7 +562,7 @@
         <input id="a-dinero" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
       </div>
       <p class="nota-sobre">Próximos 21 días: cobros esperados, vencimientos, súper y transporte.
-        Es solo una guía: no registra ni paga nada.</p>
+        Es solo una guía: no anota ni paga nada.</p>
       <button id="abrir-escenarios" class="boton-mediano">¿Y si cobro...?</button>
     </section>
     <section class="tarjeta">
@@ -642,7 +642,7 @@
         <label for="mv-nota">Nota <span class="opcional">(ej.: quién te atendió)</span></label>
         <input id="mv-nota" type="text" maxlength="120">
       </div>
-      <p class="estado">Esto solo guarda la fecha. No registra el pago ni cambia saldos.</p>
+      <p class="estado">Esto solo guarda la fecha. No anota el pago ni cambia saldos.</p>
     </section>
   </main>
 
@@ -915,7 +915,7 @@
   <!-- Pantalla: Todos mis movimientos, con búsqueda (Plan 2, 2.1) -->
   <main id="pantalla-movimientos" class="contenedor" hidden>
     <button id="volver-movimientos" class="volver volver-principal">← Volver</button>
-    <p class="ceja">Todo lo registrado</p>
+    <p class="ceja">Todo lo anotado</p>
     <h1>Movimientos</h1>
     <div class="mv-busca">
       <span aria-hidden="true">🔍</span>

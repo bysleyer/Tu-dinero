@@ -559,7 +559,7 @@ const Planeados = {
 
   async borrar(id) {
     const g = Almacen.leerPlaneados().find(x => x.id === id);
-    if (!g || !(await preguntar(`¿Borrar "${g.nombre}"?\nSi ya registraste la compra, ese gasto se queda.`, "Sí, borrar"))) return;
+    if (!g || !(await preguntar(`¿Borrar "${g.nombre}"?\nSi ya anotaste la compra, ese gasto se queda.`, "Sí, borrar"))) return;
     Almacen.borrarPlaneado(id);
     this.alCambiar("Borrado");
   },
@@ -641,7 +641,7 @@ const Planeados = {
 
   cabezaTemporal(g, m = null) {
     return `
-      <p class="estado">Solo para ver: no se guarda ni se registra nada.</p>
+      <p class="estado">Solo para ver: no se guarda ni se anota nada.</p>
       <div class="ps-dos">
         <div class="campo"><label for="pc-t-monto">¿Cuánto?</label>
           <input id="pc-t-monto" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="${g.monto > 0 ? g.monto : ""}"></div>
