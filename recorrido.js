@@ -45,7 +45,7 @@ const Recorrido = {
     "pantalla-deudas": ["Cada deuda", "Mi aporte", "Día de libertad"],
     "pantalla-pagosfijos": ["Cada pago", "Agrega lo que falte", "Cuatro partes"],
     "pantalla-resumen": ["En qué se va", "Cierre del mes", "¿Cuadra mi dinero?"],
-    "pantalla-avisosfono": ["Prende los avisos", "Tu dinero", "Tu privacidad"],
+    "pantalla-avisosfono": ["Prende los avisos", "Pagos y dinero", "Tu privacidad"],
     "pantalla-respaldo": ["Guarda una copia", "Candado", "Recuperar tus datos"]
   },
   // Lo de Hoy que no sale al principio se explica la primera vez que lo tocas, y después hace lo suyo
@@ -172,9 +172,13 @@ const Recorrido = {
       ],
       "pantalla-avisosfono": [
         [de("#af-cuerpo .af-top"), "Prende los avisos", "Llegan aunque la app esté cerrada. Nadie los activa por ti y se apagan cuando quieras."],
-        [con("#af-cuerpo .af-filas", "Vence un pago"), "Tu dinero", "Elige de qué quieres que te avise: pagos, cobros o si te va a faltar."],
-        [con("#af-cuerpo .af-filas", "Tono"), "Cómo te habla", "Suave, directo o sin pelos en la lengua. Toca <b>Otra frase</b> para oírlo."],
-        [con("#af-cuerpo .af-filas", "Cuántos avisos"), "Ajustes", "Las horas, cuántos avisos al día y si se ven tus montos."],
+        [de('[data-af-pl="dinero"]'), "Pagos y dinero", "Pagos, cobros y si te va a faltar. Tócalo para elegir cuáles quieres y con cuántos días antes."],
+        [de('[data-af-pl="saludos"]'), "Saludos", "Buenos días y buenas noches, con una frase distinta cada vez."],
+        [de('[data-af-pl="consejero"]'), "Tu consejero", "Te escribe cuando fallas y cuando vas bien. Aquí decides por qué y cada cuánto."],
+        [de('[data-af-pl="habla"]'), "Cómo te habla", "Suave, directo o sin pelos en la lengua. Adentro, <b>Otra frase</b> te enseña cómo suena y <b>Mándamelo</b> te manda una prueba."],
+        [de('[data-af-pl="horas"]'), "Horas y límites", "A qué hora te avisa, cuántos avisos al día y si se ven tus montos."],
+        [con("#af-cuerpo .af-sola", "Pausa"), "Pausa", "Calla saludos, consejero y recordatorios por unos días. Los pagos, los cobros y si te va a faltar siguen llegando."],
+        [de('[data-af-pl="proximos"]'), "Próximos 14 días", "La lista de lo que te va a llegar. Toca uno para ver cómo se verá."],
         [de("#af-cuerpo .af-priv"), "Tu privacidad", "Tu nombre y tus montos no salen del teléfono. Aquí dice qué sale."]
       ],
       "pantalla-progreso": [
