@@ -2,6 +2,29 @@
 
 App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ningún pago. Nació de otra app del mismo dueño, pero va aparte: **no se tocan una a la otra**. Si algo de aquí no coincide con el código, manda el código.
 
+**Orden para leer:** 1) Empieza aquí. 2) Lo que ya se decidió y Cómo trabajamos. 3) Para no romperla. 4) Cómo probar y Cómo sacar una versión, antes de publicar.
+
+## Empieza aquí
+**La versión publicada es la 22 y ya la usan otras personas.** Un error aquí le llega a gente que no puede preguntarte. Sus datos están solo en su teléfono: nadie puede verlos ni recuperarlos desde aquí.
+
+**Qué es.** HTML, CSS y JavaScript sin librerías ni compilación: lo que está en el repositorio es lo que corre. Se publica con GitHub Pages desde `main`, en https://bysleyer.github.io/Tu-dinero/ (con T mayúscula). El repositorio es `bysleyer/tu-dinero`.
+
+**La otra app es Mi dinero** (`bysleyer/mi-dinero`), la del dueño, con su propio `CLAUDE.md`.
+- **Lo que publicas en una no llega a la otra.** Hay que hacerlo y publicarlo en cada una.
+- **Un error de una puede estar en la otra**, porque comparten gran parte del código. Es probable en menú, ventanas, cuentas y tarjetas, aportes y notificaciones. Cuando él reporte uno, revisa las dos y díselo; él decide si se arregla en ambas.
+- `suave.js`, `barra.js` y `barra.css` son idénticos: si cambias uno, cópialo a la otra. `aportes.js`, `cuentas.js`, `cuentas-pantalla.js`, `avisosfono.js` y `avisosfono.css` son casi iguales: pasa el cambio a mano, sin copiar el archivo entero.
+- Ella tiene sincronización, renta atrasada, acuerdo y préstamo semanal. Eso no se trae aquí.
+
+**En qué punto estamos (30 dic 2026).** No hay nada a medias en el código. Queda esto:
+
+*Falta que lo confirme en un teléfono:*
+1. Que la ventana se cierre al guardar una cuenta o tarjeta, y que la fecha no se salga (iPhone).
+2. Los pasos para instalar, en un Android de verdad.
+
+*Se le propuso y no ha contestado. No lo hagas hasta que diga que sí:* traer de Mi dinero el promedio que no cuenta las compras de una sola vez (allá v142, `sinEsperar()` en `motor.js`). Aquí una compra grande todavía sube el promedio y puede alejar la fecha de quedar sin deudas.
+
+*Se sabe que falta y no lo ha pedido:* Futuro por cuenta, avisos propios de la tarjeta y anotar una devolución. En `logros.js` quedó un texto que dice "registrando gastos" y debe decir "anotando"; corrígelo en la próxima versión.
+
 ## Lo que ya se decidió
 - **Para cualquiera.** Nada en el código es de la vida de una persona: todo lo personal es un dato que escribe quien la usa.
 - **Una sola moneda por persona**, a elegir al empezar: peso dominicano (RD$) o dólar.
@@ -72,6 +95,13 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 | "Ver Pagos y emergencias" salía aplastado en "¿De dónde sale Para después?" | Su clase (`cu-sec`) solo tenía estilo dentro de `.cu`, y esa ventana no lo es: salía con la forma del navegador | El estilo vale también en `#hoja-explica`. Si usas una clase fuera de donde nació, mide el botón: ninguno baja de 44 px |
 | El tutorial decía que los sobres evitan gastar de más y que la app aparta sola el dinero de una meta. No era cierto | Se escribió la explicación sin probar en la app qué cambiaba | **Ningún texto promete algo que no se haya probado antes en la app.** Antes de escribirlo, haz la acción y mira qué cambia en Tengo y en Puedes gastar. Si no cambia nada, el texto lo dice |
 
+### Errores de cuentas y de avisos que ya pasaron
+| Qué se vio | Por qué pasó | Cómo se evita |
+|---|---|---|
+| Una deuda podía contarse dos veces al agregar la tarjeta que ya estaba en Debo | Quedaba en los dos lugares | Al agregarla se pregunta si ya está anotada en Debo. Las compras con crédito tampoco se suman como deuda |
+| La persona programó un aporte y no lo vio en Futuro | Solo se preguntaba ese día; la cuenta no lo sabía | Lo que la persona programa se ve en Futuro y en Puedes gastar (v17). Quien ya reparte ese dinero usa `sinAportes`, o se resta dos veces |
+| Pareció que el aviso de prueba no había llegado | Un modo de concentración del iPhone lo guardó sin sonar | Antes de buscar una falla, pregunta si está en el centro de notificaciones y si tiene un modo puesto |
+
 **Antes de enseñar o publicar una pantalla:**
 1. Mírala tú, en captura, en 320, 390 y 1280 px. No basta con que el código corra.
 2. Comprueba que nada se sale, se corta ni se tapa, también con textos y montos largos, ventanas abiertas y campos vacíos.
@@ -123,6 +153,26 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 ## Diseño
 Negro y azul. Fondo `#070708`, tarjeta `#19191d` a `#0f0f11`, campo `#131316`, texto `#f7f7f9` y `#a6a6b0`, bordes `#2a2a30` y `#3c3c44`. Azul `#1668ff` (texto `#59a0ff`) para lo que se toca. Verde `#56e08d`, amarillo `#ffb84d` y rojo `#ff6b6b` solo hablan de dinero. Letra del sistema, `tabular-nums`, radio 28 px, zonas de toque de 44 px. Se revisa en 320, 390 y 1280 px.
 
+## Cómo tocar algo
+- **Un texto:** búscalo en todos los archivos, también en `recorrido.js` y `ayuda.js`. Cambia lo que se lee, no el identificador ni la clave guardada.
+- **Un número:** cambia la cuenta (`proyeccion.js`, `plan.js`, `cuentas.js`, `cobro.js`, `motor.js`), nunca la pantalla. Después mira Hoy, Futuro, Pagos y emergencias, Metas y Consejero: deben decir lo mismo.
+- **Una ventana que guarda:** al guardar llama a `Cuentas.listo()`.
+- **Un dato nuevo:** guárdalo con `Almacen` y agrégalo al respaldo (`respaldo.js` y `reemplazarTodo` en `almacen.js`).
+
+## Cómo probar
+Con datos inventados. En una página de Playwright, así se entra sin contestar las preguntas y sin tutorial (`"DOP"` o `"USD"`):
+
+```js
+await p.goto("file:///home/user/tu-dinero/index.html");
+await p.evaluate(() => { Entrada.guardar(Entrada.ejemplo("DOP")); Almacen.guardarConfig({ sinRecorrido: true }); });
+await p.reload();
+await p.evaluate(() => Nav.ir("futuro")); // inicio, futuro, deudas, plan, consejero, avisosfono...
+```
+
+- Hazlo en 320, 390 y 1280 px, en las dos monedas, y comprueba que `document.documentElement.scrollWidth` no pase de `innerWidth` y que no haya errores (`pageerror`).
+- Aquí no hay pruebas guardadas: compara con la versión anterior, que sacas con `git archive origin/main | tar x -C CARPETA`. Si no ibas a cambiar una cuenta, no debe cambiar ningún número.
+- Prueba también entrar desde cero, contestando las preguntas como una persona nueva.
+
 ## Cómo sacar una versión
 1. Sube el número en `VERSION_APP` (`version.js`) y en `CACHE` (`sw.js`), y escribe en `NOVEDADES` (`version.js`) de 1 a 3 renglones cortos de lo que la persona va a notar. Si no va a notar nada, no pongas nada y no sale el aviso.
    - **La dirección no se cambia:** los datos de cada persona están atados a ella. El dueño decidió dejar la que tiene.
@@ -130,7 +180,39 @@ Negro y azul. Fondo `#070708`, tarjeta `#19191d` a `#0f0f11`, campo `#131316`, t
    - Para probar una actualización con Playwright usa `serviceWorkers: "block"`: con el service worker activo se cuelga la segunda apertura. Es del programa; en Chrome solo abre bien.
 2. Si agregas un archivo, ponlo en `index.html` y en `ARCHIVOS` de `sw.js`.
 3. Prueba todas las formas de cobro en las dos monedas, y guardar y recuperar un respaldo.
-4. Anota aquí qué cambió y por qué.
+4. Anota aquí qué cambió y por qué, y corrige la versión publicada en "Empieza aquí".
+5. Guarda el cambio en tu rama y súbela. **Pide permiso para pasarlo a `main`**, salvo que en ese mismo pedido ya haya dicho que lo publiques.
+6. Con su permiso, guarda primero el punto de retorno (`VIEJA` es la versión que está publicada):
+
+```bash
+git fetch origin main && git push origin FETCH_HEAD:refs/heads/respaldo/vVIEJA
+```
+
+7. Publica. Si lo rechaza, no lo fuerces: `main` tiene algo que tu rama no. Tráelo a tu rama, vuelve a probar y repite.
+
+```bash
+git push origin HEAD:main
+```
+
+8. Espera 1 o 2 minutos y comprueba que salió tu número:
+
+```bash
+curl -s "https://bysleyer.github.io/Tu-dinero/sw.js?$RANDOM" | grep "CACHE ="
+```
+
+9. Compara lo publicado con lo tuyo. No debe imprimir nada:
+
+```bash
+for f in $(git ls-files | grep -v "^\."); do curl -s "https://bysleyer.github.io/Tu-dinero/$f?$RANDOM" | cmp -s - "$f" || echo "DISTINTO $f"; done
+```
+
+**Si una versión sale mal:** no bajes el número. Trae los archivos de la versión buena, sube a un número nuevo en `version.js` y `sw.js`, prueba y publica igual. Este comando conserva este archivo:
+
+```bash
+git restore --source origin/respaldo/vNN --staged --worktree . && git restore --source HEAD --staged --worktree CLAUDE.md
+```
+
+## Qué se hizo en cada versión
 
 | Versión | Qué se hizo |
 |---|---|
@@ -146,7 +228,7 @@ Negro y azul. Fondo `#070708`, tarjeta `#19191d` a `#0f0f11`, campo `#131316`, t
 | **10** | Las ventanas, un poco más rápidas que en la v9, con el mismo movimiento |
 | **11** | El tutorial de Sobres y el de Metas ya dicen lo que la app hace de verdad (`recorrido.js`) |
 | **12** | La primera vez sale una explicación corta; antes eran unos 16 pasos hasta guardar el primer gasto. No se quitó ninguna: lo completo está en "?" y en Aprende. "Para después", los 7 días y "Ordenar" se explican la primera vez que se tocan y luego hacen lo suyo. Qué sale primero está en `PRIMERA` y `AL_TOCAR` (`recorrido.js`), por el título del paso: si cambias un título, cámbialo también ahí. No se esconden pantallas al principio |
-| **13** | Notificaciones ordenada: de 44 cosas a la vista a 14, y de casi 4 pantallas de largo a 1.5 (medido en 390 px con los avisos prendidos). Son los mismos 67 controles, juntos por tema. Con los avisos apagados cada renglón se abre para leer, pero no se cambia. Se abren con `desliza()` (`avisosfono.js`), que solo anima `transform` y `clip-path` y espera dos cuadros antes de moverse: sin esa espera pegaba un brinco en WebKit. Confirmado en su iPhone que abre suave. Mi dinero todavía tiene la pantalla anterior |
+| **13** | Notificaciones ordenada: de 44 cosas a la vista a 14, y de casi 4 pantallas de largo a 1.5 (medido en 390 px con los avisos prendidos). Son los mismos 67 controles, juntos por tema. Con los avisos apagados cada renglón se abre para leer, pero no se cambia. Se abren con `desliza()` (`avisosfono.js`), que solo anima `transform` y `clip-path` y espera dos cuadros antes de moverse: sin esa espera pegaba un brinco en WebKit. Confirmado en su iPhone que abre suave. Mi dinero tiene el mismo orden desde su v146 |
 | **14** | Nombres que dicen qué hay adentro: "Datos fijos" es **Cobro y presupuesto**, "Oficina" es **Sobre ti**, el consejero se llama **Tu consejero** también al entrar, y ya no se dice "Mi futuro" ni "Mis deudas", sino **Futuro** y **Debo**. Solo cambió lo que se lee: por dentro siguen `datosfijos` y `oficina`. "Plan y sobres" se cambió en la v15 |
 | **15** | "Plan y sobres" es **Pagos y emergencias**. Pagos: el número grande es "Para después", el mismo de Hoy; al tocarlo dice de dónde sale y lo que llevas marcado para casa y servicios. "Colchón" se llama **Emergencias** y "Proteger" viene prendido para quien empieza. A quien ya la usaba se le prende solo si no tenía nada guardado ahí, para no cambiarle ningún número. **Aportes** (`aportes.js`): cuánto, para qué (Emergencias, una meta o una cuenta de ahorros) y cada cuándo; ese día sale en Hoy y pregunta. También se arregló tocar un espacio vacío en las ventanas de cuentas |
 | **16** | El primer día no habla de lo que la persona no tiene, y no se escondió ni se quitó ninguna pantalla. **Tu consejero** dice cuántos días lleva anotando y qué falta (`cuentaCon()` en `estratega.js`); se quita con 4 semanas completas de gastos. Sin deudas, sus preguntas y su estrategia hablan de emergencias y metas. **Logros:** si no hay jefes, lo de jefes va al final. **A dónde va:** sin gastos, dice qué hacer, con su botón |
