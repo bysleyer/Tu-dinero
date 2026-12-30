@@ -33,6 +33,24 @@ const Recorrido = {
   sec(s) { return () => { const e = document.querySelector(s); return e && e.closest("section"); }; },
   con(s, t) { return () => [...document.querySelectorAll(s)].find(x => x.textContent.includes(t)); },
 
+  // La primera vez sale solo lo más importante (como mucho estas, y hasta 3 por pantalla; 5 en Hoy). Lo completo está en "?" y en Aprende.
+  // Una pantalla que no está aquí ya es corta y sale entera. Se nombran por su título en TOURS
+  PRIMERA: {
+    "pantalla-inicio": ["Esto es lo que tienes", "El número más importante", "Lo que viene", "¿Quieres saber más?", "Anota cada gasto"],
+    "cu-inicio": ["Sepáralo si quieres", "Lo que no quieres gastar", "Tus tarjetas de crédito", "Pasar dinero", "Agrega las que tengas"],
+    "cu-tarjeta": ["Lo que toca pagar", "Cuando la pagues", "Si este mes no puedes"],
+    "hoja-registrar": ["A cuál deuda", "Qué te entró", "Con qué pagaste", "En qué lo gastaste"],
+    "pantalla-futuro": ["¿Te va a faltar dinero?", "Día por día", "Hay más aquí"],
+    "hoja-ysi": ["¿Y si gasto…?", "¿Y si cobro…?", "¿Me conviene un préstamo?"],
+    "pantalla-deudas": ["Cada deuda", "Mi aporte", "Día de libertad"],
+    "pantalla-pagosfijos": ["Cada pago", "Agrega lo que falte", "Cuatro partes"],
+    "pantalla-resumen": ["En qué se va", "Cierre del mes", "¿Cuadra mi dinero?"],
+    "pantalla-avisosfono": ["Prende los avisos", "Tu dinero", "Tu privacidad"],
+    "pantalla-respaldo": ["Guarda una copia", "Candado", "Recuperar tus datos"]
+  },
+  // Lo de Hoy que no sale al principio se explica la primera vez que lo tocas, y después hace lo suyo
+  AL_TOCAR: { "t-despues": '[data-explica="despues"]', "t-dias": "#piel-semana button", "t-ordenar": "#ordenar-hoy" },
+
   TOURS() {
     const { de, sec, con } = this;
     return {
@@ -48,7 +66,8 @@ const Recorrido = {
         [de("#inicio-pagos"), "Lo que viene", "Lo que te toca pagar en 14 días, en orden. Cuando pagues algo, tócalo y elige <b>Ya lo pagué</b>. Así se descuenta y no se cuenta dos veces."],
         [de("#inicio-movimientos"), "Últimos movimientos", "Lo último que anotaste. Toca uno para corregirlo o borrarlo. <b>Ver todos</b> abre la lista completa."],
         [de("#ordenar-hoy"), "Ponlo a tu gusto", "Con <b>Ordenar</b> decides qué va primero en esta pantalla."],
-        [de(".cabeza-inicio"), "Los botones de arriba", "El <b>número</b> es tu nivel. La <b>lupa</b> busca lo que anotaste. El <b>?</b> te explica la pantalla. La <b>campana</b> guarda tus avisos."],
+        [de("#pantalla-inicio .ay-btn"), "¿Quieres saber más?", "Con el <b>?</b> ves esta pantalla parte por parte. Casi todas las pantallas tienen el suyo."],
+        [de(".cabeza-inicio"), "Los botones de arriba", "El <b>número</b> es tu nivel. La <b>lupa</b> busca lo que anotaste. La <b>campana</b> guarda tus avisos."],
         [de("#nav"), "Las demás pantallas", "Después de Hoy, en este orden. <b>Futuro:</b> cuánto te va a quedar. <b>Debo:</b> deudas y pagos fijos. <b>Más:</b> todo lo demás. Cada una se explica la primera vez que entras."],
         [de("#nav-registrar"), "Anota cada gasto", "Es lo único que tienes que hacer todos los días. Con eso la app hace las cuentas por ti."]
       ],
@@ -172,8 +191,9 @@ const Recorrido = {
     };
   },
 
+  // Lo visto: 1 = completo, 2 = solo lo corto de la primera vez
   vistos() { return Almacen.leerConfig().vistos || {}; },
-  hay(id) { return id === "cu-conque" || this.LISTA.some(x => x[0] === id); },
+  hay(id) { return ["cu-conque", "hoja-categorias"].includes(id) || this.LISTA.some(x => x[0] === id); },
   lista() { return this.LISTA.filter(x => (x[0] !== "pantalla-calendario" || Cobro.porHora()) && (x[0] !== "cu-tarjeta" || Cuentas.tarjetas().length)); },
   ve(e) { return !!e && e.getClientRects().length > 0 && e.getBoundingClientRect().height > 8; },
 
@@ -183,6 +203,8 @@ const Recorrido = {
     if ([...document.querySelectorAll(".ventana, .xp-subida, .lg-aviso")].some(x => this.ve(x))) return null;
     if (!$("hoja").hidden) { const h = [...$("hoja").querySelectorAll(".hoja-caja > div[id]")].find(x => !x.hidden); if (!h || (h.id === "hoja-registrar" && Nav.editando)) return null;
       if (h.id === "hoja-explica" && h.dataset.cu) return `cu-${h.dataset.cu}`;
+      // Si lo primero que anotaste fue un cobro o una deuda, las categorías se explican con tu primer gasto
+      if (h.id === "hoja-registrar" && this.vistos()[h.id] === 2 && !this.vistos()["hoja-categorias"] && this.ve($("hoja-categorias"))) return "hoja-categorias";
       return h.id === "hoja-registrar" && this.vistos()[h.id] && this.ve($("cu-hoja")) ? "cu-conque" : h.id; }
     return $("nav").classList.contains("en-oculto") ? null : Nav.visible();
   },
@@ -191,12 +213,29 @@ const Recorrido = {
     this._t = setTimeout(() => {
       if (this.paso >= 0 || Almacen.leerConfig().sinRecorrido) return;
       const id = this.actual();
-      if (id && this.hay(id) && !this.vistos()[id]) this.empezar(id);
+      if (id && this.hay(id) && !this.vistos()[id]) this.empezar(id, true);
     }, $("hoja").hidden ? 550 : 950); // con la ventana ya quieta: si no, la luz quedaría corrida
   },
-  empezar(id) {
-    this.id = id; this.pasos = this.TOURS()[id].filter(p => this.ve(p[0]()));
+  empezar(id, corto = false, luego = null) {
+    let l = this.pasosDe(id).filter(p => this.ve(p[0]())); const todos = l.length, q = corto && this.PRIMERA[id];
+    if (q) { const van = q.filter(t => l.some(p => p[1] === t)).slice(0, id === "pantalla-inicio" ? 5 : 3); l = l.filter(p => van.includes(p[1])); }
+    this.id = id; this.pasos = l; this.corto = l.length < todos; this.luego = luego;
     if (this.pasos.length) this.va(0);
+  },
+  pasosDe(id) {
+    const T = this.TOURS(), uno = (de, t) => T[de].filter(p => p[1] === t).map(p => [p[0], p[1], p[2].replace(/ (Tócalo|Toca un día) para ver[^.]*\.$/, "")]); // ya lo tocó
+    if (id === "hoja-categorias") return uno("hoja-registrar", "En qué lo gastaste");
+    if (id === "t-despues") return uno("pantalla-inicio", "Para después");
+    if (id === "t-dias") return uno("pantalla-inicio", "Tus próximos 7 días");
+    if (id === "t-ordenar") return uno("pantalla-inicio", "Ponlo a tu gusto");
+    return T[id];
+  },
+  alTocar(e) {
+    if (this.paso >= 0 || Almacen.leerConfig().sinRecorrido || this.vistos()["pantalla-inicio"] !== 2 || document.body.classList.contains("ordenando-hoy")) return;
+    const k = Object.keys(this.AL_TOCAR).find(x => !this.vistos()[x] && e.target.closest(this.AL_TOCAR[x])); if (!k) return;
+    const q = this.AL_TOCAR[k], n = [...document.querySelectorAll(q)].indexOf(e.target.closest(q));
+    e.preventDefault(); e.stopImmediatePropagation(); clearTimeout(this._t);
+    this.empezar(k, false, () => { const b = document.querySelectorAll(q)[n]; if (b) b.click(); });
   },
   // Desde "?" o Aprende: abre la pantalla y la explica, aunque ya se haya visto
   abre(id) {
@@ -209,8 +248,10 @@ const Recorrido = {
     const g = $("ay-guia"); if (g) g.remove();
     if (this.paso < 0) return;
     this.paso = -1; document.body.style.overflow = "";
-    Almacen.guardarConfig({ vistos: { ...this.vistos(), [this.id]: 1, ...(this.id === "hoja-registrar" && this.ve($("cu-hoja")) ? { "cu-conque": 1 } : {}) } });
+    const sigue = this.luego; this.luego = null;
+    Almacen.guardarConfig({ vistos: { ...this.vistos(), [this.id]: this.corto ? 2 : 1, ...(this.id === "hoja-registrar" && this.ve($("hoja-categorias")) ? { "hoja-categorias": 1 } : {}), ...(this.id === "hoja-registrar" && this.ve($("cu-hoja")) ? { "cu-conque": 1 } : {}) } });
     if (this.id === "pantalla-inicio") window.scrollTo(0, 0);
+    if (sigue) sigue();
   },
   va(n) {
     if (n >= this.pasos.length) return this.fin();
@@ -227,8 +268,8 @@ const Recorrido = {
     const uno = this.pasos.length === 1;
     g = document.createElement("div"); g.id = "ay-guia"; g.className = "ay-guia";
     g.innerHTML = `<div class="ay-luz" style="left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px"></div>
-      <div class="ay-tip" role="dialog" aria-modal="true" aria-label="Explicación de la pantalla"><div class="ay-arr"><h2>${t}</h2><button type="button" class="ay-x" data-ay-salta>Saltar</button></div><p>${typeof x === "function" ? x() : x}</p>
-      <div>${uno ? "<span></span>" : `<span class="en-nota">${n + 1} de ${this.pasos.length}</span>`}<span class="ay-dos">${n ? '<button type="button" class="en-b en-w" data-ay-atras>Atrás</button>' : ""}<button type="button" class="en-b" data-ay-sigue>${n === this.pasos.length - 1 ? "Listo" : "Seguir"}</button></span></div></div>`;
+      <div class="ay-tip" role="dialog" aria-modal="true" aria-label="Explicación de la pantalla"><div class="ay-arr"><h2>${t}</h2>${this.luego ? "" : '<button type="button" class="ay-x" data-ay-salta>Saltar</button>'}</div><p>${typeof x === "function" ? x() : x}</p>${this.corto && this.id !== "pantalla-inicio" && this.pasos.length > 1 && n === this.pasos.length - 1 ? `<p class="en-nota">${this.id.startsWith("pantalla-") ? "Lo demás está en el <b>?</b> de esta pantalla." : "Lo demás está en <b>Más</b>, <b>Aprende</b>."}</p>` : ""}
+      <div>${uno ? "<span></span>" : `<span class="en-nota">${n + 1} de ${this.pasos.length}</span>`}<span class="ay-dos">${n ? '<button type="button" class="en-b en-w" data-ay-atras>Atrás</button>' : ""}<button type="button" class="en-b" data-ay-sigue>${n === this.pasos.length - 1 ? (this.luego ? "Continuar" : "Listo") : "Seguir"}</button></span></div></div>`;
     document.body.append(g); document.body.style.overflow = "hidden";
     // El texto va donde quepa: debajo, encima o al final de la pantalla
     const tip = g.querySelector(".ay-tip"), h = tip.offsetHeight;
@@ -238,6 +279,7 @@ const Recorrido = {
   },
 
   iniciar() {
+    document.addEventListener("click", e => this.alTocar(e), true);
     document.addEventListener("click", e => {
       const b = e.target.closest("button"), d = b && b.dataset; if (!d) return;
       if ("aySigue" in d) this.va(this.paso + 1);
@@ -246,7 +288,7 @@ const Recorrido = {
       else if (d.ayRec) { Ayuda.cerrar(); this.abre(d.ayRec); }
       else if ("aySolo" in d) { Almacen.guardarConfig({ sinRecorrido: !Almacen.leerConfig().sinRecorrido }); Ayuda.aprende(); }
     });
-    document.addEventListener("keydown", e => { if (e.key === "Escape" && this.paso >= 0) this.fin(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && this.paso >= 0) { this.luego = null; this.fin(); } });
     window.addEventListener("resize", () => { if (this.paso >= 0) this.va(this.paso); });
     const o = new MutationObserver(() => this.mira()), a = { attributes: true, attributeFilter: ["hidden", "class"] };
     [document.documentElement, $("hoja"), $("menu-reg"), $("nav"), ...document.querySelectorAll("main.contenedor, .hoja-caja > div[id], .xp-subida, .lg-aviso")].forEach(x => o.observe(x, a));

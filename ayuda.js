@@ -82,7 +82,7 @@ const Ayuda = {
     const v = Almacen.leerConfig().lecciones || [];
     const r = Recorrido.vistos(), solo = !Almacen.leerConfig().sinRecorrido, fila = (at, t, s, ya, no) => `<button type="button" class="ay-le" ${at}><span><b>${t}</b><small>${s}</small></span><i class="${ya ? "ya" : ""}">${ya ? "Vista" : no}</i></button>`;
     this.hoja(`<h2>Aprende</h2><h3>Empieza por aquí</h3><div>${["rutina", "palabras"].map(k => fila(`data-ay-lec="${k}"`, this.LECCIONES[k][0], this.LECCIONES[k][1], v.includes(k), "1 min")).join("")}</div>
-      <h3>Cada pantalla, parte por parte</h3><div>${Recorrido.lista().map(([id, t, s]) => fila(`data-ay-rec="${id}"`, t, s, r[id], "Ver")).join("")}</div>
+      <h3>Cada pantalla, parte por parte</h3><div>${Recorrido.lista().map(([id, t, s]) => fila(`data-ay-rec="${id}"`, t, s, r[id] === 1, "Ver")).join("")}</div>
       <h3>Lecciones de dinero</h3><div>${Object.entries(this.LECCIONES).filter(([k]) => !["rutina", "palabras"].includes(k)).map(([k, [t, s]]) => fila(`data-ay-lec="${k}"`, t, s, v.includes(k), "1 min")).join("")}</div>
       <button type="button" class="ay-le ay-solo" data-ay-solo role="switch" aria-checked="${solo}"><span><b>Explicar cada pantalla al entrar</b><small>Solo la primera vez</small></span><i class="${solo ? "ya" : ""}">${solo ? "Sí" : "No"}</i></button>
       <button type="button" class="en-b en-l" data-ay-cerrar>Cerrar</button>`, "Aprende");
