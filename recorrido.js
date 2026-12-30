@@ -204,6 +204,7 @@ const Recorrido = {
         [sec("#descargar-respaldo"), "Guarda una copia", "Tus datos solo están en este teléfono. Pon una contraseña y guarda el archivo en otro lugar, una vez por semana."],
         [de("#candado-tarjeta"), "Candado", "Protege la app con tu cara o tu huella, si tu teléfono lo permite."],
         [de("#papelera"), "Borrados recientes", "¿Borraste algo sin querer? Aquí lo recuperas durante 30 días."],
+        [de("#copias"), "Copias automáticas", "Antes de cada actualización la app guarda tus datos aquí. Si algo sale mal, vuelves a como estaban."],
         [con("#pantalla-respaldo .mas-opciones", "cargar"), "Recuperar tus datos", "Si cambias de teléfono, carga aquí el archivo que guardaste."]
       ]
     };

@@ -6,6 +6,8 @@
  *   progreso     XP, nivel y logros (xp.js y logros.js): { desde, ganados, avisos, respaldos, nivelVisto, tema, logros, flags, ... }
  *   formato      número de versión del formato de datos
  *   datos        mis cifras (ingresos, gastos, deudas...) cargadas de los datos
+ *   versionApp   { n, desde?, copia?, vuelta? }: última versión que abrió este teléfono y lo que falta avisar (version.js)
+ *   copias       copias automáticas, la más nueva primero: { version, tipo?, cuando, claves } (no van en el respaldo)
  *   config       { usarEjemplo, primerUso, ultimoRespaldo }
  *   movimientos  ingresos, gastos, pagos de deuda y ajustes
  *   plan         horas, porcentaje del colchón, sobres
@@ -84,17 +86,17 @@ const Almacen = {
   version: 0, // sube con cada cambio guardado: sirve para saber si una cuenta ya hecha sigue valiendo
   guardar(clave, valor) {
     this.version++;
-    try {
-      localStorage.setItem(this.prefijo + clave, JSON.stringify(valor));
-    } catch (e) {
-      return false;
+    const texto = JSON.stringify(valor);
+    for (;;) {
+      try { localStorage.setItem(this.prefijo + clave, texto); break; }
+      catch (e) { if (clave === "copias" || !this.sueltaCopia()) return false; } // sin espacio: primero lo tuyo, se suelta la copia más vieja
     }
     this.cambioParaSync(clave);
     return true;
   },
 
   // Se anota cuándo cambió cada dato (para que gane lo más reciente) y se avisa para subirlo.
-  CLAVES_SIN_SYNC: ["sync", "metaSync", "baseSync", "reemplazoSync", "config", "formato", "consejero", "avisosAqui"],
+  CLAVES_SIN_SYNC: ["sync", "metaSync", "baseSync", "reemplazoSync", "config", "formato", "consejero", "avisosAqui", "versionApp", "copias"],
   aplicandoSync: false,
 
   cambioParaSync(clave) {
@@ -133,6 +135,46 @@ const Almacen = {
 
   ahora() {
     return new Date().toISOString();
+  },
+
+  // ---------- Copias automáticas (version.js) ----------
+  COPIAS: 3, // cuántas se guardan
+  APARTE: ["copias", "versionApp", "candado", "avisosAqui"], // son del teléfono: ni se copian ni cambian al volver a una copia
+  crudo() { // todo lo guardado, tal cual está escrito
+    const c = {};
+    Object.keys(localStorage).filter(k => k.startsWith(this.prefijo)).forEach(k => { const n = k.slice(this.prefijo.length); if (!this.APARTE.includes(n)) c[n] = localStorage.getItem(k); });
+    return c;
+  },
+  sueltaCopia() {
+    const l = this.leerLista("copias"); if (!l.length) return false;
+    try { l.pop(); if (l.length) localStorage.setItem(this.prefijo + "copias", JSON.stringify(l)); else localStorage.removeItem(this.prefijo + "copias"); return true; } catch (e) { return false; }
+  },
+  hacerCopia(version, tipo) {
+    try {
+      const nueva = { version, ...(tipo ? { tipo } : {}), cuando: this.ahora(), claves: this.crudo() };
+      let l = [nueva, ...this.leerLista("copias")].slice(0, this.COPIAS);
+      while (l.length) { if (this.guardar("copias", l)) return true; l = l.slice(0, -1); } // si no cabe, menos copias viejas
+    } catch (e) { /* sin almacenamiento */ }
+    return false;
+  },
+  // Al abrir una versión distinta de la última: copia de los datos como estaban
+  alActualizar(n) {
+    const v = this.leerMapa("versionApp"); if (v.n === n) return;
+    if (this.leer("datos") === null) { this.guardar("versionApp", { n }); return; } // primera vez: no hay nada que copiar ni que avisar
+    const copia = this.hacerCopia(n);
+    this.guardar("versionApp", { n, desde: v.desde !== undefined ? v.desde : v.n !== undefined ? v.n : n - 1, copia }); // antes de la v22 no se anotaba: se avisa solo de esta
+  },
+  volverACopia(c) {
+    if (!this.hacerCopia(0, "vuelta")) return false;
+    const antes = this.crudo(), config = this.leer("config"), xp = this.leer("progreso"), pon = claves => {
+      Object.keys(this.crudo()).forEach(k => localStorage.removeItem(this.prefijo + k));
+      Object.entries(claves).forEach(([k, t]) => localStorage.setItem(this.prefijo + k, t));
+    };
+    try { pon(c.claves); } catch (e) { try { pon(antes); } catch (e2) { /* almacenamiento bloqueado */ } return false; }
+    if (config) this.guardar("config", config); // lo ya visto (recorridos) y el último respaldo son de hoy
+    if (xp) this.guardar("progreso", this.unirProgreso(xp, this.leer("progreso"))); // lo ganado no se pierde
+    this.guardar("versionApp", { ...this.leerMapa("versionApp"), vuelta: c.cuando });
+    return true;
   },
 
   // ---------- Versión y migración ----------
@@ -741,4 +783,5 @@ const Almacen = {
   }
 };
 
+Almacen.alActualizar(VERSION_APP.numero); // la copia va antes de cambiar nada
 Almacen.migrar();

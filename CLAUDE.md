@@ -124,7 +124,10 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 Negro y azul. Fondo `#070708`, tarjeta `#19191d` a `#0f0f11`, campo `#131316`, texto `#f7f7f9` y `#a6a6b0`, bordes `#2a2a30` y `#3c3c44`. Azul `#1668ff` (texto `#59a0ff`) para lo que se toca. Verde `#56e08d`, amarillo `#ffb84d` y rojo `#ff6b6b` solo hablan de dinero. Letra del sistema, `tabular-nums`, radio 28 px, zonas de toque de 44 px. Se revisa en 320, 390 y 1280 px.
 
 ## Cómo sacar una versión
-1. Sube el número en `VERSION_APP` (`app.js`) y en `CACHE` (`sw.js`).
+1. Sube el número en `VERSION_APP` (`version.js`) y en `CACHE` (`sw.js`), y escribe en `NOVEDADES` (`version.js`) de 1 a 3 renglones cortos de lo que la persona va a notar. Si no va a notar nada, no pongas nada y no sale el aviso.
+   - **La dirección no se cambia:** los datos de cada persona están atados a ella. El dueño decidió dejar la que tiene.
+   - Si cambias la forma de guardar algo, conviértelo en `migrar()` y prueba abrir con la versión nueva datos hechos con las anteriores (están en las ramas `respaldo/vNN`).
+   - Para probar una actualización con Playwright usa `serviceWorkers: "block"`: con el service worker activo se cuelga la segunda apertura. Es del programa; en Chrome solo abre bien.
 2. Si agregas un archivo, ponlo en `index.html` y en `ARCHIVOS` de `sw.js`.
 3. Prueba todas las formas de cobro en las dos monedas, y guardar y recuperar un respaldo.
 4. Anota aquí qué cambió y por qué.
@@ -152,3 +155,4 @@ Negro y azul. Fondo `#070708`, tarjeta `#19191d` a `#0f0f11`, campo `#131316`, t
 | **19** | "Registrar" es **Anotar** en toda la app: el botón de computadora, los avisos, los logros y los textos. En el teléfono ya decía "Anotar". Por dentro siguen `registrar` y `hoja-registrar` |
 | **20** | La bienvenida dice en qué ayuda la app (`Entrada.AYUDA`: solo cosas que hace de verdad) y, en el teléfono, antes de pedir datos enseña a **ponerla en la pantalla de inicio** (`Entrada.instala()`), porque en iPhone lo que se llena en Safari no pasa al ícono. Distingue Safari, un navegador dentro de otra app y Android (con botón "Instalar Rinde" si Chrome lo permite). No sale en computadora ni si ya está instalada. El nombre se pide junto con la moneda. Falta verlo en un iPhone y un Android de verdad |
 | **21** | Los pasos para instalar en iPhone van con **dibujos de los menús de Safari y un anillo azul en lo que se toca** (`Entrada.pasosSafari()`), porque hay gente que se pierde con solo texto. Mandó tres capturas de su Safari como guía: son dibujos hechos en la app, no las capturas. En Safari anterior al 26, Compartir sale en la barra. En iPad y otros navegadores quedan los pasos con texto |
+| **22** | Para compartirla sin miedo a las actualizaciones. **Copia automática:** al abrir una versión nueva se guardan los datos como estaban, antes de tocarlos (`Almacen.alActualizar`). Quedan las 3 últimas en Más, Respaldo, Copias automáticas; al volver a una se guarda antes lo de ahora, y si falta espacio se suelta la más vieja para que siempre se pueda anotar. No van en el respaldo. **Aviso en Hoy** con lo que cambió, una sola vez (`NOVEDADES` en `version.js`). A quien empieza no le sale |
