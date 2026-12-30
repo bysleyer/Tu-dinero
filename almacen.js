@@ -81,7 +81,9 @@ const Almacen = {
     return Object.fromEntries(buenos);
   },
 
+  version: 0, // sube con cada cambio guardado: sirve para saber si una cuenta ya hecha sigue valiendo
   guardar(clave, valor) {
+    this.version++;
     try {
       localStorage.setItem(this.prefijo + clave, JSON.stringify(valor));
     } catch (e) {
@@ -116,6 +118,7 @@ const Almacen = {
   borrarSync() { return this.borrar("sync"); },
 
   borrar(clave) {
+    this.version++;
     try {
       localStorage.removeItem(this.prefijo + clave);
       return true;

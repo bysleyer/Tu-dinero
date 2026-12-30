@@ -58,7 +58,7 @@ const Recorrido = {
     return [
       [de("#mx-colchon"), "Para un imprevisto", "Lo que llevas para emergencias. Es parte de lo que tienes: no sale de tu cuenta. Con <b>Poner dinero</b> agregas más."],
       [de("#em-proteger"), "Proteger", "Prendido, lo que llevas para emergencias no cuenta en lo que puedes gastar. Apagado, sí cuenta."],
-      [de("#ap-sec"), "Tus aportes", "Elige cuánto guardar y cada cuándo: en cada cobro, cada 2 semanas o cuando quieras. Ese día sale en Hoy y te pregunta si ya lo guardaste. La app no mueve dinero de tu banco."]
+      [de("#ap-sec"), "Tus aportes", "Elige cuánto guardar y cada cuándo: en cada cobro, cada 2 semanas o cuando quieras. Se resta en Futuro y en Puedes gastar, y ese día Hoy te pregunta si ya lo guardaste. Tócalo para dejar de contarlo. La app no mueve dinero de tu banco."]
     ];
   },
 

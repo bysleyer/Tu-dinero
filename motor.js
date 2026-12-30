@@ -3,9 +3,10 @@
  * No supone horas extra ni pagos que no estén en la app. Nada se guarda ni se paga desde aquí. */
 const Motor = {
   DIAS: 400,
+  // Sin los aportes programados: aquí se decide a dónde va todo lo que sobra, y contarlos lo restaría dos veces
   _k: null, _v: {},
   memo(k, f) { const s = JSON.stringify([hoy(), Dinero.actual(), Almacen.leerMovimientos().length, Almacen.leerPlaneados(), Almacen.leerPlanesDeuda(), Almacen.leer("datos"), Almacen.leerPagosPropios(), Almacen.leerCambiosDatos(), Almacen.leerPlan(), Cuentas.firma()]); if (s !== this._k) { this._k = s; this._v = {}; } return k in this._v ? this._v[k] : (this._v[k] = f()); },
-  calcular(mod = {}) { return Proyeccion.calcular({ horizonte: this.DIAS, ...mod }); },
+  calcular(mod = {}) { return Proyeccion.calcular({ horizonte: this.DIAS, sinAportes: true, ...mod }); },
   fin(pr, f) { const d = Object.keys(pr.porDia).filter(x => x <= f).sort().pop(); return d ? pr.porDia[d].saldoFin : 0; },
   minimo(pr, a, b) { return Object.keys(pr.porDia).filter(d => d >= a && d <= b).reduce((m, d) => Math.min(m, pr.porDia[d].saldoFin), Infinity); },
 

@@ -1,9 +1,10 @@
 /*
  * APORTES: guardar algo cada cierto tiempo (en cada cobro, cada semana, cada 2 semanas, cada mes o cuando quieras).
- * La app no mueve dinero del banco: cuando toca, sale en "Lo que viene" y pregunta. Nada cuenta hasta que dices que sí.
+ * La app no mueve dinero del banco: cuando toca, sale en "Lo que viene" y pregunta. No se guarda nada hasta que dices que sí.
+ * En Futuro y en Puedes gastar se resta desde que lo programas (proyecta), si cabe y si no lo apagaste (fuera).
  *   a Emergencias → sube lo que llevas ahí        a una meta → es un aporte de esa meta
  *   a una cuenta de ahorros → es pasar dinero de una cuenta a otra
- * Se guardan en plan.aportes: { id, monto, destino: { tipo: "colchon" | "meta" | "cuenta", id }, cada, desde, momento, pausa,
+ * Se guardan en plan.aportes: { id, monto, destino: { tipo: "colchon" | "meta" | "cuenta", id }, cada, desde, momento, pausa, fuera,
  *   hechos: [{ toca, fecha, monto, de? } | { toca, salto: true }] }. Van en el respaldo con el plan.
  * También pinta "Pagos y emergencias": Para después, Proteger y la lista de aportes.
  */
@@ -13,7 +14,7 @@ const Aportes = {
   DICE: { cobro: "cada vez que cobras", semana: "cada semana", dos: "cada 2 semanas", mes: "cada mes", libre: "cuando quieras" },
   RITMO(a) { return this.DICE[a.cada].replace(/^./, x => x.toUpperCase()); },
   IC: '<path d="M12 4v10M8 10.500l4 4 4-4"/><path d="M4.500 15v2.500a2.500 2.500 0 0 0 2.500 2.500h10a2.500 2.500 0 0 0 2.500-2.500V15"/>',
-  lista() { const l = Almacen.leerPlan().aportes; return Array.isArray(l) ? l : []; },
+  lista() { const l = this._prueba || Almacen.leerPlan().aportes; return Array.isArray(l) ? l : []; },
   leer(id) { return this.lista().find(a => a.id === id); },
   poner(a) { const p = Almacen.leerPlan(), l = this.lista(), i = l.findIndex(x => x.id === a.id); i < 0 ? l.push(a) : (l[i] = { ...l[i], ...a }); p.aportes = l; return Almacen.guardarPlan(p); },
   quitar(id) { const p = Almacen.leerPlan(); p.aportes = this.lista().filter(a => a.id !== id); return Almacen.guardarPlan(p); },
@@ -37,7 +38,7 @@ const Aportes = {
     if (a.cada === "libre") return {};
     if (a.cada === "cobro") {
       const c = Almacen.leerMovimientos().filter(m => esCheque(m) && m.creado > a.momento && m.fecha >= a.desde && m.fecha <= h).map(m => m.fecha).sort();
-      const ya = new Set(c); return { ultima: c.pop(), sigue: Proyeccion.calcular({ horizonte: 45 }).cheques.find(f => f >= h && !ya.has(f)) };
+      const ya = new Set(c); return { ultima: c.pop(), sigue: Proyeccion.calcular({ horizonte: 45, sinAportes: true }).cheques.find(f => f >= h && !ya.has(f)) };
     }
     if (a.desde > h) return { sigue: a.desde };
     if (a.cada === "mes") { const dia = Number(a.desde.slice(8)); let u = a.desde, s; while ((s = Cuentas.siguiente(u, dia, false)) <= h) u = s; return { ultima: u, sigue: s }; }
@@ -47,37 +48,73 @@ const Aportes = {
   cuando(a) {
     if (a.pausa) return "En pausa"; if (!this.destino(a)) return a.destino.tipo === "meta" ? "Esa meta ya se completó" : "Esa cuenta ya no está";
     const t = this.toca(a); if (t) return `Tocaba ${Cuentas.fecha(t)}`.replace("Tocaba hoy", "Toca hoy");
-    const s = this.fechas(a).sigue; return s ? `${this.RITMO(a)}. Sigue ${Cuentas.fecha(s)}` : this.RITMO(a);
+    const s = this.fechas(a).sigue; if (s && this.noCabe(a, s)) return `No te cabe ${Cuentas.fecha(s)}`; return s ? `${this.RITMO(a)}. Sigue ${Cuentas.fecha(s)}` : this.RITMO(a);
   },
+
+  // ---------- En Futuro y en Puedes gastar ----------
+  DIAS: 92, _memo: {}, _v: "",
+  hay() { return this.lista().some(a => this.cuenta(a)); },
+  cuenta(a) { return !a.fuera && a.cada !== "libre" && this.sirve(a); },
+  // De dónde saldría: la cuenta principal (al guardarlo se puede cambiar)
+  origen(d) { const l = Cuentas.dinero().filter(c => c.id !== d.id); return (l.find(c => c.principal) || l[0] || {}).id; },
+  resta(d, proteger) { return d.tipo === "colchon" ? proteger : d.tipo === "meta" || (!!this.origen(d) && this.baja(d, this.origen(d))); },
+  dias(a, hasta, cobros) { // las fechas en que toca, de hoy a "hasta"
+    const h = hoy(), r = this._sin !== a.id && this.toca(a) ? [h] : [];
+    if (a.cada === "cobro") return [...r, ...cobros.filter(c => c >= h && c <= hasta)];
+    const dia = Number(a.desde.slice(8));
+    for (let f = this.fechas(a).sigue; f && f <= hasta; f = a.cada === "mes" ? Cuentas.siguiente(f, dia, false) : Jornadas.sumarDias(f, a.cada === "dos" ? 14 : 7)) r.push(f);
+    return r;
+  },
+  // Cuáles caben: en orden de fecha, uno cabe si en los 3 meses que siguen a ese día ningún día queda bajo cero.
+  // Se decide con la cuenta base (sin "¿Y si…?"), para que probar un gasto no quite un aporte a escondidas.
+  proyecta(o, horizonte) {
+    const H = Math.max(this.DIAS, horizonte), v = [Almacen.version, hoy(), Dinero.actual(), this._sin || "", this._prueba ? JSON.stringify(this._prueba) : ""].join("|"), k = JSON.stringify([H, o]);
+    if (v !== this._v) { this._v = v; this._memo = {}; } if (this._memo[k]) return this._memo[k];
+    const pr = Proyeccion.calcular({ ...o, horizonte: H + this.DIAS, sinAportes: true }), dias = Object.keys(pr.porDia).sort(), saldo = dias.map(f => pr.porDia[f].saldoFin), fin = Jornadas.sumarDias(hoy(), H - 1);
+    const l = this.lista().filter(a => this.cuenta(a)).flatMap(a => { const d = this.destino(a); return this.resta(d, o.proteger) ? this.dias(a, fin, pr.cheques).map(fecha => ({ id: a.id, fecha, tipoDestino: d.tipo, destino: d.id, nombre: `Aporte a ${d.nombre}`, monto: a.monto })) : []; }).sort((x, y) => x.fecha.localeCompare(y.fecha));
+    const falta = {}, van = [], no = []; let usado = 0;
+    l.forEach(x => {
+      if (x.tipoDestino === "meta") { const q = falta[x.destino] ?? Metas.falta(Metas.leer(x.destino)); x.monto = redondear(Math.min(x.monto, q)); if (x.monto < 0.005) return; falta[x.destino] = q; }
+      const i = dias.indexOf(x.fecha), libre = redondear(Math.min(...saldo.slice(i, i + this.DIAS)) - usado);
+      if (libre < x.monto - 0.005) return no.push(x);
+      van.push(x); usado = redondear(usado + x.monto); if (x.tipoDestino === "meta") falta[x.destino] = redondear(falta[x.destino] - x.monto);
+    });
+    return (this._memo[k] = { van, no });
+  },
+  noCabe(a, f) { return this.cuenta(a) && this.proyecta({ proteger: Proyeccion.protegerColchon() }, this.DIAS).no.some(x => x.id === a.id && x.fecha === f); },
+  // La cuenta como si este aporte ya no tocara hoy (para no restarlo dos veces mientras lo guardas)
+  sinEste(id, fn) { this._sin = id; try { return fn(); } finally { this._sin = null; } },
+  // La cuenta como quedaría con esta lista de aportes, sin guardarla
+  conLista(l, fn) { this._prueba = l; try { return fn(); } finally { this._prueba = null; } },
 
   // ---------- Qué cambia si lo guardas ----------
   // Baja lo que puedes gastar: una meta siempre; Emergencias, si está protegida; una cuenta, si no suma en Tengo
   baja(d, de) { return d.tipo === "meta" || (d.tipo === "colchon" ? Proyeccion.protegerColchon() : !!Cuentas.de(de).enTengo && !Cuentas.de(d.id).enTengo); },
   prueba(m) { const v = Dinero.actual; Dinero.actual = function () { return redondear(v.call(Dinero) - m); }; try { return Plan.semanaReal(); } finally { Dinero.actual = v; } },
-  efecto(d, m, de) {
-    const x = Plan.semanaReal().libre;
+  efecto(d, m, de, id) {
+    const x = Plan.semanaReal().libre, x0 = this.sinEste(id, () => Plan.semanaReal().libre); // x0: sin contar este
     if (!this.baja(d, de)) return [d.tipo === "colchon" ? `Puedes gastar no cambia porque <b>Proteger</b> está apagado.` : `Puedes gastar sigue en ${dinero(x)}.`];
     if (!(m > 0)) return ["Escribe cuánto y te digo cómo queda lo que puedes gastar."];
-    const y = this.prueba(m).libre;
-    return m > x + 0.005 ? [`Hoy puedes gastar ${dinero(x)}. Parte de esos ${dinero(m)} ya va para tus pagos.`, true] : [`Puedes gastar ${Math.abs(x - y) < 0.005 ? `sigue en ${dinero(x)}` : `baja de ${dinero(x)} a <b>${dinero(y)}</b>`}.`];
+    const y = this.sinEste(id, () => this.prueba(m).libre);
+    return m > x0 + 0.005 ? [`Hoy puedes gastar ${dinero(x0)}. Parte de esos ${dinero(m)} ya va para tus pagos.`, true] : [`Puedes gastar ${Math.abs(x - y) < 0.005 ? `sigue en ${dinero(x)}${x0 > x + 0.005 ? ": ya lo estaba contando" : ""}` : `${y < x ? "baja" : "sube"} de ${dinero(x)} a <b>${dinero(y)}</b>`}.`];
   },
 
   async guardarlo(id, m, de) {
     const a = this.leer(id), d = this.destino(a), C = Cuentas, r = { toca: this.toca(a), fecha: hoy(), monto: m }; let volver;
     if (d.tipo === "meta") {
       const g = Metas.leer(d.id), falta = Metas.falta(g); if (m > falta + 0.005) return C.error(`A ${g.nombre} solo le faltan ${dinero(falta)}.`, "cu-monto");
-      if (!(await Metas.puedeSacar(m, "¿Lo anoto igual?", "Sí, anotarlo"))) return;
+      if (!(await this.sinEste(id, () => Metas.puedeSacar(m, "¿Lo anoto igual?", "Sí, anotarlo")))) return;
       const antes = JSON.parse(JSON.stringify(g.meta || { hechos: {} })), hechos = { ...antes.hechos }; hechos[hoy()] = redondear((Number(hechos[hoy()]) || 0) + m);
       if (!Almacen.guardarPlaneado({ id: d.id, meta: { ...antes, hechos } })) return C.error("No se pudo guardar en este teléfono."); Metas._largo = null;
       volver = () => { Almacen.guardarPlaneado({ id: d.id, meta: antes }); Metas._largo = null; };
     } else if (d.tipo === "colchon") {
       const p = Almacen.leerPlan(), fuera = redondear(Dinero.actual() - p.sobres.colchon); if (m > fuera + 0.005) return C.error(`Fuera de Emergencias solo tienes ${dinero(Math.max(0, fuera))}.`, "cu-monto");
-      if (Proyeccion.protegerColchon() && !(await Metas.puedeSacar(m, "¿Lo anoto igual?", "Sí, anotarlo"))) return;
+      if (Proyeccion.protegerColchon() && !(await this.sinEste(id, () => Metas.puedeSacar(m, "¿Lo anoto igual?", "Sí, anotarlo")))) return;
       p.sobres.colchon = redondear(p.sobres.colchon + m); if (!Almacen.guardarPlan(p)) return C.error("No se pudo guardar en este teléfono.");
       volver = () => { const q = Almacen.leerPlan(); q.sobres.colchon = redondear(Math.max(0, q.sobres.colchon - m)); Almacen.guardarPlan(q); };
     } else {
       const c = C.de(de); if (m > C.saldo(c) + 0.005) return C.error(`En ${c.nombre} solo hay ${dinero(C.saldo(c))}.`, "cu-monto");
-      if (this.baja(d, de) && !(await Metas.puedeSacar(m, "¿Lo anoto igual?", "Sí, anotarlo"))) return;
+      if (this.baja(d, de) && !(await this.sinEste(id, () => Metas.puedeSacar(m, "¿Lo anoto igual?", "Sí, anotarlo")))) return;
       const mov = Almacen.agregarMovimiento({ tipo: "traspaso", monto: m, fecha: hoy(), cuenta: de, a: d.id, nota: `De ${c.nombre} a ${d.nombre}` }); if (!mov) return C.error("No se pudo guardar en este teléfono.");
       volver = () => Almacen.borrarMovimiento(mov.id);
     }
@@ -107,9 +144,9 @@ const Aportes = {
       : sem.guardar > 0.005 ? `No lo gastes: tus próximos cobros no alcanzan solos para ${escapar(Proyeccion.lista(n.slice(0, 3)))}${n.length > 3 ? " y más" : ""}.` : "Hoy no hace falta separar nada: tus próximos cobros cubren tus pagos.";
     document.querySelector(".em-despues").innerHTML = `<span class="dx-k">Para después</span><span class="dx-cifra${sem.guardar > 0.005 ? "" : " bien"}">${dinero(sem.guardar)}</span><span class="em-por">${por}</span><span class="em-ver">Ver de dónde sale</span>`;
     const pr = Proyeccion.protegerColchon(), b = $("em-proteger"); b.setAttribute("aria-checked", pr); b.querySelector("small").textContent = pr ? "No cuenta en lo que puedes gastar" : "Ahora cuenta en lo que puedes gastar";
-    const l = this.lista(), largo = x => x.length > 11; // un monto largo va debajo del nombre, para no aplastarlo
+    const l = this.lista(), largo = x => x.length > 7; // un monto largo va debajo del nombre, para no aplastarlo
     $("ap-lista").innerHTML = `${l.length ? `<div class="hoja-lista mx-lista cu-lista">${l.map(a => { const d = this.destino(a), t = this.toca(a), n = dinero(a.monto); return `<button type="button" data-ap="${escapar(a.id)}">${this.ico(d || a.destino)}<span class="mx-txt"><b>${escapar(d ? d.nombre : a.nombre || "Aporte")}</b>${largo(n) ? `<i>${n}</i>` : ""}<small class="${t ? "em-toca" : ""}">${this.cuando(a)}</small></span>${largo(n) ? "" : `<span class="cu-num">${n}</span>`}</button>`; }).join("")}</div>`
-      : '<p class="cu-motivo">Elige cuánto guardar y cada cuándo. Ese día sale en Hoy y te pregunta si ya lo guardaste. La app no mueve dinero de tu banco.</p>'}<button type="button" class="cu-sec cu-ancho" data-ap-nuevo>${l.length ? "Agregar otro aporte" : "Programar un aporte"}</button>`;
+      : '<p class="cu-motivo">Elige cuánto guardar y cada cuándo. Sale en Futuro, y ese día Hoy te pregunta si ya lo guardaste. La app no mueve dinero de tu banco.</p>'}<button type="button" class="cu-sec cu-ancho" data-ap-nuevo>${l.length ? "Agregar otro aporte" : "Programar un aporte"}</button>`;
   },
 
   // ---------- Lo que viene, en Hoy ----------
@@ -117,8 +154,8 @@ const Aportes = {
     const ul = $("proximos-pagos"); if (!ul || typeof Futuro === "undefined") return;
     const hasta = Jornadas.sumarDias(hoy(), venc.DIAS_ADELANTE), nuevas = [];
     this.lista().filter(a => this.sirve(a)).forEach(a => {
-      const t = this.toca(a), f = t || this.fechas(a).sigue; if (!f || f > hasta) return; const d = this.destino(a), n = dineroCorto(this.monto(a)), largo = n.length > 9;
-      nuevas.push({ f: t ? "" : f, html: `<li class="pago-fila mt-fila ap-fila${t ? " amarillo" : ""} px-ok">${this.ico(d)}<div class="mov-info"><div class="mov-tipo">${t ? `¿Guardaste para ${escapar(d.nombre)}?` : `Guardar para ${escapar(d.nombre)}`}</div>${largo ? `<div class="ap-largo">${n}</div>` : ""}<div class="mov-detalle">${t ? this.cuando(a) : `${venc.cuandoCorto(f, venc.diasHasta(f)).replace("Vence", "Toca")}${a.cada === "cobro" ? " · cuando cobres" : ""}`}</div></div>
+      const t = this.toca(a), f = t || this.fechas(a).sigue; if (!f || f > hasta) return; const d = this.destino(a), n = dineroCorto(this.monto(a)), largo = n.length > 7;
+      nuevas.push({ f: t ? "" : f, html: `<li class="pago-fila mt-fila ap-fila${t ? " amarillo" : ""} px-ok">${this.ico(d)}<div class="mov-info"><div class="mov-tipo">${t ? `¿Guardaste para ${escapar(d.nombre)}?` : `Guardar para ${escapar(d.nombre)}`}</div>${largo ? `<div class="ap-largo">${n}</div>` : ""}<div class="mov-detalle">${t ? this.cuando(a) : `${venc.cuandoCorto(f, venc.diasHasta(f)).replace("Vence", "Toca")}${a.cada === "cobro" ? " · cuando cobres" : ""}${this.noCabe(a, f) ? " · no te cabe" : ""}`}</div></div>
         <div class="pago-lado"><span class="mov-monto">${largo ? "" : n}</span><svg class="pago-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><button class="boton-chico lleno" data-ap-si="${escapar(a.id)}">${t ? "Responder" : "Guardar ahora"}</button></div></li>` });
     });
     if (!nuevas.length) return;
@@ -135,15 +172,24 @@ const Aportes = {
     const v = (Cuentas.pila[Cuentas.pila.length - 1] || [])[0], p = $("cu-dice"), m = Cuentas.num("cu-monto");
     if (v === "aporte") {
       const f = this._f; $("ap-desde").hidden = !["semana", "dos", "mes"].includes(f.cada);
-      const x = $("ap-fecha").value; p.textContent = f.cada === "libre" ? "No te pregunta. Lo guardas desde aquí cuando quieras." : f.cada === "cobro" ? "Te pregunta en Hoy cada vez que anotas un cobro." : x ? `Te pregunta en Hoy desde ${x === hoy() ? "hoy" : `el ${Cuentas.dia(x)}`}.` : "Elige qué día empieza.";
+      const x = $("ap-fecha").value; const t = f.cada === "libre" ? "No te pregunta. Lo guardas desde aquí cuando quieras." : f.cada === "cobro" ? "Te pregunta en Hoy cada vez que anotas un cobro." : x ? `Te pregunta en Hoy desde ${x === hoy() ? "hoy" : `el ${Cuentas.dia(x)}`}.` : "Elige qué día empieza."; p.textContent = [t, this.antesDe(f, m, x)].filter(Boolean).join(" ");
     }
-    if (v === "guardado") { const [t, ojo] = this.efecto(this.destino(this.leer(this._g.id)), m, this._g.de); p.innerHTML = t; p.classList.toggle("cu-ojo", !!ojo); }
+    if (v === "guardado") { const [t, ojo] = this.efecto(this.destino(this.leer(this._g.id)), m, this._g.de, this._g.id); p.innerHTML = t; p.classList.toggle("cu-ojo", !!ojo); }
+  },
+
+  // Antes de programarlo: cómo queda lo que puedes gastar y si cabe
+  antesDe(f, m, x) {
+    const d = f.ds[f.d], fija = f.cada !== "cobro", a = f.id && this.leer(f.id); if (f.cada === "libre" || !(m > 0) || !d || (fija && !x) || (a && (a.fuera || a.pausa))) return "";
+    if (!this.resta(d, Proyeccion.protegerColchon())) return "No cambia Futuro: ese dinero sigue en lo que tienes.";
+    const n = { hechos: [], momento: Almacen.ahora(), ...(a || {}), id: f.id || "prueba", monto: m, destino: { tipo: d.tipo, id: d.id }, cada: f.cada, desde: fija ? x : a && a.cada === "cobro" ? a.desde : hoy() };
+    const antes = Plan.semanaReal().libre, [y, no] = this.conLista([...this.lista().filter(z => z.id !== n.id), n], () => { const s = Plan.semanaReal(); return [s.libre, s.pr.noCaben.find(z => z.id === n.id)]; });
+    return `Se resta en Futuro. Puedes gastar ${Math.abs(antes - y) < 0.005 ? `sigue en ${dinero(y)}` : `pasa de ${dinero(antes)} a ${dinero(y)}`}.${no ? ` ${Cuentas.fecha(no.fecha).replace(/^./, c => c.toUpperCase())} no te cabe: ese no se resta.` : ""}`;
   },
 
   VISTAS: {
     aporte(id) { // crear o cambiar
       const A = Aportes, a = id && A.leer(id), ds = A.destinos(), pre = A._pre && ds.find(d => d.tipo === A._pre.tipo && d.id === A._pre.id), d = a ? A.destino(a) : pre || ds[0]; A._pre = null;
-      A._f = { id: a ? id : null, d: d ? ds.indexOf(d) : -1, cada: a ? a.cada : "cobro", ds };
+      A._f = { id: a ? id : null, d: d ? ds.findIndex(x => x.tipo === d.tipo && x.id === d.id) : -1, cada: a ? a.cada : "cobro", ds };
       const chips = (l, sel, at, id) => `<div class="cu-chips" role="group" aria-labelledby="${id}">${l.map(([k, n]) => `<button type="button" class="chip" ${at}="${k}" aria-pressed="${String(k) === String(sel)}">${escapar(n)}</button>`).join("")}</div>`;
       return [a ? "Cambiar aporte" : "Programar un aporte", `${this.campo("cu-monto", "¿Cuánto cada vez?", a ? a.monto.toFixed(2) : "", { plata: 1 })}
         <h3 class="cu-h" id="ap-h1">¿Para qué?</h3>${chips(ds.map((x, i) => [i, x.nombre]), A._f.d, "data-ap-d", "ap-h1")}${ds.some(x => x.tipo === "cuenta") ? "" : '<p class="cu-nota">Si agregas una cuenta de ahorros, también sale aquí.</p>'}
@@ -155,6 +201,7 @@ const Aportes = {
       const A = Aportes, a = A.leer(id), d = A.destino(a), l = (a.hechos || []).filter(x => !x.salto).slice(-6).reverse();
       return [d ? d.nombre : a.nombre || "Aporte", `<p class="dx-k">Cada vez</p><p class="dx-cifra">${dinero(a.monto)}</p><p class="cu-motivo">${A.cuando(a)}</p>
         ${d ? this.boton("guardado", A.toca(a) ? "¿Ya lo guardaste?" : "Guardar ahora", "", `data-id="${id}"`) : ""}<div class="cu-dos">${this.boton("aporte", "Cambiar", "cu-sec", `data-id="${id}"`)}${d ? this.boton("ap-pausa", a.pausa ? "Seguir" : "Pausar", "cu-sec", `data-id="${id}"`) : ""}</div>
+        ${!d || a.cada === "libre" || a.pausa ? "" : A.resta(d, Proyeccion.protegerColchon()) ? `<button type="button" class="cu-inter" role="switch" aria-checked="${!a.fuera}" data-ap-fuera="${escapar(id)}"><span><b>Contarlo en Futuro</b><small>${a.fuera ? "Solo te lo recuerda" : "Se resta en Futuro y en Puedes gastar"}</small></span><i></i></button>` : '<p class="cu-nota">No cambia Futuro: ese dinero sigue en lo que tienes.</p>'}
         <h3 class="cu-h">Lo que has guardado</h3>${l.length ? `<ul class="resumen ex-lista">${l.map(x => `<li><span>${this.dia(x.fecha)}</span><span>${dinero(x.monto)}</span></li>`).join("")}</ul>` : '<p class="vacio">Cuando guardes algo, sale aquí.</p>'}
         ${this.boton("ap-quitar", "Quitar aporte", "enlace cu-link cu-mal", `data-id="${id}"`)}`];
     },
@@ -208,6 +255,7 @@ const Aportes = {
       else if ("emPoner" in d) Nav.abrirHoja("registrar", "colchon");
       else if ("apNuevo" in d) { if (typeof Ayuda !== "undefined" && $("ay-velo")) Ayuda.cerrar(); this._pre = d.apNuevo ? { tipo: d.apNuevo, id: d.id } : null; $("hoja").hidden || !$("hoja-explica").dataset.cu ? Cuentas.abrir("aporte") : Cuentas.ver("aporte"); }
       else if (d.ap) Cuentas.abrir("apver", d.ap);
+      else if (d.apFuera) { const a = this.leer(d.apFuera); this.poner({ id: a.id, fuera: !a.fuera }); Cuentas.cambio(); this.pinta(); b.setAttribute("aria-checked", !!a.fuera); b.querySelector("small").textContent = a.fuera ? "Se resta en Futuro y en Puedes gastar" : "Solo te lo recuerda"; Pantalla.aviso(`Puedes gastar ${dinero(Plan.semanaReal().libre)}`, 3000); }
       else if (d.apSi) Cuentas.abrir("guardado", d.apSi);
       else if (d.apD != null) { this._f.d = Number(d.apD); marca("data-ap-d", d.apD); Cuentas.alEscribir(); }
       else if (d.apC != null) { this._f.cada = d.apC; marca("data-ap-c", d.apC); Cuentas.alEscribir(); }
