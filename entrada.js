@@ -123,10 +123,40 @@ const Entrada = {
   txt(id, v, et, ph, extra = "") { return `<label class="en-ca"><span>${et}</span><input id="${id}" autocomplete="off" placeholder="${ph}" value="${escapar(v)}" ${extra}></label>`; },
   ops(k, l) { return `<div class="en-op" role="group">${l.map(([v, t, s]) => `<button type="button" data-en-op="${k}" data-v="${v}" aria-pressed="${this.S[k] === v}"><span><b>${t}</b><small>${s}</small></span></button>`).join("")}</div>`; },
 
+  // Lo que dice la bienvenida: solo cosas que la app hace de verdad
+  AYUDA: [
+    ['<path d="M4 7.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 7.500V6.500a2 2 0 0 1 2-2h10"/><path d="M16 13.500h.1"/>', "Saber cuánto puedes gastar", "Sin tocar lo de tus pagos"],
+    ['<rect x="4" y="5.500" width="16" height="14" rx="3"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>', "Ver si te va a faltar", "Los próximos 3 meses, día por día"],
+    ['<path d="M4 7l6 6 4-4 6 7"/><path d="M20 11v5h-5"/>', "Salir de tus deudas", "Cuál pagar primero y cuándo terminas"],
+    ['<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.500"/>', "Guardar poco a poco", "Para emergencias y lo que quieres comprar"]
+  ],
+  lista(l) { return `<ul class="en-ayu">${l.map(([i, t, x]) => `<li><i aria-hidden="true">${/^\d$/.test(i) ? i : `<svg viewBox="0 0 24 24">${i}</svg>`}</i><span><b>${t}</b><small>${x}</small></span></li>`).join("")}</ul>`; },
+
+  // ---------- Instalar antes de llenar nada ----------
+  // En iPhone, el ícono de inicio guarda sus datos aparte de Safari: lo que se llena en Safari no pasa al ícono.
+  _app: null, _tras: null, // _app: el permiso de Chrome para instalar; _tras: qué seguía ("sig" o "resp") mientras se ve la pantalla de instalar
+  movil() {
+    const u = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
+    if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) return "";
+    if (ios) return /Safari\//.test(u) && !/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|GSA\//.test(u) ? "iphone" : "dentro";
+    return /Android/.test(u) ? "android" : "";
+  },
+  instala() {
+    const m = this.movil(), abre = ["3", "Abre Rinde desde su ícono", "Ahí empiezas. Aquí no llenes nada"];
+    const l = m === "iphone" ? [["1", "Toca Compartir", "El cuadro con una flecha hacia arriba. Si no lo ves, busca en los tres puntos"], ["2", "Elige Agregar a inicio", "Si no sale, baja en la lista"], abre]
+      : m === "dentro" ? [["1", "Abre esta página en Safari", "Busca los tres puntos o la brújula y elige abrir en el navegador"], ["2", "Toca Compartir y Agregar a inicio", "Compartir es el cuadro con una flecha hacia arriba"], abre]
+      : this._app ? [["1", "Toca Instalar Rinde", "Tu teléfono te pide permiso"], ["2", "Abre Rinde desde su ícono", "Ahí empiezas"]]
+      : [["1", "Toca los tres puntos del navegador", "Arriba a la derecha"], ["2", "Elige Instalar o Agregar a la pantalla principal", "El nombre cambia según el teléfono"], abre];
+    return `<div class="en-top"><button type="button" data-en-atras aria-label="Volver">‹</button></div>
+      <div class="en-cu"><div class="en-cab"><h1>Primero, ponla en tu pantalla de inicio</h1><p>${m === "android" ? "Así la abres como las demás apps y te puede avisar de tus pagos." : "Hazlo antes de llenar tus datos: <b>lo que anotes aquí no pasa al ícono.</b>"}</p></div>${this.lista(l)}</div>
+      <div class="en-pie">${m === "android" && this._app ? '<button type="button" class="en-b" data-en-app>Instalar Rinde</button>' : ""}
+        <button type="button" class="en-b en-l" data-en-sigue>Seguir aquí sin instalar</button>${m === "android" ? "" : '<p class="en-nota en-ce">Si sigues aquí y pasas días sin entrar, el iPhone puede borrar lo que anotaste.</p>'}</div>`;
+  },
+
   PASOS: [
-    s => `<div class="en-hola">${Poses.cartera("bien")}</div><div class="en-cab"><h1>Que tu dinero te rinda</h1><p>Anota lo que entra y lo que sale. Rinde te dice cuánto puedes gastar sin quedarte corto.</p></div>
-      <p class="en-seg">Sin cuenta y sin correo. Tus datos se quedan en este teléfono.</p>${s.txt("en-nombre", s.S.nombre, "¿Cómo te llamas? (opcional)", "Tu nombre", 'maxlength="20"')}`,
-    s => `<div class="en-cab"><h1>¿Con qué moneda manejas tu dinero?</h1><p>Toda la app usará esa.</p></div>${s.ops("moneda", [["DOP", "Peso dominicano", "RD$"], ["USD", "Dólar", "$"]])}`,
+    s => `<div class="en-hola">${Poses.cartera("bien")}</div><div class="en-cab"><h1>Que tu dinero te rinda</h1><p>Tú anotas lo que entra y lo que sale. Rinde hace las cuentas y te ayuda a:</p></div>
+      ${s.lista(s.AYUDA)}<p class="en-seg">Sin cuenta, sin correo y sin conectar tu banco. Tus datos se quedan en este teléfono.</p>`,
+    s => `<div class="en-cab"><h1>¿Con qué moneda manejas tu dinero?</h1><p>Toda la app usará esa.</p></div>${s.ops("moneda", [["DOP", "Peso dominicano", "RD$"], ["USD", "Dólar", "$"]])}${s.txt("en-nombre", s.S.nombre, "¿Cómo te llamas? (opcional)", "Tu nombre", 'maxlength="20"')}`,
     s => `<div class="en-cab"><h1>¿Cómo te pagan?</h1><p>Con esto la app te muestra solo lo que necesitas.</p></div>${s.ops("tipo", [["fijo", "Sueldo fijo", "Siempre me llega casi lo mismo"], ["hora", "Por hora", "Depende de las horas que trabajo"], ["varia", "Varía", "Ventas, propinas, por mi cuenta"]])}`,
     s => s.S.tipo === "varia"
       ? `<div class="en-cab"><h1>¿Cuánto te entra en un mes flojo?</h1><p>La app cuenta con eso y nada más. Si entra más, lo anotas y se suma.</p></div>${s.din("en-neto", s.S.neto, "En un mes flojo", 1)}`
@@ -214,6 +244,7 @@ const Entrada = {
   },
 
   pinta() {
+    if (this._tras) { $("pantalla-primera").innerHTML = this.instala(); return; }
     const n = this.S.paso, fin = this.solo ? 4 : this.FIN, ultimo = n === fin || (this.solo && n === 3 && this.S.tipo === "varia");
     const vacio = (n === 6 && !this.S.pagos.length) || (n === 7 && !this.S.deudas.length);
     $("pantalla-primera").innerHTML = `${n ? `<div class="en-top"><button type="button" data-en-atras aria-label="Volver">‹</button><div class="en-pr" role="progressbar" aria-label="Avance" aria-valuemin="0" aria-valuenow="${n}" aria-valuemax="${fin}"><i style="width:${n / fin * 100}%"></i></div></div>` : ""}
@@ -255,16 +286,22 @@ const Entrada = {
       const b = e.target.closest("button"); if (!b) return; const d = b.dataset, S = this.S, h = k => k in d;
       const foco = id => { const x = document.getElementById(id); if (x) x.focus(); };
       if (h("enSig")) {
+        if (!S.paso && this.movil()) { this._tras = "sig"; this.pinta(); return scrollTo(0, 0); }
         const m = this.valida(); if (m) return ($("en-error").textContent = m);
         const varia = S.tipo === "varia", ultimo = S.paso === (this.solo ? 4 : this.FIN) || (this.solo && S.paso === 3 && varia);
         if (ultimo) { if (!(this.solo ? this.guardarCobro() : this.guardar())) return ($("en-error").textContent = "No se pudo guardar en este teléfono. Revisa que no estés en modo privado."); return location.reload(); }
         S.paso += S.paso === 3 && varia ? 2 : 1; this.pinta(); this.leer(); scrollTo(0, 0);
+      } else if (h("enApp")) {
+        const x = this._app; this._app = null; x.prompt(); x.userChoice.then(() => { if (this._tras) this.pinta(); });
+      } else if (h("enSigue")) {
+        const t = this._tras; this._tras = null; if (t === "sig") S.paso = 1; this.pinta(); scrollTo(0, 0); if (t === "resp") this.caja("resp"); else this.leer();
       } else if (h("enAtras")) {
+        if (this._tras) { this._tras = null; this.pinta(); return scrollTo(0, 0); }
         this.leer(); if (this.solo && S.paso === 2) return location.reload();
         S.paso -= S.paso === 5 && S.tipo === "varia" ? 2 : 1; this.pinta(); scrollTo(0, 0);
       } else if (h("enOp")) { this.leer(); S[d.enOp] = d.v; this.leer(); this.pinta(); P.querySelector(`[data-en-op][data-v="${d.v}"]`).focus(); }
       else if (h("enEje")) this.caja("eje");
-      else if (h("enResp")) this.caja("resp");
+      else if (h("enResp")) { if (this.movil()) { this._tras = "resp"; this.pinta(); scrollTo(0, 0); } else this.caja("resp"); }
       else if (h("enEjm")) { if (this.guardar(this.ejemplo(d.enEjm))) location.reload(); else $("en-error").textContent = "No se pudo guardar en este teléfono."; }
       else if (h("enMas")) { this.leer(); S.pagos.push({ n: d.enMas, o: !d.enMas, c: d.c, m: "", d: "" }); this.pinta(); foco((d.enMas ? "en-pm" : "en-pn") + (S.pagos.length - 1)); }
       else if (h("enSep")) { this.leer(); S.sep = d.enSep === "1"; if (S.sep && !S.ctas.length) S.ctas = this.CTAS.map(([t, n]) => ({ t, n, m: t === "banco" ? S.tengo : "" })); this.leer(); this.pinta(); P.querySelector(`[data-en-sep="${d.enSep}"]`).focus(); }
@@ -275,3 +312,6 @@ const Entrada = {
     });
   }
 };
+// Chrome (Android) avisa cuando se puede instalar: se guarda para el botón "Instalar Rinde"
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); Entrada._app = e; if (Entrada._tras) Entrada.pinta(); });
+window.addEventListener("appinstalled", () => { Entrada._app = null; });
