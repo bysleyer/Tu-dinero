@@ -66,17 +66,17 @@ const Estratega = {
   base() { const e = this.leer(), ops = Motor.decisiones(), o = ops.find(x => e.actual && x.id === e.actual.id) || this.camino(ops, e); return Motor.memo("base" + (o ? o.id : ""), () => Motor.calcular(o ? o.mod : {})); },
   lista(g) {
     const pr = this.base(), limpio = n => n.replace(/\s*\(.*/, "");
-    const falta = redondear(Plan.metaColchon() - Proyeccion.colchon()), C = falta > 0.005 ? [{ id: "colchon", nombre: "Colchón", monto: falta }] : [];
+    const falta = redondear(Plan.metaColchon() - Proyeccion.colchon()), C = falta > 0.005 ? [{ id: "colchon", nombre: "Emergencias", monto: falta }] : [];
     const D = Datos.todoLoQueDebes().filter(d => Datos.saldoReparto(d.id) > 0.005).sort((a, b) => (a.prioridad ?? 99) - (b.prioridad ?? 99)).map(d => ({ id: d.id, nombre: limpio(d.nombre), monto: Datos.saldoReparto(d.id), deuda: true, luz: false, plan: pr.lineas.filter(l => (l.id === "plandeuda" || l.id === "tarjeta") && l.deudaId === d.id).map(l => ({ fecha: l.fecha, monto: l.id === "tarjeta" ? l.viejo : -l.monto })).filter(p => p.monto > 0.005) }));
     const hueco = Motor.hueco(), P = Almacen.leerPlaneados().filter(x => !Planeados.comprado(x) && !Planeados.repetido(x) && !(x.elegido && x.elegido.length)).map(x => ({ id: x.id, nombre: x.nombre, monto: x.monto, limite: x.fechaLimite, gusto: true }));
     const grande = P.filter(x => x.monto >= 500 * escala()).sort((a, b) => b.monto - a.monto)[0], chicos = P.filter(x => x !== grande), G = grande ? [grande] : [], r = [];
     // Lo que se pasó al otro cobro ya está en la cuenta: aquí solo se dice cuándo queda pagado
     const S = (id, nombre, que, items) => r.push({ id, nombre, que, items: Motor.repartir(pr, items, g) });
-    S("deudas", "Deudas primero", "Colchón, luego lo que debes, y al final los gustos.", [...C, ...D, ...chicos, ...G]);
+    S("deudas", "Deudas primero", "Emergencias, luego lo que debes, y al final los gustos.", [...C, ...D, ...chicos, ...G]);
     if (grande) {
       const prim = D.filter(d => !d.luz), luego = D.filter(d => d.luz), cabe = m => { const i = Motor.repartir(pr, [...C, ...prim, ...chicos, { ...grande, monto: m }], g).pop(); return i.listo && i.listo <= grande.limite; };
       let tope = 0; const p50 = 50 * escala(); for (let m = p50; m < grande.monto; m += p50) if (cabe(m)) tope = m; else break;
-      if (tope >= grande.monto / 3) S("dos", `Las dos cosas, con ${grande.nombre.toLowerCase()} de ${dineroCorto(tope)}`, "Colchón y a quien le debes; después, los gustos en su fecha con lo que quede.", [...C, ...prim, ...chicos, { ...grande, monto: tope }, ...luego]);
+      if (tope >= grande.monto / 3) S("dos", `Las dos cosas, con ${grande.nombre.toLowerCase()} de ${dineroCorto(tope)}`, "Emergencias y a quien le debes; después, los gustos en su fecha con lo que quede.", [...C, ...prim, ...chicos, { ...grande, monto: tope }, ...luego]);
       S("gustos", `${grande.nombre} completo primero`, "Primero tus metas; las deudas esperan.", [...chicos, ...G, ...C, ...D]);
       const llega = x => { const i = Motor.repartir(pr, [...chicos, ...G], x).pop(); return !!i.listo && i.listo <= grande.limite; };
       if (llega(0)) { const p5 = 5 * escala(); let m = 0; while (m < 100 * p5 && llega(m + p5)) m += p5; r[r.length - 1].hasta = m; }

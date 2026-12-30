@@ -486,7 +486,7 @@ const Proyeccion = {
     const tengo = pr.inicial < 0 ? `−${dinero(-pr.inicial)}` : dinero(pr.inicial);
     return `Cuenta hecha con: dinero hoy ${tengo}, cobros ${cheques.length ? cheques.join(", ") : "ninguno"}, ` +
       `días libres: ${this.diasLibresEntre(pr.desde, hasta)}` +
-      (pr.protegido && pr.colchon > 0 ? `, colchón protegido ${dinero(pr.colchon)} (no se cuenta)` : "") +
+      (pr.protegido && pr.colchon > 0 ? `, emergencias protegidas ${dinero(pr.colchon)} (no se cuenta)` : "") +
       (pr.comidaExtrema ? ", súper en modo extremo" : "") + ".";
   },
 

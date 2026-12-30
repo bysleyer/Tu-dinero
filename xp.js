@@ -151,7 +151,7 @@ const Xp = {
     if (p.colchonVisto == null) p.colchonVisto = col;
     else if (col > p.colchonVisto + 0.004) {
       p.colchonAportes = (p.colchonAportes || 0) + 1;
-      sumar(`colchon:${this.lunesDe(hoy())}`, this.PUNTOS.colchon, hoy(), "colchon", "Aportaste a tu colchón");
+      sumar(`colchon:${this.lunesDe(hoy())}`, this.PUNTOS.colchon, hoy(), "colchon", "Guardaste para emergencias");
       if (Plan.metaColchon() > 0 && col >= Plan.metaColchon() - 0.005) p.flags.colchon500 = true;
       p.colchonVisto = col;
     } else if (col < p.colchonVisto - 0.004) p.colchonVisto = col;

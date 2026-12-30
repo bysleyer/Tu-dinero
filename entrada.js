@@ -50,7 +50,7 @@ const Entrada = {
         { id: "comida", nombre: "Súper", monto: semana("Súper"), frecuencia: "semanal" },
         { id: "transporte", nombre: "Transporte", monto: semana("Transporte"), frecuencia: "semanal", porDia: semana("Transporte") / dias, diasPorSemana: dias }
       ],
-      deudasAtrasadas: [], colchon: { meta: Math.max(paso, Math.ceil(gastoSemana / paso) * paso) }, proteger_colchon: false,
+      deudasAtrasadas: [], colchon: { meta: Math.max(paso, Math.ceil(gastoSemana / paso) * paso) }, proteger_colchon: true,
       reglasDePrioridad: { nivel1: {}, nivel2: {}, recargos: {} },
       moverPagos: { horizonteDias: 30, chequeDisponible: { dia: ing.ingresos.diaDeCobro, retrasoDias: 0 }, pagos: {} }
     };

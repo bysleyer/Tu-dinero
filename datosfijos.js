@@ -7,7 +7,7 @@
 const DatosFijos = {
   SECCIONES: [
     { id: "ingresos", titulo: "Ingresos" },
-    { id: "colchon", titulo: "Colchón" },
+    { id: "colchon", titulo: "Emergencias" },
     { id: "comida", titulo: "Súper y transporte" }
   ],
 
@@ -215,7 +215,7 @@ const DatosFijos = {
       <ul class="resumen">
         ${fila("Saldo más bajo del mes", `${Futuro.plata(antes.bajo.saldo)} (${Futuro.diaCorto(antes.bajo.fecha)})`, `${Futuro.plata(despues.bajo.saldo)} (${Futuro.diaCorto(despues.bajo.fecha)})`)}
         ${fila("Libre de deudas", f(antes.renta), f(despues.renta))}
-        ${fila(`Colchón en ${dinero(Plan.metaColchon())}`, f(antes.colchon), f(despues.colchon))}
+        ${fila(`Emergencias en ${dinero(Plan.metaColchon())}`, f(antes.colchon), f(despues.colchon))}
       </ul>`;
     this.mostrar();
     Pantalla.aviso("Guardado");

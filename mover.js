@@ -126,7 +126,7 @@ const Mover = {
         ${fila("Saldo más bajo (30 días)", bajo(A.bajo), bajo(D.bajo), D.bajo.saldo < A.bajo.saldo - 0.005)}
         ${fila("Días bajo cero (30 días)", A.rojos, D.rojos, D.rojos > A.rojos)}
         ${fila("Libre de deudas", f(A.libre), f(D.libre), tarde(A.libre, D.libre))}
-        ${fila(`Colchón en ${dinero(Plan.metaColchon())}`, f(A.colchon), f(D.colchon), tarde(A.colchon, D.colchon))}
+        ${fila(`Emergencias en ${dinero(Plan.metaColchon())}`, f(A.colchon), f(D.colchon), tarde(A.colchon, D.colchon))}
       </ul>`;
   },
 

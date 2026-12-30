@@ -94,7 +94,7 @@ const YSG = {
         })() };
     }
     if (e.color === "amarillo") {
-      const que = e.corre.renta > 0 ? ["tu fecha libre de deudas", e.corre.renta] : ["el colchón", e.corre.colchon];
+      const que = e.corre.renta > 0 ? ["tu fecha libre de deudas", e.corre.renta] : ["tu meta de emergencias", e.corre.colchon];
       const dias = que[1] === Infinity ? "mucho" : `${que[1]} ${que[1] === 1 ? "día" : "días"}`;
       return { color: "amarillo", e, titulo: "Te alcanza", sub: `Pero ${que[0]} se termina de pagar ${dias} después.` };
     }

@@ -263,7 +263,7 @@ const Prestamo = {
         ${fila("Sobrante semanal", Futuro.plata(sobrante), `${Futuro.plata(sobrante - s.pago)}`)}
         ${fila(`Saldo más bajo del mes (${titulo})`, `${Futuro.plata(elegido.sin.bajo.saldo)} · ${Futuro.diaCorto(elegido.sin.bajo.fecha)}`, `${Futuro.plata(elegido.con.bajo.saldo)} · ${Futuro.diaCorto(elegido.con.bajo.fecha)}`)}
         ${fila("Libre de deudas", f(rSin), f(rCon))}
-        ${fila(`Colchón en ${dinero(Plan.metaColchon())}`, f(elegido.sin.deudas.colchonLleno), f(elegido.con.deudas.colchonLleno))}
+        ${fila(`Emergencias en ${dinero(Plan.metaColchon())}`, f(elegido.sin.deudas.colchonLleno), f(elegido.con.deudas.colchonLleno))}
         ${fila('Semanas en rojo si cobras "Menos"', menos.sin.rojo, menos.con.rojo)}
       </ul>
       <p class="estado">Escenario: ${titulo}. Total a devolver ${dinero(s.total)} en ${s.semanas} pagos (${s.dia}). Solo es una simulación: no se registró nada.</p>

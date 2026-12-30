@@ -21,7 +21,8 @@ const Recorrido = {
     ["hoja-mas", "Más", "Dónde está todo lo demás"],
     ["pantalla-movimientos", "Movimientos", "Buscar y corregir lo anotado"],
     ["pantalla-resumen", "A dónde va", "En qué se va tu dinero"],
-    ["pantalla-plan", "Plan y sobres", "Apartar dinero y tu colchón"],
+    ["pantalla-plan", "Pagos y emergencias", "Lo que separas y lo que guardas"],
+    ["plan-emergencias", "Emergencias y aportes", "Guardar para un imprevisto y poco a poco"],
     ["pantalla-consejero", "Tu consejero", "Qué hacer con tu dinero"],
     ["pantalla-datosfijos", "Cobro y presupuesto", "Cambiar cómo cobras y tu súper"],
     ["pantalla-avisosfono", "Notificaciones", "Avisos con la app cerrada"],
@@ -43,6 +44,7 @@ const Recorrido = {
     "pantalla-futuro": ["¿Te va a faltar dinero?", "Día por día", "Hay más aquí"],
     "hoja-ysi": ["¿Y si gasto…?", "¿Y si cobro…?", "¿Me conviene un préstamo?"],
     "pantalla-deudas": ["Cada deuda", "Mi aporte", "Día de libertad"],
+    "plan-emergencias": ["Para un imprevisto", "Proteger", "Tus aportes"],
     "pantalla-pagosfijos": ["Cada pago", "Agrega lo que falte", "Cuatro partes"],
     "pantalla-resumen": ["En qué se va", "Cierre del mes", "¿Cuadra mi dinero?"],
     "pantalla-avisosfono": ["Prende los avisos", "Pagos y dinero", "Tu privacidad"],
@@ -50,6 +52,15 @@ const Recorrido = {
   },
   // Lo de Hoy que no sale al principio se explica la primera vez que lo tocas, y después hace lo suyo
   AL_TOCAR: { "t-despues": '[data-explica="despues"]', "t-dias": "#piel-semana button", "t-ordenar": "#ordenar-hoy" },
+
+  EMERGENCIAS() {
+    const { de } = this;
+    return [
+      [de("#mx-colchon"), "Para un imprevisto", "Lo que llevas para emergencias. Es parte de lo que tienes: no sale de tu cuenta. Con <b>Poner dinero</b> agregas más."],
+      [de("#em-proteger"), "Proteger", "Prendido, lo que llevas para emergencias no cuenta en lo que puedes gastar. Apagado, sí cuenta."],
+      [de("#ap-sec"), "Tus aportes", "Elige cuánto guardar y cada cuándo: en cada cobro, cada 2 semanas o cuando quieras. Ese día sale en Hoy y te pregunta si ya lo guardaste. La app no mueve dinero de tu banco."]
+    ];
+  },
 
   TOURS() {
     const { de, sec, con } = this;
@@ -139,7 +150,7 @@ const Recorrido = {
         [de("#pantalla-pagosfijos .pestanas"), "Cuatro partes", "<b>Esenciales:</b> casa, luz, agua. <b>Suscripciones:</b> Netflix y parecidas. <b>Se repiten:</b> gastos de cada semana. <b>Orden:</b> qué se paga primero si no alcanza."]
       ],
       "hoja-mas": [
-        [con("#hoja-mas .hoja-lista", "Movimientos"), "Tu dinero", "En <b>Cuentas y tarjetas</b> ves cuánto hay en cada una. <b>Movimientos</b> es todo lo anotado. <b>A dónde va</b> suma tus gastos. <b>Plan y sobres</b> es para apartar."],
+        [con("#hoja-mas .hoja-lista", "Movimientos"), "Tu dinero", "En <b>Cuentas y tarjetas</b> ves cuánto hay en cada una. <b>Movimientos</b> es todo lo anotado. <b>A dónde va</b> suma tus gastos. <b>Pagos y emergencias</b> es lo que separas y lo que guardas."],
         [con("#hoja-mas .hoja-lista", "Aprende"), "Ayuda", "<b>Tu consejero</b> te dice qué hacer. En <b>Aprende</b> repites estas explicaciones cuando quieras."],
         [con("#hoja-mas .hoja-lista", "Cobro y presupuesto"), "Ajustes", "Cambia cómo cobras, prende las <b>Notificaciones</b> y guarda un <b>Respaldo</b>. Tus datos solo están en este teléfono."]
       ],
@@ -156,10 +167,12 @@ const Recorrido = {
         [de("#pantalla-resumen .mx-cuadra"), "¿Cuadra mi dinero?", "Cuenta lo que tienes de verdad y escríbelo, cuenta por cuenta si las separaste. Si no coincide, la app te ayuda a corregirlo. Hazlo una vez por semana."]
       ],
       "pantalla-plan": [
-        [de("#mx-apartar"), "Aparta tu dinero", "La app dice cuánto separar esta semana para los pagos que vienen."],
-        [de("#p-sobres"), "Tus sobres", "Aquí anotas para qué es cada parte de tu dinero. Es solo una nota: no sale de tu cuenta ni baja lo que puedes gastar. El colchón sí lo baja si activas <b>Proteger</b>."],
-        [de("#pantalla-plan .pestanas"), "Hay más aquí", "<b>Esta semana</b> explica de dónde sale lo que puedes gastar. <b>Colchón</b> es tu ahorro para emergencias."]
+        [de("#mx-apartar"), "Para después", "Es el mismo número de Hoy: lo que tienes que guardar porque tus próximos cobros no alcanzan solos para esos pagos. Tócalo para ver cuáles son."],
+        [de("#p-sobres"), "Lo que llevas para cada pago", "Aquí marcas lo que ya separaste para la casa y los servicios. Es una marca tuya: no sale de tu cuenta ni cambia lo que puedes gastar."],
+        [de("#pantalla-plan .pestanas"), "Hay más aquí", "<b>Esta semana</b> explica de dónde sale lo que puedes gastar. <b>Emergencias</b> es lo que guardas para un imprevisto y tus aportes."],
+        ...this.EMERGENCIAS()
       ],
+      "plan-emergencias": this.EMERGENCIAS(),
       "pantalla-consejero": [
         [de("#es-ya"), "Lo urgente primero", "Si te va a faltar dinero, aquí te da caminos con la cuenta hecha y te recomienda uno."],
         [sec("#cj-preguntar"), "Pregúntale", "Escribe con tus palabras. Lo simple te lo contesta la app. Para lo demás te prepara un texto y tú lo pegas en la IA que uses."],
@@ -167,7 +180,7 @@ const Recorrido = {
       ],
       "pantalla-datosfijos": [
         [de("#df-cobro"), "Cómo cobras", "¿Cambiaste de trabajo o te subieron el sueldo? Cámbialo aquí."],
-        [de("#df-secciones"), "Colchón, súper y transporte", "Cuánto quieres guardar para emergencias y cuánto apartas cada semana."],
+        [de("#df-secciones"), "Emergencias, súper y transporte", "Cuánto quieres guardar para emergencias y cuánto apartas cada semana."],
         [con("#pantalla-datosfijos .dx-filas", "Historial"), "Historial de cambios", "Lo que cambiaste y cuándo. Desde ahí también se deshace."]
       ],
       "pantalla-avisosfono": [
@@ -210,7 +223,8 @@ const Recorrido = {
       // Si lo primero que anotaste fue un cobro o una deuda, las categorías se explican con tu primer gasto
       if (h.id === "hoja-registrar" && this.vistos()[h.id] === 2 && !this.vistos()["hoja-categorias"] && this.ve($("hoja-categorias"))) return "hoja-categorias";
       return h.id === "hoja-registrar" && this.vistos()[h.id] && this.ve($("cu-hoja")) ? "cu-conque" : h.id; }
-    return $("nav").classList.contains("en-oculto") ? null : Nav.visible();
+    const v = Nav.visible(); if (v === "pantalla-plan" && $(v).dataset.tab === "colchon" && innerWidth < 900) return "plan-emergencias";
+    return $("nav").classList.contains("en-oculto") ? null : v;
   },
   mira() {
     clearTimeout(this._t);
@@ -244,7 +258,9 @@ const Recorrido = {
   // Desde "?" o Aprende: abre la pantalla y la explica, aunque ya se haya visto
   abre(id) {
     clearTimeout(this._t);
-    if (id.startsWith("cu-")) { Nav.ir("inicio"); const t = Cuentas.tarjetas()[0]; Cuentas.abrir(id.slice(3), t && t.id); }
+    if (id === "pantalla-plan" && $(id).hidden) document.querySelector('#pantalla-plan [data-pestana="sobres"]').click(); // desde Aprende empieza por Pagos
+    if (id === "plan-emergencias") { Nav.ir("plan"); document.querySelector('#pantalla-plan [data-pestana="colchon"]').click(); }
+    else if (id.startsWith("cu-")) { Nav.ir("inicio"); const t = Cuentas.tarjetas()[0]; Cuentas.abrir(id.slice(3), t && t.id); }
     else if (id.startsWith("hoja-")) { Nav.ir("inicio"); Nav.abrirHoja(id.slice(5)); } else Nav.ir(id.slice(9));
     clearTimeout(this._a); this._a = setTimeout(() => { if (this.paso < 0) this.empezar(id); }, id.startsWith("pantalla-") ? 420 : 950);
   },
@@ -293,6 +309,7 @@ const Recorrido = {
       else if ("aySolo" in d) { Almacen.guardarConfig({ sinRecorrido: !Almacen.leerConfig().sinRecorrido }); Ayuda.aprende(); }
     });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && this.paso >= 0) { this.luego = null; this.fin(); } });
+    document.querySelector("#pantalla-plan .pestanas").addEventListener("click", () => this.mira());
     window.addEventListener("resize", () => { if (this.paso >= 0) this.va(this.paso); });
     const o = new MutationObserver(() => this.mira()), a = { attributes: true, attributeFilter: ["hidden", "class"] };
     [document.documentElement, $("hoja"), $("menu-reg"), $("nav"), ...document.querySelectorAll("main.contenedor, .hoja-caja > div[id], .xp-subida, .lg-aviso")].forEach(x => o.observe(x, a));

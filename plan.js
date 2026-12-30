@@ -216,12 +216,12 @@ const Plan = {
     if (!(monto > 0)) return "Escribe el monto.";
     const plan = Almacen.leerPlan();
     const fuera = redondear(Dinero.actual() - plan.sobres.colchon);
-    if (monto > fuera + 0.005) return `Solo tienes ${dinero(Math.max(0, fuera))} fuera del colchón.`;
+    if (monto > fuera + 0.005) return `Solo tienes ${dinero(Math.max(0, fuera))} fuera de emergencias.`;
     plan.sobres.colchon = redondear(plan.sobres.colchon + monto);
     Almacen.guardarPlan(plan);
     Pantalla.actualizar();
     avisarCambioMovimientos();
-    Pantalla.aviso(`Colchón: +${dineroCorto(monto)}. Ahora tienes ${dineroCorto(plan.sobres.colchon)} en el colchón.`, 6000, {
+    Pantalla.aviso(`Emergencias: +${dineroCorto(monto)}. Ahora llevas ${dineroCorto(plan.sobres.colchon)}.`, 6000, {
       texto: "Deshacer", fn: () => {
         const p = Almacen.leerPlan();
         p.sobres.colchon = redondear(Math.max(0, p.sobres.colchon - monto));
@@ -357,7 +357,7 @@ const Plan = {
     const r = this.repartirExtra(libre, { pct: plan.porcentajeColchon / 100, colchon: plan.sobres.colchon, meta: this.metaColchon(), saldos, orden });
     const lista = [];
     this.DEUDAS_PRIMERO.forEach(id => { if (r.deudas[id]) lista.push({ nombre: orden.find(d => d.id === id).nombre, monto: r.deudas[id] }); });
-    if (r.aColchon > 0) lista.push({ nombre: "Colchón", monto: r.aColchon });
+    if (r.aColchon > 0) lista.push({ nombre: "Emergencias", monto: r.aColchon });
     orden.filter(d => !this.DEUDAS_PRIMERO.includes(d.id) && r.deudas[d.id]).forEach(d => lista.push({ nombre: d.nombre, monto: r.deudas[d.id] }));
     return lista.map(x => ({ ...x, monto: redondear(x.monto) }));
   },
@@ -409,11 +409,11 @@ const Plan = {
     const tengo = Dinero.actual();
     const cheque = (Proyeccion.calcular().chequesInfo || []).find(c => c.fecha >= hoy());
     // Si hoy no tienes todo eso, no se dice "es dinero que ya tienes": se dice de dónde sale
-    const nota = tengo + 0.005 >= total ? "Es dinero que ya tienes: no mueve dinero, solo lo marca como apartado."
+    const nota = tengo + 0.005 >= total ? "Incluye lo que pagas esta misma semana. No mueve dinero: solo lo marca."
       : `Hoy tienes ${dineroCorto(Math.max(0, tengo))}. Esto sale ${cheque ? `del cobro del ${Futuro.diaCorto(cheque.fecha).toLowerCase()}` : "de tu próximo cobro"}; no mueve dinero, solo lo marca.`;
-    const ok = await preguntar({ titulo: "¿Apartar lo de esta semana?",
-      filas: [["Casa", `+${dineroCorto(ap.renta)}`], ["Servicios", `+${dineroCorto(ap.servicios)}`]], nota },
-      `Apartar ${dineroCorto(total)}`, "Ahora no");
+    const ok = await preguntar({ titulo: "¿Marcarlo como apartado?",
+      filas: [["Casa", ap.renta], ["Servicios", ap.servicios]].filter(x => x[1] > 0.005).map(([n, m]) => [n, `+${dineroCorto(m)}`]), nota },
+      `Marcar ${dineroCorto(total)}`, "Ahora no");
     if (!ok) return;
     const plan = Almacen.leerPlan();
     plan.sobres.renta = redondear(plan.sobres.renta + ap.renta);
@@ -421,7 +421,7 @@ const Plan = {
     plan.ultimaSemanaApartada = this.claveSemana();
     Almacen.guardarPlan(plan);
     this.mostrar();
-    Pantalla.aviso("Apartado");
+    Pantalla.aviso(`Marcaste ${dinero(total)} como apartado`);
   },
 
   // ---------- Pantalla ----------
@@ -505,7 +505,7 @@ const Plan = {
       ${sem.huecoAntes ? `<p class="pc-hueco">Antes del cobro del ${Futuro.dia(sem.desde)} te faltan ${dinero(sem.huecoAntes.falta)} (el ${Futuro.dia(sem.huecoAntes.fecha)}).</p>` : ""}
       <div class="p-reparto">
         <div class="p-guardar">
-          <span>Guárdalo para más adelante</span><strong>${dinero(sem.guardar)}</strong>
+          <span>Para después</span><strong>${dinero(sem.guardar)}</strong>
           ${sem.guardar > 0.005 && sem.cobertura.length ? `<p class="estado">Esto es lo que tus próximos cobros no alcanzan a cubrir:</p>
           <ul class="resumen p-cobertura">${sem.cobertura.map(x => {
             const chq = x.cheques.length ? `tus cobros del ${Futuro.listaDias(x.cheques)}` : "";
@@ -539,7 +539,7 @@ const Plan = {
           <ul class="resumen">${sug.map(x => `<li><span>${escapar(x.nombre)}</span><span>${dinero(x.monto)}</span></li>`).join("")}</ul>
           <p class="estado">Solo es una sugerencia: no se aparta ni se paga nada. Si decides pagar una deuda varias semanas, usa "Planear pagos" en Debo.</p>`
         : `<p class="nota-sobre">No tienes deudas pendientes para sugerir.</p>`)
-      : `<p class="nota-sobre">Esta semana no hay dinero libre para deudas o colchón.</p>`;
+      : `<p class="nota-sobre">Esta semana no hay dinero libre para deudas o emergencias.</p>`;
 
     // Sobres: lo guardado y la meta de cada uno
     const so = this.sobresMetas();
@@ -556,16 +556,15 @@ const Plan = {
     };
     const quedan = (meta, guardado) => Math.max(0, meta - guardado);
     $("p-sobres").innerHTML =
-      tarjeta("Casa", so.renta.guardado, so.renta.meta, so.renta.cuando ? `meta ${corto(so.renta.cuando)}` : "",
-        so.renta.cuando ? `Quedan ${dineroCorto(quedan(so.renta.meta, so.renta.guardado))}${ap.renta > 0.005 ? ` · ${dineroCorto(ap.renta)} esta semana` : ""}` : "No hay un pago de casa pendiente.") +
+      tarjeta("Casa", so.renta.guardado, so.renta.meta, so.renta.cuando ? `para el ${corto(so.renta.cuando)}` : "",
+        so.renta.cuando ? `Faltan ${dineroCorto(quedan(so.renta.meta, so.renta.guardado))}` : "No hay un pago de casa pendiente.") +
       tarjeta("Servicios", so.servicios.guardado, so.servicios.meta, "próx. 30 días",
-        so.servicios.facturas.length ? so.servicios.facturas.map(f => `${escapar(f.nombre)} ${dineroCorto(f.monto)}`).join(" · ") : "No hay facturas en los próximos 30 días.") +
-      tarjeta("Colchón", so.colchon.guardado, so.colchon.meta, "", "");
+        so.servicios.facturas.length ? so.servicios.facturas.map(f => `${escapar(f.nombre)} ${dineroCorto(f.monto)}`).join(" · ") : "No hay facturas en los próximos 30 días.");
     $("apartar").disabled = !!c.vista || ap.renta + ap.servicios <= 0.005;
     $("apartar").textContent = ap.renta + ap.servicios > 0.005 ? `Apartar lo de esta semana · ${dineroCorto(ap.renta + ap.servicios)}` : "Apartar lo de esta semana";
     $("apartar-texto").textContent = c.vista ? "Quita la vista previa para apartar."
-      : ap.renta + ap.servicios > 0.005 ? `Esta semana apartarías: casa ${dinero(ap.renta)} y servicios ${dinero(ap.servicios)} (lo que la cuenta dice que hay que guardar).`
-      : "Tus sobres ya tienen lo que hay que guardar esta semana.";
+      : ap.renta + ap.servicios > 0.005 ? `Por marcar: casa ${dinero(ap.renta)} y servicios ${dinero(ap.servicios)}.`
+      : "Ya marcaste lo que toca por ahora.";
   },
 
   // Guarda un campo numérico del plan al escribir

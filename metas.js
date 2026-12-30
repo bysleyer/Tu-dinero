@@ -376,7 +376,7 @@ const Metas = {
       if (falta < 0.005) { filas.push(fila(hoy(), `${escapar(g.nombre)}: ya lo juntaste`, `${dineroCorto(ap)} de ${dineroCorto(g.monto)}`, dineroCorto(ap), `<button class="boton-chico lleno" data-meta-comprar="${g.id}">Ya lo compré</button>`)); return; }
       if (g.fechaLimite && g.fechaLimite <= hoy()) { filas.push(fila(hoy(), `${escapar(g.nombre)}: ${g.fechaLimite === hoy() ? "hoy es el día" : "llegó la fecha"}`, `Llevas ${dineroCorto(ap)} de ${dineroCorto(g.monto)}`, dineroCorto(ap), `<button class="boton-chico lleno" data-meta-abrir="${g.id}">Decidir</button>`)); return; }
       const s = sug[g.id] && sug[g.id].siguiente;
-      if (s && s.fecha <= hasta) {
+      if (s && s.fecha <= hasta && !(typeof Aportes !== "undefined" && Aportes.paraMeta(g.id))) { // si ya programaste un aporte, ese es el que sale
         const dias = venc.diasHasta(s.fecha);
         filas.push(fila(s.fecha, `Aporte para ${escapar(g.nombre)}`, `${venc.cuandoCorto(s.fecha, dias).replace("Vence", "Toca")} · llevas ${dineroCorto(ap)} de ${dineroCorto(g.monto)}`, dineroCorto(s.aporte), `<button class="boton-chico lleno" data-meta-abrir="${g.id}">Aportar</button>`));
       }
