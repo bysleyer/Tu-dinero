@@ -1,6 +1,6 @@
 /*
  * TU CONSEJERO
- * - El VIGILANTE aplica al instante los topes que la persona pone en la Oficina (estratega.topes): si un gasto se pasa,
+ * - El VIGILANTE aplica al instante los topes que la persona pone en Sobre ti (estratega.topes): si un gasto se pasa,
  *   pide una razón antes de guardar (no bloquea).
  * - "Habla con él": lo simple lo contesta la app (mensajes.js). Para lo demás arma un resumen y la persona lo copia a su IA (ia.js).
  * Nada sale del teléfono por su cuenta.

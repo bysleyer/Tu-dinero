@@ -1,6 +1,6 @@
 /*
  * COLCHÓN USABLE Y ARRASTRE
- * Piezas que usan Mi futuro, Mover este pago y ¿Cuándo lo compro?:
+ * Piezas que usan Futuro, Mover este pago y ¿Cuándo lo compro?:
  *  - ColchonUI: "Colchón: $X (puedes usarlo)" y el interruptor "Proteger el colchón".
  *  - ArrastreUI: tarjeta "Antes del [fecha]" cuando un pago de Nivel 1 no se cubre completo.
  * Todo sale de proyeccion.js. Los cambios se guardan con almacen.js.
@@ -16,7 +16,7 @@ const ColchonUI = {
         <div class="mini-fila"><strong>${dineroCorto(c)} de ${dineroCorto(meta)}</strong>
           <label class="colchon-interruptor"><input type="checkbox" data-proteger-colchon ${protegido ? "checked" : ""}> Proteger</label></div>
         <div class="barra mini-barra"><div class="barra-relleno" style="--p:${meta > 0 ? Math.min(1, c / meta) : 0}"></div></div>
-        ${protegido ? `<p class="mini-nota">Protegido: no se cuenta en Mi futuro.</p>` : ""}
+        ${protegido ? `<p class="mini-nota">Protegido: no se cuenta en Futuro.</p>` : ""}
       </div>`;
   },
 

@@ -121,7 +121,7 @@ const MasPiel = {
     const f = this.sec("cj-fuera"); f.classList.toggle("mx-nada", !!$("cj-fuera").querySelector(".ayuda"));
   },
 
-  // ---------- Datos fijos ----------
+  // ---------- Cobro y presupuesto ----------
   armarDatos() {
     const h = this.sec("df-historial"); h.querySelector("h2").remove(); h.className = "tarjeta dx-filas"; h.append(this.fila("mx-hist", "Historial de cambios", "", $("df-historial")));
     $("df-secciones").classList.add("mx-secs");

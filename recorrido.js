@@ -23,7 +23,7 @@ const Recorrido = {
     ["pantalla-resumen", "A dónde va", "En qué se va tu dinero"],
     ["pantalla-plan", "Plan y sobres", "Apartar dinero y tu colchón"],
     ["pantalla-consejero", "Tu consejero", "Qué hacer con tu dinero"],
-    ["pantalla-datosfijos", "Datos fijos", "Cambiar cómo cobras y tu súper"],
+    ["pantalla-datosfijos", "Cobro y presupuesto", "Cambiar cómo cobras y tu súper"],
     ["pantalla-avisosfono", "Notificaciones", "Avisos con la app cerrada"],
     ["pantalla-progreso", "Mi progreso", "Nivel, medallas y colores"],
     ["pantalla-respaldo", "Respaldo", "Guardar y recuperar tus datos"]
@@ -141,7 +141,7 @@ const Recorrido = {
       "hoja-mas": [
         [con("#hoja-mas .hoja-lista", "Movimientos"), "Tu dinero", "En <b>Cuentas y tarjetas</b> ves cuánto hay en cada una. <b>Movimientos</b> es todo lo anotado. <b>A dónde va</b> suma tus gastos. <b>Plan y sobres</b> es para apartar."],
         [con("#hoja-mas .hoja-lista", "Aprende"), "Ayuda", "<b>Tu consejero</b> te dice qué hacer. En <b>Aprende</b> repites estas explicaciones cuando quieras."],
-        [con("#hoja-mas .hoja-lista", "Datos fijos"), "Ajustes", "Cambia cómo cobras, prende las <b>Notificaciones</b> y guarda un <b>Respaldo</b>. Tus datos solo están en este teléfono."]
+        [con("#hoja-mas .hoja-lista", "Cobro y presupuesto"), "Ajustes", "Cambia cómo cobras, prende las <b>Notificaciones</b> y guarda un <b>Respaldo</b>. Tus datos solo están en este teléfono."]
       ],
       "pantalla-movimientos": [
         [de("#pantalla-movimientos .mv-busca"), "Busca", "Escribe un nombre, una nota o un monto."],
@@ -163,7 +163,7 @@ const Recorrido = {
       "pantalla-consejero": [
         [de("#es-ya"), "Lo urgente primero", "Si te va a faltar dinero, aquí te da caminos con la cuenta hecha y te recomienda uno."],
         [sec("#cj-preguntar"), "Pregúntale", "Escribe con tus palabras. Lo simple te lo contesta la app. Para lo demás te prepara un texto y tú lo pegas en la IA que uses."],
-        [de("#pantalla-consejero .es-tabs"), "Sus tres partes", "<b>Ahora:</b> qué hacer hoy. <b>Estrategia:</b> en qué orden usar lo que te sobra. <b>Oficina:</b> lo que sabe de ti, tus decisiones y tus topes de gasto."]
+        [de("#pantalla-consejero .es-tabs"), "Sus tres partes", "<b>Ahora:</b> qué hacer hoy. <b>Estrategia:</b> en qué orden usar lo que te sobra. <b>Sobre ti:</b> lo que sabe de ti, tus decisiones y tus topes de gasto."]
       ],
       "pantalla-datosfijos": [
         [de("#df-cobro"), "Cómo cobras", "¿Cambiaste de trabajo o te subieron el sueldo? Cámbialo aquí."],

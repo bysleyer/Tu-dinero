@@ -10,7 +10,7 @@ const Nav = {
     calendario: () => Calendario.abrir(), resumen: () => Resumen.abrir(), cierre: () => Cierre.abrir(), movimientos: () => Movimientos.abrir(), datosfijos: () => DatosFijos.abrir(), pagosfijos: () => PagosFijos.abrir(),
     respaldo: () => Respaldo.abrir(), consejero: () => Consejero.abrir(), progreso: () => Xp.abrir(), logros: () => Logros.abrir()
   },
-  // Si los datos no cargaron (error), estas no abren nada; Datos fijos, Respaldo, Progreso y Logros sí (Respaldo permite recuperarse)
+  // Si los datos no cargaron (error), estas no abren nada; Cobro y presupuesto, Respaldo, Progreso y Logros sí (Respaldo permite recuperarse)
   NECESITAN_DATOS: ["futuro", "plan", "deudas", "planeados", "calendario", "resumen", "cierre", "movimientos", "pagosfijos", "consejero"],
   // Pantalla visible → sección marcada en el menú
   MARCA: {
@@ -60,7 +60,7 @@ const Nav = {
   marcar() {
     try { this.cejas(); } catch (e) { /* las cejas son solo texto: nunca deben romper la navegación */ }
     let s = this.MARCA[this.visible()] || "inicio";
-    // "¿Cómo lo cubro?" se queda en la sección de donde vino (ej.: Mi futuro)
+    // "¿Cómo lo cubro?" se queda en la sección de donde vino (ej.: Futuro)
     if (this.visible() === "pantalla-cubrir" && typeof Cubrir !== "undefined" && Cubrir.origen && Cubrir.origen !== "pantalla-cubrir") s = this.MARCA[Cubrir.origen] || "inicio";
     document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("activo", b.dataset.nav === s || (b.closest("#nav") && window.innerWidth < 900 && b.dataset.nav === this.PARTE_DE[s])));
     $("nav-mas").classList.toggle("activo", this.EN_MAS.includes(s));
@@ -584,7 +584,7 @@ const Nav = {
   }
 };
 
-/* INICIO COMO RESUMEN: la casa del mes y lo libre de esta semana (misma cuenta que Mi futuro y el Plan) */
+/* INICIO COMO RESUMEN: la casa del mes y lo libre de esta semana (misma cuenta que Futuro y el Plan) */
 const Inicio = {
   mostrar() {
     const caja = $("inicio-semana");

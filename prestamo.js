@@ -220,7 +220,7 @@ const Prestamo = {
       : { deudaId: d.id, monto: r.partes.X, frecuencia: "semanal", desde: r.partes.desde, hasta: r.partes.hasta });
     Datos.recargar();
     window.dispatchEvent(new Event("movimientos-cambiaron"));
-    $("ps-resultado").innerHTML += `<p class="mensaje-sobrante positivo">Agregado a Mis deudas con su plan de pagos.
+    $("ps-resultado").innerHTML += `<p class="mensaje-sobrante positivo">Agregado a Debo con su plan de pagos.
       Cuando recibas el dinero, regístralo en "Me pagaron" → "Otro ingreso".</p>`;
     $("ps-acepte").disabled = true;
   },

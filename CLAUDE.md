@@ -87,14 +87,14 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 ## Dónde está cada cosa
 | Archivo | Qué hace |
 |---|---|
-| `entrada.js` | Las preguntas al empezar y "Cómo cobro" (en Datos fijos) |
+| `entrada.js` | Las preguntas al empezar y "Cómo cobro" (en Cobro y presupuesto) |
 | `cobro.js` | Única fuente de los días de cobro y de cuánto llega |
 | `jornadas.js` | Días y horas trabajadas (solo si cobra por hora) |
 | `proyeccion.js`, `plan.js` | La cuenta día por día y "Puedes gastar" |
 | `cuentas.js` | Saldos y tarjetas: cuánto hay, cuánto toca pagar y cuándo. No dibuja |
 | `cuentas-pantalla.js`, `cuentas.css` | Las ventanas de cuentas, "¿Con qué pagaste?" y ¿Cuadra? por cuenta |
 | `suave.js` | Cómo suben y cambian de alto las ventanas de abajo. Solo movimiento |
-| `motor.js`, `estratega.js`, `consejero.js` | El consejero: Ahora, Estrategia, Oficina y topes |
+| `motor.js`, `estratega.js`, `consejero.js` | El consejero: Ahora, Estrategia, Sobre ti y topes |
 | `ia.js` | "Pregúntale a tu IA" |
 | `recorrido.js` | La explicación de cada pantalla, parte por parte. Los textos están en `TOURS` |
 | `ayuda.js` | "?", Aprende y lecciones |
@@ -138,3 +138,4 @@ Negro y azul. Fondo `#070708`, tarjeta `#19191d` a `#0f0f11`, campo `#131316`, t
 | **11** | El tutorial de Sobres y el de Metas ya dicen lo que la app hace de verdad (`recorrido.js`) |
 | **12** | La primera vez sale una explicación corta; antes eran unos 16 pasos hasta guardar el primer gasto. No se quitó ninguna: lo completo está en "?" y en Aprende. "Para después", los 7 días y "Ordenar" se explican la primera vez que se tocan y luego hacen lo suyo. Qué sale primero está en `PRIMERA` y `AL_TOCAR` (`recorrido.js`), por el título del paso: si cambias un título, cámbialo también ahí. No se esconden pantallas al principio |
 | **13** | Notificaciones ordenada: de 44 cosas a la vista a 14, y de casi 4 pantallas de largo a 1.5 (medido en 390 px con los avisos prendidos). Son los mismos 67 controles, juntos por tema. Con los avisos apagados cada renglón se abre para leer, pero no se cambia. Se abren con `desliza()` (`avisosfono.js`), que solo anima `transform` y `clip-path` y espera dos cuadros antes de moverse: sin esa espera pegaba un brinco en WebKit. Falta que confirme en su iPhone que abre suave. Mi dinero todavía tiene la pantalla anterior |
+| **14** | Nombres que dicen qué hay adentro: "Datos fijos" es **Cobro y presupuesto**, "Oficina" es **Sobre ti**, el consejero se llama **Tu consejero** también al entrar, y ya no se dice "Mi futuro" ni "Mis deudas", sino **Futuro** y **Debo**. Solo cambió lo que se lee: por dentro siguen `datosfijos` y `oficina`. "Plan y sobres" se queda igual hasta que se ordene en Pagos, Emergencias y Metas: la idea le gustó, pero no está hecha |

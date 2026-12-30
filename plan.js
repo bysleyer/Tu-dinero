@@ -18,7 +18,7 @@ const Plan = {
   },
 
   gastosFijos() {
-    // Promedio de un mes normal: los montos que valdrán en 30 días (con los cambios que pusiste en Datos fijos y
+    // Promedio de un mes normal: los montos que valdrán en 30 días (con los cambios que pusiste en Cobro y presupuesto y
     // los que ya tienes anotados).
     const en30 = Jornadas.sumarDias(hoy(), 30);
     const fijos = Datos.conFecha(en30, () => Datos.actual.gastosFijos.map(g => ({ ...g })));
@@ -489,10 +489,10 @@ const Plan = {
       `<li class="total"><span>Total</span><span>${dinero(c.total)}</span></li>`;
     $("p-sobrante").textContent = `Con el promedio: ingreso ${dinero(c.neto)} − gastos ${dinero(c.total)} = ${c.sobrante < 0 ? "−" : ""}${dinero(Math.abs(c.sobrante))}.`;
 
-    // 2. Esta semana: con la misma cuenta de Mi futuro (día por día, 3 meses adelante)
+    // 2. Esta semana: con la misma cuenta de Futuro (día por día, 3 meses adelante)
     const sem = this.semanaReal();
     this._sem = sem;
-    $("p-semana-rango").textContent = `Del ${Jornadas.textoDia(sem.lunes).toLowerCase()} al ${Jornadas.textoDia(sem.domingo).toLowerCase()}. Misma cuenta que Mi futuro.`;
+    $("p-semana-rango").textContent = `Del ${Jornadas.textoDia(sem.lunes).toLowerCase()} al ${Jornadas.textoDia(sem.domingo).toLowerCase()}. Misma cuenta que Futuro.`;
     const fila = l => `<li><span>${escapar(l.nombre)}<span class="detalle">${Futuro.diaCorto(l.fecha)}</span></span><span>${dinero(Math.abs(l.monto))}</span></li>`;
     $("p-semana").innerHTML = `
       <ul class="resumen">
@@ -537,7 +537,7 @@ const Plan = {
     $("p-sugerencia").innerHTML = sem.libre > 0.005
       ? (sug.length ? `<p class="nota-sobre">Si quieres, de tus ${dinero(sem.libre)} libres podrías mandar:</p>
           <ul class="resumen">${sug.map(x => `<li><span>${escapar(x.nombre)}</span><span>${dinero(x.monto)}</span></li>`).join("")}</ul>
-          <p class="estado">Solo es una sugerencia: no se aparta ni se paga nada. Si decides pagar una deuda varias semanas, usa "Planear pagos" en Mis deudas.</p>`
+          <p class="estado">Solo es una sugerencia: no se aparta ni se paga nada. Si decides pagar una deuda varias semanas, usa "Planear pagos" en Debo.</p>`
         : `<p class="nota-sobre">No tienes deudas pendientes para sugerir.</p>`)
       : `<p class="nota-sobre">Esta semana no hay dinero libre para deudas o colchón.</p>`;
 

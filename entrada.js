@@ -1,7 +1,7 @@
 /*
  * ENTRADA: lo que se ve la primera vez. Pregunta y arma los datos de la persona (nada viene escrito en el código).
- * Los pagos del mes van a "Pagos fijos", las deudas a "Mis deudas", el súper y el transporte se apartan cada semana.
- * También sirve para cambiar después cómo cobra (Datos fijos → Cambiar cómo cobro).
+ * Los pagos del mes van a "Pagos fijos", las deudas a "Debo", el súper y el transporte se apartan cada semana.
+ * También sirve para cambiar después cómo cobra (Cobro y presupuesto → Cambiar cómo cobro).
  */
 const Entrada = {
   FIN: 7, solo: null, S: null,

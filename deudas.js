@@ -208,8 +208,8 @@ const Deudas = {
     return `${mesAño(p.libre)} (${p.semanas} sem.)`;
   },
 
-  // Fechas con la MISMA cuenta día por día de Mi futuro (proyeccion.js → planDeudas), con el % al colchón y el extra elegidos.
-  // (Antes esta pestaña usaba promedios por semana y podía no coincidir con Mi futuro.)
+  // Fechas con la MISMA cuenta día por día de Futuro (proyeccion.js → planDeudas), con el % al colchón y el extra elegidos.
+  // (Antes esta pestaña usaba promedios por semana y podía no coincidir con Futuro.)
   fechasReales(pct, extra, pr) {
     const d = Proyeccion.planDeudas({ pr, pct, extraSemanal: extra });
     const aFecha = x => x && x !== "ya" ? Jornadas.aFecha(x) : x;

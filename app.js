@@ -52,7 +52,7 @@ const $ = id => document.getElementById(id);
 
 // Versión de la app: se muestra al final de la pantalla principal para saber si ya se actualizó.
 // Súbela en cada cambio, junto con CACHE en sw.js (mismo número).
-const VERSION_APP = { numero: 13, fecha: "30 dic 2026" };
+const VERSION_APP = { numero: 14, fecha: "30 dic 2026" };
 
 // Ingreso de tipo "cheque" (el pago del trabajo). Los "Otro ingreso" no cuentan como cheque.
 // Los ingresos viejos sin tipo se toman como cheque.
@@ -108,7 +108,7 @@ const Datos = {
     return this.actual;
   },
 
-  // aplica los cambios de "Datos fijos" que valen en una fecha (desde ≤ fecha)
+  // aplica los cambios de "Cobro y presupuesto" que valen en una fecha (desde ≤ fecha)
   enFecha(fecha) {
     const cambios = Almacen.leerCambiosDatos()
       .filter(c => !c.deshecho && c.desde <= fecha && CAMPOS_DATOS.some(x => x.id === c.campo && !x.destino))
@@ -129,7 +129,7 @@ const Datos = {
     return this._cache[clave];
   },
 
-  // Vuelve a armar las cifras de hoy (después de un cambio en "Datos fijos")
+  // Vuelve a armar las cifras de hoy (después de un cambio en "Cobro y presupuesto")
   recargar() {
     this._cache = {};
     this.actual = this.enFecha(hoy());
@@ -481,7 +481,7 @@ function abrirFormulario(tipo, valores = {}) {
   const f = Formularios[tipo];
   $("form-titulo").textContent = f.titulo;
   $("formulario").dataset.tipo = tipo;
-  $("form-titulo").dataset.ceja = { gasto: "Nuevo gasto", ingreso: "Nuevo ingreso", pagoDeuda: "Pago de deuda", transporte: "Nuevo gasto", jornada: "Tu jornada", corregirDinero: "Tu dinero", ajuste: "Mis deudas", planDeuda: "Mis deudas" }[tipo] || "Registrar";
+  $("form-titulo").dataset.ceja = { gasto: "Nuevo gasto", ingreso: "Nuevo ingreso", pagoDeuda: "Pago de deuda", transporte: "Nuevo gasto", jornada: "Tu jornada", corregirDinero: "Tu dinero", ajuste: "Debo", planDeuda: "Debo" }[tipo] || "Registrar";
   $("form-campos").innerHTML = f.campos();
   if (valores.deudaId && $("f-deuda")) $("f-deuda").value = valores.deudaId;
   if (valores.categoria && $("f-categoria")) {
@@ -752,7 +752,7 @@ function textoComparacion(mov) {
   return `Estimé ${dinero(mov.estimado)}, te llegaron ${dinero(mov.monto)}, diferencia ${signo}${dinero(Math.abs(dif))}${libre}`;
 }
 
-// Avisa a otras pantallas (ej.: Mis deudas) que los movimientos cambiaron
+// Avisa a otras pantallas (ej.: Debo) que los movimientos cambiaron
 function avisarCambioMovimientos() {
   window.dispatchEvent(new Event("movimientos-cambiaron"));
 }

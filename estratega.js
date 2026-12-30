@@ -1,4 +1,4 @@
-/* ESTRATEGA: la pantalla del consejero (Ahora · Estrategia · Oficina), encima de consejero.js.
+/* ESTRATEGA: la pantalla del consejero (Ahora · Estrategia · Sobre ti), encima de consejero.js.
  * Guarda en "estratega": qué camino elegiste, tu estrategia, las decisiones y el expediente.
  * El expediente lo escribe la persona. Las cifras salen de Motor (la cuenta de la app) en el momento de verlas; nada se paga ni se cambia solo. */
 const Estratega = {
@@ -103,11 +103,11 @@ const Estratega = {
       <section class="tarjeta es"><h2>Cobro por cobro</h2><p class="g">“${escapar(s.nombre)}”, si solo gastas lo de tu plan. Con cobros estimados.</p><ol class="es-lin">${filas.slice(0, this.todo ? 99 : 6).join("") || '<li><span style="grid-column:1/-1" class="g">No sobra nada para repartir.</span></li>'}</ol>${filas.length > 6 && !this.todo ? `<button type="button" class="es-bot sec" data-es-todo>Ver todo (${filas.length})</button>` : ""}</section>`;
   },
 
-  // ---------- Oficina: lo que de verdad tiene y ha hecho ----------
+  // ---------- Sobre ti: lo que de verdad tiene y ha hecho ----------
   armar() {
     const m = $("pantalla-consejero"), viejas = [...m.querySelectorAll("section.tarjeta")], sec = id => $(id).closest("section");
     m.querySelector(".pestanas").remove(); viejas.forEach(s => { s.removeAttribute("data-sec"); s.classList.remove("mx-cj"); s.hidden = false; });
-    m.insertAdjacentHTML("beforeend", `<div class="es-tabs" role="group" aria-label="Partes del consejero">${[["ahora", "Ahora"], ["estrategia", "Estrategia"], ["oficina", "Oficina"]].map(([k, t]) => `<button type="button" data-es-tab="${k}">${t}</button>`).join("")}</div><div id="es-ahora"><div id="es-ya"></div></div><div id="es-estrategia"></div><section id="es-oficina" class="tarjeta es es-of"></section>`);
+    m.insertAdjacentHTML("beforeend", `<div class="es-tabs" role="group" aria-label="Partes del consejero">${[["ahora", "Ahora"], ["estrategia", "Estrategia"], ["oficina", "Sobre ti"]].map(([k, t]) => `<button type="button" data-es-tab="${k}">${t}</button>`).join("")}</div><div id="es-ahora"><div id="es-ya"></div></div><div id="es-estrategia"></div><section id="es-oficina" class="tarjeta es es-of"></section>`);
     const h = sec("cj-pregunta"); h.classList.add("es"); $("es-ahora").append(h);
     h.querySelector("h2").textContent = "Habla con él"; h.querySelector(".ayuda").textContent = "Lo simple te lo contesta la app. Para lo demás, te preparo un texto con tus cuentas y tú lo pegas en la IA que uses.";
     h.querySelector(".ayuda").insertAdjacentHTML("afterend", '<div id="es-ideas" class="es-ideas"></div>'); $("cj-preguntar").className = "es-bot"; $("cj-pregunta").placeholder = "Escríbele…";
@@ -137,7 +137,7 @@ const Estratega = {
       else this.oficina();
     } catch (x) {
       console.error(x);
-      const d = { ahora: "es-ya", estrategia: "es-estrategia" }[this.tab]; if (d) $(d).innerHTML = '<section class="tarjeta es"><h2>No pude hacer la cuenta</h2><p class="g">Tus datos están bien. Revisa que tu cobro y tus deudas estén completos en Datos fijos.</p><button type="button" class="es-bot" data-es-tab="' + this.tab + '">Probar otra vez</button></section>';
+      const d = { ahora: "es-ya", estrategia: "es-estrategia" }[this.tab]; if (d) $(d).innerHTML = '<section class="tarjeta es"><h2>No pude hacer la cuenta</h2><p class="g">Tus datos están bien. Revisa que tu cobro y tus deudas estén completos en Cobro y presupuesto.</p><button type="button" class="es-bot" data-es-tab="' + this.tab + '">Probar otra vez</button></section>';
     }
   },
 

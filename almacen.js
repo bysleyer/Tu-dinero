@@ -18,7 +18,7 @@
  *   dineroInicial  "Corregir mi dinero": { monto, fecha, momento }
  *   pagosMovidos   fechas nuevas elegidas en "Mover este pago" (no son pagos)
  *   diasLibres     días que NO voy a trabajar (planeados, futuros): { id, desde, hasta, motivo }
- *   futuro         "Mi futuro": escenario y vista elegidos { escenario, vista }
+ *   futuro         "Futuro": escenario y vista elegidos { escenario, vista }
  *   avisosTel     ajustes de Notificaciones, con tu nombre (avisosfono.js)
  *   consejeroDijo  lo que el consejero te mandó y qué contestaste
  *   avisosAqui     avisos de este teléfono: { id secreto, on, enviado } (no va en el respaldo)
@@ -26,7 +26,7 @@
  *   cierres        meses cuyo cierre ya viste (resumen.js, Cierre): { "2026-10": 1 }. Solo en este aparato
  *   acuerdos       bitácora de acuerdos y conversaciones por deuda (acuerdos.js): { id, deudaId, con, fecha, dijo, detalle,
  *                  estado: "espera" | "acordado" | "no", hasta, porEscrito, respondido, creado, modificado, borrado? }
- *   cambiosDatos   "Datos fijos": { id, campo, valor, anterior, desde, creado, deshecho }
+ *   cambiosDatos   "Cobro y presupuesto": { id, campo, valor, anterior, desde, creado, deshecho }
  *   prioridad      orden de prioridad editable (campos.js: Prioridad) { n1, n2, n3 } sin la casa
  *   recibos        lo que dijo el recibo de un pago que varía (luz...): { id, pagoId, mes, monto }
  *   pagosPropios   pagos fijos que agrego yo (pagosfijos.js): esenciales y suscripciones con sus fechas
@@ -263,7 +263,7 @@ const Almacen = {
     return this.guardar("lineaTiempo", { dineroHoy, momento: this.ahora() });
   },
 
-  // ---------- Datos fijos: cambios a mis cifras con fecha ----------
+  // ---------- Cobro y presupuesto: cambios a mis cifras con fecha ----------
   leerCambiosDatos() {
     return this.leerLista("cambiosDatos");
   },
@@ -305,8 +305,8 @@ const Almacen = {
     return this.guardar("planeados", lista);
   },
 
-  // ---------- Mi futuro ----------
-  // ---------- Pagos planeados a deudas ("Planear pagos" en Mis deudas) ----------
+  // ---------- Futuro ----------
+  // ---------- Pagos planeados a deudas ("Planear pagos" en Debo) ----------
   // [{ id, deudaId, monto, frecuencia: "semanal" | "una", desde, hasta, creado, modificado, borrado? }]
   leerTodosLosPlanesDeuda() {
     let lista = this.leer("planesDeuda");

@@ -5,16 +5,16 @@
  *   Suscripciones  lo que se puede cancelar: Netflix, Spotify, apps...
  *
  * casa, luz, internet y teléfono vienen de los datos y se cambian con las mismas cifras de
- * "Datos fijos" (con "desde cuándo aplica"). Los pagos que agrego yo se guardan en el dispositivo
+ * "Cobro y presupuesto" (con "desde cuándo aplica"). Los pagos que agrego yo se guardan en el dispositivo
  *   { id, grupo: "esencial" | "suscripcion", nombre, categoria, nota, variable,
  *     versiones: [{ desde, monto, venceDia }],   el monto y el día que valen desde cada fecha
  *     pausas: [{ desde, hasta|null }],           semanas en que no se cobra
  *     canceladoDesde: fecha | null, creado, modificado, borrado }
- * Un pago pausado o cancelado no cuenta en ninguna cuenta (Libre, Mi futuro, avisos).
+ * Un pago pausado o cancelado no cuenta en ninguna cuenta (Libre, Futuro, avisos).
  */
 const PagosFijos = {
   // Los que vienen de los datos (siempre son esenciales): la casa y las facturas mensuales (Vencimientos.facturasDeDatos).
-  // Cada uno se edita con sus cifras de "Datos fijos" (la sección con su mismo id).
+  // Cada uno se edita con sus cifras de "Cobro y presupuesto" (la sección con su mismo id).
   get PROPIOS_DE_DATOS() {
     return [...Vencimientos.facturasDeDatos().map(g => ({ id: g.id, seccion: g.id, categoria: (Vencimientos.DE_DATOS[g.id] || {}).categoria || "Otros" }))];
   },

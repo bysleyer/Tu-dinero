@@ -44,7 +44,7 @@ const Jornadas = {
 
   // Proporción neto/bruto: promedio de los últimos 4 cheques reales (los datos, ingresos.cheques).
   // Si hay menos de 2, usa la proporción de los datos.
-  // Cheques reales con su bruto: los de Datos fijos y los que registras en "Me pagaron" con sus horas
+  // Cheques reales con su bruto: los de Cobro y presupuesto y los que registras en "Me pagaron" con sus horas
   // (el bruto de esas horas se calcula con tu sueldo; antes estos no contaban y la app nunca aprendía de lo que te pagan)
   chequesReales() {
     const deDatos = (Datos.actual?.ingresos?.cheques || []).filter(c => c.bruto > 0 && c.neto > 0)

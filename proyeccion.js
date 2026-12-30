@@ -88,7 +88,7 @@ const Proyeccion = {
   },
 
   // ---------- Transporte: días que se reservan ----------
-  // Los días de transporte de una semana vienen de "Días de trabajo (transporte)" en Datos fijos (diasPorSemana):
+  // Los días de transporte de una semana vienen de "Días de trabajo (transporte)" en Cobro y presupuesto (diasPorSemana):
   // cuenta de lunes en adelante, quita días libres y feriados, quita un día registrado como "No trabajé",
   // y suma un día fuera de ese rango que sí trabajaste (jornada registrada). Sin ese número, usa los días de trabajo de siempre.
   diaConTransporte(fecha, i, n, jornadas) {

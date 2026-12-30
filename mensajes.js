@@ -44,7 +44,7 @@ const Mensajes = {
         const f = x => new Date(x + "T12:00:00").toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
         const l = [];
         if (d.libre) l.push(d.libre === "ya" ? "Ya no debes nada." : `Quedas libre de deudas el ${f(d.libre)}.`);
-        return { texto: l.length ? l.join(" ") + " Es un estimado: cambia con lo que gastes y cobres." : "Con lo que hay hoy, la app no ve cuándo quedan en cero. Revisa Mis deudas." };
+        return { texto: l.length ? l.join(" ") + " Es un estimado: cambia con lo que gastes y cobres." : "Con lo que hay hoy, la app no ve cuándo quedan en cero. Revísalo en Debo." };
       }
       // 4) "¿qué vence?"
       if (/\bvence/.test(q) || /(que|cuales) (tengo que|debo) pagar/.test(q)) {

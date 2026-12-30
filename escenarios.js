@@ -170,7 +170,7 @@ const Escenarios = {
       const monto = redondear(Math.min(E, Math.max(0, cuanto)));
       if (monto > 0) { lista.push({ nombre, monto }); E = redondear(E - monto); }
     };
-    // Mismo reparto que el Plan y Mis deudas (Plan.repartirExtra)
+    // Mismo reparto que el Plan y Debo (Plan.repartirExtra)
     const orden = Plan.deudasEnOrden();
     const saldos = {};
     orden.forEach(d => { saldos[d.id] = Math.max(0, Datos.saldoReparto(d.id) - pagadoYa(d.id)); });
