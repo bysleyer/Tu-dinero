@@ -5,7 +5,7 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 **Orden para leer:** 1) Empieza aquí. 2) Lo que ya se decidió y Cómo trabajamos. 3) Para no romperla. 4) Cómo probar y Cómo sacar una versión, antes de publicar.
 
 ## Empieza aquí
-**La versión publicada es la 22 y ya la usan otras personas.** Un error aquí le llega a gente que no puede preguntarte. Sus datos están solo en su teléfono: nadie puede verlos ni recuperarlos desde aquí.
+**La versión publicada es la 23 y ya la usan otras personas.** Un error aquí le llega a gente que no puede preguntarte. Sus datos están solo en su teléfono: nadie puede verlos ni recuperarlos desde aquí.
 
 **Qué es.** HTML, CSS y JavaScript sin librerías ni compilación: lo que está en el repositorio es lo que corre. Se publica con GitHub Pages desde `main`, en https://bysleyer.github.io/Tu-dinero/ (con T mayúscula). El repositorio es `bysleyer/tu-dinero`.
 
@@ -23,7 +23,9 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 
 *Se le propuso y no ha contestado. No lo hagas hasta que diga que sí:* traer de Mi dinero el promedio que no cuenta las compras de una sola vez (allá v142, `sinEsperar()` en `motor.js`). Aquí una compra grande todavía sube el promedio y puede alejar la fecha de quedar sin deudas.
 
-*Se sabe que falta y no lo ha pedido:* Futuro por cuenta, avisos propios de la tarjeta y anotar una devolución. En `logros.js` quedó un texto que dice "registrando gastos" y debe decir "anotando"; corrígelo en la próxima versión.
+*Se sabe que falta y no lo ha pedido:* Futuro por cuenta, avisos propios de la tarjeta y anotar una devolución. 
+
+*En pausa por pedido suyo:* **el nivel y los logros** (v23). Los va a rehacer porque están desactualizados. No los prendas ni los rediseñes sin hablarlo con él. Al rehacerlos: hay un texto que dice "registrando gastos" y debe decir "anotando" (`logros.js`), y los colores de la app ya no deberían depender del nivel si para entonces hay temas.
 
 ## Lo que ya se decidió
 - **Para cualquiera.** Nada en el código es de la vida de una persona: todo lo personal es un dato que escribe quien la usa.
@@ -238,3 +240,4 @@ git restore --source origin/respaldo/vNN --staged --worktree . && git restore --
 | **20** | La bienvenida dice en qué ayuda la app (`Entrada.AYUDA`: solo cosas que hace de verdad) y, en el teléfono, antes de pedir datos enseña a **ponerla en la pantalla de inicio** (`Entrada.instala()`), porque en iPhone lo que se llena en Safari no pasa al ícono. Distingue Safari, un navegador dentro de otra app y Android (con botón "Instalar Rinde" si Chrome lo permite). No sale en computadora ni si ya está instalada. El nombre se pide junto con la moneda. Falta verlo en un iPhone y un Android de verdad |
 | **21** | Los pasos para instalar en iPhone van con **dibujos de los menús de Safari y un anillo azul en lo que se toca** (`Entrada.pasosSafari()`), porque hay gente que se pierde con solo texto. Mandó tres capturas de su Safari como guía: son dibujos hechos en la app, no las capturas. En Safari anterior al 26, Compartir sale en la barra. En iPad y otros navegadores quedan los pasos con texto |
 | **22** | Para compartirla sin miedo a las actualizaciones. **Copia automática:** al abrir una versión nueva se guardan los datos como estaban, antes de tocarlos (`Almacen.alActualizar`). Quedan las 3 últimas en Más, Respaldo, Copias automáticas; al volver a una se guarda antes lo de ahora, y si falta espacio se suelta la más vieja para que siempre se pueda anotar. No van en el respaldo. **Aviso en Hoy** con lo que cambió, una sola vez (`NOVEDADES` en `version.js`). A quien empieza no le sale |
+| **23** | **Nivel y logros en pausa**, porque están desactualizados y se van a rehacer. Un solo interruptor: `Xp.ACTIVO` en `xp.js`. Apagado, no salen el círculo de Hoy, "Mi progreso", los carteles, los colores que se ganan ni su tutorial. No se borra nada: lo ganado sigue guardado y en el respaldo, y al prenderlo se cuenta lo anotado en la pausa. "7 días seguidos anotando" es del personaje y sigue: ahora sale de los movimientos (`poses.js`). En Mi dinero no se tocó |
