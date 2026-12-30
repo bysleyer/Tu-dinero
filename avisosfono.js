@@ -143,7 +143,7 @@ const AvisosFono = {
     try { l = this.lista(14); } catch (e) { mal = true; console.error(e); }
     if (this._mueve) this._mueve.fin();
     this._l = l; this._on = on; const p = l[0], H = h => this.hora(h), sig = (n, u) => `${n} ${n === 1 ? u : u + "s"}`;
-    const arriba = est === "instala" ? `<p class="af-ceja">Notificaciones</p><h2 class="af-resp">Ábrela desde tu pantalla de inicio</h2><p class="af-nota">El iPhone solo deja avisar a las apps instaladas. En Safari toca <b>Compartir → Agregar a inicio</b> y entra desde ese ícono.</p>`
+    const arriba = est === "instala" ? `<p class="af-ceja">Notificaciones</p><h2 class="af-resp">Ábrela desde tu pantalla de inicio</h2><p class="af-nota">El iPhone solo deja avisar a las apps instaladas. En Safari toca <b>Compartir → Agregar a Inicio</b> y entra desde ese ícono.</p>`
       : est === "nohay" ? `<p class="af-ceja">Notificaciones</p><h2 class="af-resp">Este aparato no puede avisarte</h2><p class="af-nota">${this.IOS ? "Hace falta iOS 16.4 o más nuevo." : "Ábrela en Chrome, instálala en tu pantalla de inicio y entra desde ahí."}</p>`
       : est === "no" ? `<p class="af-ceja">Notificaciones</p><h2 class="af-resp af-falta-t">Tu teléfono no deja avisarte</h2>
         <p class="af-nota">${this.IOS ? "Actívalas en <b>Ajustes → Notificaciones → Rinde</b>" : "Permite las notificaciones de Rinde en los ajustes de tu teléfono"} y vuelve aquí.</p><button type="button" class="af-b" data-af-ya>Ya las activé</button>`

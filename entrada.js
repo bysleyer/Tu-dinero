@@ -138,17 +138,39 @@ const Entrada = {
   movil() {
     const u = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
     if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) return "";
-    if (ios) return /Safari\//.test(u) && !/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|GSA\//.test(u) ? "iphone" : "dentro";
+    if (ios && (!/Safari\//.test(u) || /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|GSA\//.test(u))) return "dentro";
+    if (ios) return /iPhone|iPod/.test(u) && !/CriOS|FxiOS|EdgiOS|OPT\/|DuckDuckGo/.test(u) ? "iphone" : "otro"; // los dibujos son del Safari del iPhone
     return /Android/.test(u) ? "android" : "";
+  },
+  // Dibujos de los menús del iPhone (hechos aquí, no son capturas), con un anillo azul en lo que hay que tocar
+  DIB: {
+    raya: '<path d="M4 7h16M4 12h16M4 17h10"/>', comp: '<path d="M8 10H6v10h12V10h-2M12 15V3.500M8.500 7 12 3.500 15.500 7"/>', mas: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>',
+    atras: '<path d="M14.500 5 8 12l6.500 7"/>', ade: '<path d="M9.500 5 16 12l-6.500 7"/>', recarga: '<path d="M19 12a7 7 0 1 1-2.500-5.400M17 3v4h-4"/>', pest: '<rect x="4" y="8" width="12" height="12" rx="3"/><path d="M8 8V6.500A2.500 2.500 0 0 1 10.500 4h7A2.500 2.500 0 0 1 20 6.500v7a2.500 2.500 0 0 1-2.500 2.500H16"/>',
+    marca: '<path d="M7 4h10v16l-5-4-5 4z"/>', libro: '<path d="M12 6.500C10 5 7 5 4 5.500V18c3-.5 6-.5 8 1 2-1.500 5-1.500 8-1V5.500C17 5 14 5 12 6.500zM12 6.500V19"/>', busca: '<path d="M14 20H6V4h12v7"/><circle cx="15.500" cy="15.500" r="2.500"/><path d="m17.500 17.500 2.500 2.500M9 8h6"/>'
+  },
+  dib(k) { return `<svg viewBox="0 0 24 24">${this.DIB[k]}</svg>`; },
+  pasosSafari() {
+    const D = k => this.dib(k), v = /Version\/(\d+)/.exec(navigator.userAgent), viejo = v && Number(v[1]) < 26;
+    const fila = (k, t, x) => `<div class="si-f${x ? " si-toca" : ""}">${D(k)}<span>${t}</span></div>`, dib = (c, h) => `<div class="si ${c}" aria-hidden="true">${h}</div>`;
+    const barra = viejo
+      ? [["Toca Compartir", "Abajo, en el centro: el cuadro con una flecha hacia arriba", dib("si-vieja", `<i>${D("atras")}</i><i>${D("ade")}</i><i class="si-toca">${D("comp")}</i><i>${D("libro")}</i><i>${D("pest")}</i>`)]]
+      : [["Toca las rayitas", "Abajo, al lado de la dirección", dib("si-barra", `<i>${D("atras")}</i><b><i class="si-toca">${D("raya")}</i><span>${escapar(location.hostname || "bysleyer.github.io")}</span>${D("recarga")}</b><i>${D("pest")}</i>`)],
+        ["Toca Compartir", "Es el cuadro con una flecha hacia arriba", dib("si-menu", fila("comp", "Compartir", 1) + fila("marca", "Agregar a Marcadores"))]];
+    const l = [...barra,
+      ["Baja y toca Agregar a Inicio", "Si no sale, toca primero “Ver más”", dib("si-lista", fila("busca", "Buscar en la página") + fila("mas", "Agregar a Inicio", 1))],
+      ["Toca Agregar", "Arriba, a la derecha", dib("si-agrega", `<span>Agregar a Inicio</span><b class="si-toca">Agregar</b>`)],
+      ["Abre Rinde desde su ícono", "Ahí empiezas. Aquí no llenes nada", dib("si-icono", `<div class="si-toca"><img src="iconos/icono-180.png" alt=""></div><span>Rinde</span>`)]];
+    return `<ol class="en-pasos">${l.map(([t, x, d], i) => `<li><div class="en-paso"><i aria-hidden="true">${i + 1}</i><span><b>${t}</b><small>${x}</small></span></div>${d}</li>`).join("")}</ol>
+      <details class="en-dist"><summary>¿Tu Safari se ve distinto?</summary><p>Lo que buscas es <b>Compartir</b> ${D("comp")}. Puede estar a la vista en la barra o dentro de los tres puntos. Cuando lo toques, sigue en “Agregar a Inicio”.</p></details>`;
   },
   instala() {
     const m = this.movil(), abre = ["3", "Abre Rinde desde su ícono", "Ahí empiezas. Aquí no llenes nada"];
-    const l = m === "iphone" ? [["1", "Toca Compartir", "El cuadro con una flecha hacia arriba. Si no lo ves, busca en los tres puntos"], ["2", "Elige Agregar a inicio", "Si no sale, baja en la lista"], abre]
-      : m === "dentro" ? [["1", "Abre esta página en Safari", "Busca los tres puntos o la brújula y elige abrir en el navegador"], ["2", "Toca Compartir y Agregar a inicio", "Compartir es el cuadro con una flecha hacia arriba"], abre]
+    const l = m === "otro" ? [["1", "Toca Compartir", "El cuadro con una flecha hacia arriba. Si no lo ves, busca en los tres puntos"], ["2", "Elige Agregar a Inicio", "Si no sale, baja en la lista"], abre]
+      : m === "dentro" ? [["1", "Abre esta página en Safari", "Busca los tres puntos o la brújula y elige abrir en el navegador"], ["2", "Toca Empezar otra vez", "Ahí te enseño con dibujos cómo ponerla en tu pantalla de inicio"]]
       : this._app ? [["1", "Toca Instalar Rinde", "Tu teléfono te pide permiso"], ["2", "Abre Rinde desde su ícono", "Ahí empiezas"]]
       : [["1", "Toca los tres puntos del navegador", "Arriba a la derecha"], ["2", "Elige Instalar o Agregar a la pantalla principal", "El nombre cambia según el teléfono"], abre];
     return `<div class="en-top"><button type="button" data-en-atras aria-label="Volver">‹</button></div>
-      <div class="en-cu"><div class="en-cab"><h1>Primero, ponla en tu pantalla de inicio</h1><p>${m === "android" ? "Así la abres como las demás apps y te puede avisar de tus pagos." : "Hazlo antes de llenar tus datos: <b>lo que anotes aquí no pasa al ícono.</b>"}</p></div>${this.lista(l)}</div>
+      <div class="en-cu"><div class="en-cab"><h1>Primero, ponla en tu pantalla de inicio</h1><p>${m === "android" ? "Así la abres como las demás apps y te puede avisar de tus pagos." : "Hazlo antes de llenar tus datos: <b>lo que anotes aquí no pasa al ícono.</b>"}</p></div>${m === "iphone" ? this.pasosSafari() : this.lista(l)}</div>
       <div class="en-pie">${m === "android" && this._app ? '<button type="button" class="en-b" data-en-app>Instalar Rinde</button>' : ""}
         <button type="button" class="en-b en-l" data-en-sigue>Seguir aquí sin instalar</button>${m === "android" ? "" : '<p class="en-nota en-ce">Si sigues aquí y pasas días sin entrar, el iPhone puede borrar lo que anotaste.</p>'}</div>`;
   },
