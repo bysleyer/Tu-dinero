@@ -427,7 +427,7 @@ const Respaldo = {
   async empezar() {
     if (!await preguntar("¿Empezar con tus datos?\nLos datos inventados se borran.", "Empezar", "Ahora no")) return;
     if (typeof AvisosFono !== "undefined") await AvisosFono.olvida();
-    Almacen.borrarTodo(); location.reload();
+    Almacen.borrarTodo(["terminos", "uso"]); location.reload();
   },
   async borrarTodo() {
     if (!await preguntar("¿Borrar todos tus datos de este teléfono?\nNo se puede deshacer. Si los quieres conservar, haz antes un respaldo.", "Borrar todo", "Cancelar")) return;

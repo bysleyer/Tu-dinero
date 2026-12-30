@@ -219,7 +219,7 @@ const Recorrido = {
 
   // Lo que se está viendo ahora: una hoja o una pantalla. null si no toca explicar nada
   actual() {
-    if (document.documentElement.classList.contains("bloqueado") || $("ay-velo") || $("af-capa") || Nav.menuAbierto() || document.body.classList.contains("ordenando-hoy")) return null;
+    if (document.documentElement.classList.contains("bloqueado") || document.documentElement.classList.contains("con-terminos") || $("ay-velo") || $("af-capa") || Nav.menuAbierto() || document.body.classList.contains("ordenando-hoy")) return null;
     if ([...document.querySelectorAll(".ventana, .xp-subida, .lg-aviso")].some(x => this.ve(x))) return null;
     if (!$("hoja").hidden) { const h = [...$("hoja").querySelectorAll(".hoja-caja > div[id]")].find(x => !x.hidden); if (!h || (h.id === "hoja-registrar" && Nav.editando)) return null;
       if (h.id === "hoja-explica" && h.dataset.cu) return `cu-${h.dataset.cu}`;

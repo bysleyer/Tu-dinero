@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Rinde en números</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f5,#070708);--card:light-dark(#fff,#131316);--ink:light-dark(#131316,#f7f7f9);--soft:light-dark(#5b5b66,#a6a6b0);--line:light-dark(#e1e1e7,#2a2a30);--track:light-dark(#ececf1,#232328);--blue:light-dark(#1668ff,#3d82ff);--link:light-dark(#0b5be0,#7db4ff);--red:light-dark(#b3261e,#ff7b7b);--sel:light-dark(#fff,#3a3a42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:1080px;margin:auto;padding:20px 16px 56px}
+h1{font-size:2rem;line-height:1.05;letter-spacing:-.03em;margin:0}h2{font-size:1.25rem;letter-spacing:-.02em;line-height:1.2;margin:0 0 4px}
+p{margin:0}.s{color:var(--soft);font-size:.9375rem}.n{font-variant-numeric:tabular-nums}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.seg{display:flex;background:var(--track);border-radius:99px;padding:4px;margin:16px 0}
+.seg button{flex:1 1 auto;min-height:44px;border:0;border-radius:99px;background:none;color:var(--soft);font-family:inherit;font-size:.9375rem;font-weight:600;line-height:1.15;padding:0 12px;cursor:pointer}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--sel);color:var(--ink)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}button:active{transform:scale(.98)}
+.g{display:grid;gap:16px}.c{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:22px 20px}
+.big{font-size:clamp(4rem,20vw,6.5rem);font-weight:700;letter-spacing:-.05em;line-height:.95;margin:4px 0 6px}
+.hero h2{font-size:1.375rem}.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}.kp b{display:block;font-size:1.625rem;letter-spacing:-.03em;line-height:1.1}
+.lee{min-height:44px;margin:0 0 10px}.lee b{display:block;font-size:1.0625rem}
+.bars{display:flex;align-items:flex-end;gap:2px;height:170px;border-bottom:1px solid var(--line)}
+.bars button{flex:1;height:100%;border:0;background:none;padding:0;display:flex;align-items:flex-end;cursor:pointer}.bars i{display:block;width:100%;max-width:26px;margin:auto auto 0;background:var(--blue);opacity:.45;border-radius:4px 4px 0 0}.bars button[aria-pressed=true] i,.bars button:hover i{opacity:1}
+.eje{display:flex;justify-content:space-between;font-size:.8125rem;color:var(--soft);margin-top:6px}
+.h{display:grid;gap:14px;margin-top:16px}.h div.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:.9375rem}.h b{font-weight:600}.h .t{grid-column:1/-1;height:10px;border-radius:5px;background:var(--track);overflow:hidden}.h .t i{display:block;height:100%;background:var(--blue);border-radius:0 5px 5px 0}.h .r small{grid-column:1/-1;color:var(--soft);font-size:.8125rem}
+.poco .t i{background:none}.poco span{color:var(--soft)}
+.er{list-style:none;margin:12px 0 0;padding:0}.er li{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.er small{grid-column:1/-1;color:var(--soft)}.er .mal{color:var(--red);font-weight:600}
+details{margin-top:12px}summary{min-height:44px;display:flex;align-items:center;color:var(--link);font-weight:600;cursor:pointer;font-size:.9375rem}
+table{width:100%;border-collapse:collapse;font-size:.875rem}td,th{text-align:left;padding:8px 0;border-top:1px solid var(--line)}td+td,th+th{text-align:right}
+[hidden]{display:none!important}
+.btn{display:block;min-height:44px;border:0;border-radius:99px;background:#1668ff;color:#fff;font-family:inherit;font-size:1rem;font-weight:600;padding:0 22px;cursor:pointer}
+@media(max-width:759px){.kp{margin-bottom:22px}}@media(min-width:760px){.g .g{gap:4px 40px}.g{grid-template-columns:repeat(2,minmax(0,1fr))}.w{grid-column:1/-1}.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:32px}.vista{width:380px}.tel{max-width:460px}.rango{max-width:460px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<div class="top"><h1>Rinde en números</h1></div>
+<div class="seg rango" role="group" aria-label="Tiempo"><button id="r7">7 días</button><button id="r30">30 días</button><button id="r90">90 días</button></div>
+<p class="c" id="estado" role="status">Cargando…</p>
+<div class="g" id="todo" hidden>
+ <div class="c w hero"><div><h2>Teléfonos que la usaron</h2><p class="big n" id="total"></p><p id="cambio"></p>
+  <div class="kp"><div><b class="n" id="nuevos"></b><span class="s">nuevos</span></div><div><b class="n" id="hoy"></b><span class="s">hoy</span></div><div><b class="n" id="dias"></b><span class="s">días cada uno</span></div></div></div>
+  <div><p class="lee n" id="lee" aria-live="polite"></p><div class="bars" id="bars"></div><div class="eje" id="eje"></div><details><summary>Ver los días en tabla</summary><table><thead><tr><th>Día</th><th>Teléfonos</th></tr></thead><tbody id="tabla"></tbody></table></details></div></div>
+ <div class="c"><h2>¿Se quedan?</h2><p class="s" id="q-t"></p><div class="h n" id="q"></div></div>
+ <div class="c"><h2>¿Dónde dejan la bienvenida?</h2><p class="s" id="b-t"></p><div class="h n" id="b"></div></div>
+ <div class="c"><h2>Pantallas</h2><p class="s" id="p-t"></p><div class="seg" role="group" aria-label="Contar por" style="margin:14px 0 0"><button id="m-tel">En cuántos teléfonos</button><button id="m-vez">Cuántas veces</button></div><div class="h n" id="p"></div></div>
+ <div class="c"><h2>Funciones</h2><p class="s" id="f-t"></p><div class="h n" id="f"></div></div>
+ <div class="c"><h2>¿Qué abren y cierran sin guardar?</h2><p class="s" id="s-t"></p><div class="h n" id="s"></div></div>
+ <div class="c"><h2>¿Qué falla?</h2><p class="s">Errores de la app en este tiempo. No dice a quién le pasó.</p><ul class="er n" id="e"></ul></div>
+ <div class="c w"><h2>¿Cómo la tienen?</h2><p class="s">Si un grupo tiene menos de 5 teléfonos, no se muestra el número, para que nadie se reconozca. Pasa igual en pantallas y funciones.</p><div class="g" id="c" style="margin-top:4px"></div></div>
+</div>
+</main>
+<script>{
+const $=i=>document.getElementById(i),pc=(a,b)=>b?Math.round(a/b*100):0,mes=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],sem=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const P={hoy:"Hoy",futuro:"Futuro",calendario:"Calendario",fijos:"Pagos fijos",metas:"Metas",consejero:"Tu consejero",cubrir:"¿Cómo lo cubro?",prestamo:"Simular un préstamo",cobro:"Cobro y presupuesto",ysi:"¿Y si…?",mover:"Mover un pago",respaldo:"Respaldo",plan:"Pagos y emergencias",debo:"Debo",movs:"Movimientos",resumen:"A dónde va",notis:"Notificaciones",cuentas:"Cuentas y tarjetas"};
+const F={gasto:"Anotar un gasto",credito:"Comprar con crédito",ingreso:"Anotar un pago recibido",pagodeuda:"Pagar una deuda",traspaso:"Pasar dinero entre cuentas",pagotarjeta:"Pagar la tarjeta",otro:"Otros movimientos",cuenta:"Agregar una cuenta",tarjeta:"Agregar una tarjeta de crédito",aporte:"Programar un aporte",meta:"Crear una meta o compra",repite:"Gasto que se repite",fijo:"Agregar un pago fijo",deuda:"Agregar una deuda",respaldo:"Guardar un respaldo",notis:"Prender las notificaciones"};
+const S={gasto:"Anotar un gasto",ingreso:"Anotar un pago recibido",pagodeuda:"Pagar una deuda",emergencia:"Guardar para emergencias",meta:"Meta o compra",fijo:"Pago fijo",plandeuda:"Planear el pago de una deuda",cuenta:"Agregar una cuenta",tarjeta:"Agregar una tarjeta de crédito",aporte:"Programar un aporte"};
+const B=["Empezaron","Moneda y nombre","Cómo cobras","Cuánto tienes","Pagos fijos","Terminaron"],Q=["Al día siguiente","A la semana","Al mes","A los 3 meses"];
+const C={tel:["Teléfono",{iphone:"iPhone",android:"Android",otro:"Computadora u otro"}],ver:["Versión",k=>"Rinde "+k],col:["Colores",{claro:"Claro",oscuro:"Oscuro"}],mon:["Moneda",{DOP:"Peso dominicano",USD:"Dólar"}]};
+const NT={iphone:"iPhone",android:"Android",otro:"otro aparato"};
+let r=7,m="tel",D=null,L=[],sel=0,n=0;
+const txt=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`),dd=x=>new Date(x*864e5),fecha=x=>`${dd(x).getUTCDate()} ${mes[dd(x).getUTCMonth()]}`,ts=x=>`${x} ${x===1?"teléfono":"teléfonos"}`,vs=x=>`${x.toLocaleString("en-US")} ${x===1?"vez":"veces"}`;
+const fila=(a,v,max,tx,sub,poco)=>`<div class="r${poco?" poco":""}"><b>${txt(a)}</b><span>${tx}</span><div class="t"><i style="width:${poco||!v?0:Math.max(1,Math.min(100,v/max*100))}%"></i></div>${sub?`<small>${sub}</small>`:""}</div>`;
+const nada=t=>`<p class="s">${t}</p>`,POCO="menos de 5 teléfonos";
+const lee=()=>{const x=L[sel];$("lee").innerHTML=`<b>${ts(x.n)}</b><span class="s">${sem[dd(x.d).getUTCDay()]} ${fecha(x.d)}</span>`;document.querySelectorAll("#bars button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.i===sel)))};
+function pant(){
+ $("m-tel").setAttribute("aria-pressed",String(m==="tel"));$("m-vez").setAttribute("aria-pressed",String(m==="vez"));
+ const l=D.pantallas,k=m==="tel"?"t":"n",o=[...l].sort((a,b)=>(b[k]||0)-(a[k]||0)),mx=m==="tel"?D.total:Math.max(1,...l.map(x=>x.n||0));
+ $("p").innerHTML=o.length?o.map(x=>fila(P[x.k]||x.k,x[k],mx,x.poco?POCO:m==="tel"?`${x.t} de ${D.total}`:vs(x.n),"",x.poco)).join(""):nada("Todavía nadie ha abierto pantallas en este tiempo.");
+}
+function pinta(){
+ $("total").textContent=D.total;$("nuevos").textContent=D.nuevos;const T=Object.fromEntries(D.porDia.map(x=>[x.dia,x.n]));$("hoy").textContent=T[D.hoy]||0;
+ const s=D.hoy-r+1;L=Array.from({length:r},(_,i)=>({d:s+i,n:T[s+i]||0}));sel=L.length-1;const mx=Math.max(1,...L.map(x=>x.n)),q=L.reduce((a,x)=>a+x.n,0);$("dias").textContent=D.total?(q/D.total).toFixed(1):"0";
+ const c=D.total-D.antes;$("cambio").innerHTML=D.antes===null?`El conteo empezó el ${fecha(D.desde)}. Todavía no hay ${r} días anteriores para comparar`:c?`<b>${Math.abs(c)} ${c>0?"más":"menos"}</b> que en los ${r} días anteriores`:`Los mismos que en los ${r} días anteriores`;
+ $("bars").innerHTML=L.map((x,i)=>`<button data-i="${i}" aria-label="${fecha(x.d)}: ${ts(x.n)}"${r===7?"":' tabindex="-1"'}><i style="height:${x.n/mx*100}%"></i></button>`).join("");$("eje").innerHTML=`<span>${fecha(L[0].d)}</span><span>Hoy</span>`;
+ $("tabla").innerHTML=[...L].reverse().map(x=>`<tr><td>${fecha(x.d)}</td><td class="n">${x.n}</td></tr>`).join("");lee();
+ $("q-t").textContent="De los que empezaron hace ese tiempo, cuántos la abrieron ese día o después. Cuenta desde la versión 27.";
+ $("q").innerHTML=D.quedan.map(([,a,b],i)=>b?fila(Q[i],a,b,`${pc(a,b)}%`,`${a} de ${ts(b)}`):fila(Q[i],0,1,"todavía no","Aún no pasa ese tiempo desde que alguien empezó")).join("");
+ const E=D.entrada;let peor=0;E.forEach((x,i)=>{if(i&&E[i-1]-x>(peor?E[peor-1]-E[peor]:0))peor=i});
+ $("b-t").textContent=!E[0]?"Nadie nuevo ha empezado desde la versión 27.":peor?`Donde más se van es en “${B[peor]}”: ${E[peor-1]-E[peor]} no ${E[peor-1]-E[peor]===1?"siguió":"siguieron"}.`:"Todos los que empezaron, terminaron.";
+ $("b").innerHTML=E[0]?B.map((x,i)=>fila(x,E[i],E[0],E[i])).join(""):"";
+ const pp=D.pantallas.filter(x=>x.k!=="hoy"&&!x.poco);$("p-t").textContent=pp.length?`Después de Hoy, la más usada es ${P[pp[0].k]||pp[0].k}.`:"Cuántos teléfonos abrieron cada una.";pant();
+ $("f-t").textContent="Cuántos teléfonos hicieron cada cosa al menos una vez.";$("f").innerHTML=D.funciones.length?D.funciones.map(x=>fila(F[x.k]||x.k,x.t,D.total,x.poco?POCO:`${x.t} de ${D.total}`,x.poco?"":vs(x.n),x.poco)).join(""):nada("Todavía nada en este tiempo.");
+ const M=[...D.medias].sort((a,b)=>(b.poco?-1:b.s/b.a)-(a.poco?-1:a.s/a.a));$("s-t").textContent="Desde que empezó el conteo.";
+ $("s").innerHTML=M.length?M.map(x=>x.poco?fila(S[x.k]||x.k,0,1,POCO,"",1):fila(S[x.k]||x.k,x.s,x.a,`${pc(x.s,x.a)}%`,`${x.s} de ${vs(x.a)} que se abrió`)).join(""):nada("Todavía nadie ha abierto una ventana para guardar algo.");
+ $("e").innerHTML=D.fallas.length?D.fallas.map(([k,v])=>{const [ve,te,...q]=k.split(":"),x=q.join(":"),no={"notis-servidor":"No se pudo prender Notificaciones: no llegó al servidor","notis-telefono":"No se pudo prender Notificaciones: falló en el teléfono"}[x]||`Error en ${x.replace(/^(.+\.js)-(\d+)-(.+)$/,"$1, línea $2 ($3)")}`;return `<li><b>${txt(no)}</b><span class="mal">${vs(v)}</span><small>Rinde ${txt(ve)}, ${NT[te]||""}</small></li>`}).join(""):`<li><b>Ningún error en ${r} días</b></li>`;
+ $("c").innerHTML=Object.keys(C).filter(k=>D.grupos[k]).map(k=>{const [t,N]=C[k],g=D.grupos[k],nom=x=>typeof N==="function"?N(x):N[x]||x,su=g.reduce((a,x)=>a+(x.t||0),0);return `<div><div class="h"><p class="s">${t}</p>${g.map(x=>x.t===undefined?fila(nom(x.k),1,1,x.poco?POCO:g.length>1?"casi todos":"",'',x.poco):fila(nom(x.k),x.t,su,`${x.t} de ${su}`)).join("")}</div></div>`}).join("");
+}
+async function trae(){
+ const y=++n,h=new Date(),ho=`${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,"0")}-${String(h.getDate()).padStart(2,"0")}`;for(const k of [7,30,90])$("r"+k).setAttribute("aria-pressed",String(k===r));
+ try{const q=await fetch(`/datos?dias=${r}&hoy=${ho}`,{redirect:"error"});if(!q.ok)throw 0;const x=await q.json();if(y!==n)return;D=x;$("todo").hidden=!!x.vacio;$("estado").hidden=!x.vacio;if(x.vacio)$("estado").textContent="Todavía no hay nada. Los números empiezan cuando alguien acepte los términos y salga de la app.";else pinta()}
+ catch(e){if(y!==n)return;$("todo").hidden=true;$("estado").hidden=false;$("estado").innerHTML='No se pudieron traer los números. Revisa tu internet. Si sigue igual, tu entrada venció. <button class="btn" style="margin-top:16px" onclick="location.reload()">Volver a entrar</button>'}
+}
+for(const k of [7,30,90])$("r"+k).onclick=()=>{r=k;trae()};
+$("m-tel").onclick=()=>{m="tel";pant()};$("m-vez").onclick=()=>{m="vez";pant()};
+const elige=e=>{const b=e.target.closest("button[data-i]");if(b){sel=+b.dataset.i;lee()}};for(const k of ["click","pointerover","focusin"])$("bars").addEventListener(k,elige);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")trae()});trae();
+}</script></body></html>
