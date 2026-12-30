@@ -46,4 +46,4 @@
 #ap-lista .cu-sec { margin-top: 12px; } #ap-lista .mx-txt i, .ap-largo { display: block; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; } #em-proteger + button { margin-top: 12px; } #ap-lista .em-toca { color: #ffb84d; } #pantalla-meta .mt-progreso > .enlace { min-height: 44px; }
 @media (max-width: 350px) { #inicio-pagos > h2 { padding-right: 104px; } } /* que "Ver todos" no tape el título */
 .fs-no { color: #a6a6b0; } #hoja-explica .cu-inter[data-ap-fuera] { margin-top: 20px; }
-.ex-lista .detalle { display: block; text-align: left; }
+.resumen.ex-lista li > span:first-child > .detalle { text-align: left; }
