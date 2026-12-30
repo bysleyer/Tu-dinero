@@ -96,7 +96,7 @@ const Recorrido = {
       ],
       "pantalla-planeados": [
         [sec("#pl-lista"), "Tus metas", "Lo que quieres comprar: un teléfono, un viaje, una reparación. Cada una dice si te alcanza y para cuándo."],
-        [de("#pl-agregar"), "Agrega una", "Pon el nombre, el monto y la fecha. La app aparta poco a poco sin tocar tus pagos."],
+        [de("#pl-agregar"), "Agrega una", "Pon el nombre, el monto y la fecha. La app te dice cuánto te toca guardar, pero no lo guarda sola. Cuando guardes algo, toca <b>Aportar</b>: ahí baja lo que puedes gastar."],
         [de("#pl-ysigasto"), "¿Es algo de momento?", "Prueba el gasto aquí. Te dice si puedes hoy o qué día te conviene."]
       ],
       "hoja-ysi": [
@@ -138,7 +138,7 @@ const Recorrido = {
       ],
       "pantalla-plan": [
         [de("#mx-apartar"), "Aparta tu dinero", "La app dice cuánto separar esta semana para los pagos que vienen."],
-        [de("#p-sobres"), "Tus sobres", "Un sobre marca dinero que ya tiene uso. No sale de tu cuenta: solo evita que lo gastes sin querer."],
+        [de("#p-sobres"), "Tus sobres", "Aquí anotas para qué es cada parte de tu dinero. Es solo una nota: no sale de tu cuenta ni baja lo que puedes gastar. El colchón sí lo baja si activas <b>Proteger</b>."],
         [de("#pantalla-plan .pestanas"), "Hay más aquí", "<b>Esta semana</b> explica de dónde sale lo que puedes gastar. <b>Colchón</b> es tu ahorro para emergencias."]
       ],
       "pantalla-consejero": [
