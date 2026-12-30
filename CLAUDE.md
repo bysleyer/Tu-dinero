@@ -20,7 +20,7 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 *Falta que lo confirme en un teléfono:*
 1. Que la ventana se cierre al guardar una cuenta o tarjeta, y que la fecha no se salga (iPhone).
 2. Los pasos para instalar, en un Android de verdad.
-3. Que "Términos y condiciones" suba bien, que "Leer más" se deslice y que, al salir de la app, el número llegue a su página (v27).
+3. Que "Términos y condiciones" suba bien, que "Leer más" se deslice (v27). Su página de números ya la abrió y la tiene en su inicio.
 4. Modo claro: que cambie sola con el teléfono y que la hora se lea si la app queda fija en un modo y el iPhone en el otro.
 
 *Se le propuso y no ha contestado. No lo hagas hasta que diga que sí:* traer de Mi dinero el promedio que no cuenta las compras de una sola vez (allá v142, `sinEsperar()` en `motor.js`). Aquí una compra grande todavía sube el promedio y puede alejar la fecha de quedar sin deudas.
@@ -187,7 +187,7 @@ await p.evaluate(() => Nav.ir("futuro")); // inicio, futuro, deudas, plan, conse
 - **Una pantalla, función o ventana nueva** se agrega en tres lugares: `uso.js`, `SIRVEN` en `servidor/uso.js` y los nombres en `servidor/numeros.html`. Si falta en `SIRVEN`, el servidor rechaza el resumen completo: **sube primero el servidor y después la app.**
 - De un error solo viaja el archivo, la línea y el tipo. El mensaje no, porque podría llevar algo de la persona.
 - Un grupo de menos de 5 teléfonos sale sin número desde el servidor. Con pocos amigos, casi todo dirá "menos de 5".
-- **En Cloudflare son dos programas,** aparte del de avisos, y pasarlos a `main` no los actualiza: `rinde-uso` recibe y guarda las sumas; `rinde-numeros` es la página, usa los datos del otro y va detrás de Cloudflare Access. Su correo está en `DUENO`, en la configuración del programa, nunca aquí. Sin Access o sin `DUENO` la página dice que es privada.
+- **En Cloudflare son dos programas,** aparte del de avisos, y pasarlos a `main` no los actualiza: `rinde-uso` recibe y guarda las sumas; `rinde-numeros` es la página, usa los datos del otro y va detrás de Cloudflare Access. Su correo está en `DUENO`, en la configuración del programa, nunca aquí. Sin Access o sin `DUENO` la página dice que es privada. Access ya está puesto (30 dic 2026): protege solo `rinde-numeros`, entra con su cuenta de Cloudflare y dura 30 días. No lo actives para todos los programas: el conteo y los avisos dejarían de recibir.
 - Desde otra dirección que no sea la publicada, la app no manda nada: las pruebas no ensucian los números.
 
 ## Cómo sacar una versión
