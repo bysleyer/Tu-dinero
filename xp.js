@@ -23,6 +23,9 @@
  *                    colchonVisto, colchonAportes, ultimaVisita, jefes: { idDeuda: { nombre, base, max, vistoEn, danio, mitad, derrotado, cerrado } } }
  */
 const Xp = {
+  // EN PAUSA (v23): el nivel, los logros y los colores que se ganan no salen en ninguna parte hasta rehacerlos.
+  // Lo ganado sigue guardado y va en el respaldo. Para prenderlo todo otra vez: true.
+  ACTIVO: false,
   CLAVE: "progreso",
   PUNTOS: { registro: 10, avisos: 5, respaldo: 10, recibo: 15, pago: 20, colchon: 10 },
   TOPE_DIARIO: 15,
@@ -195,6 +198,7 @@ const Xp = {
   _ultimo: null,                         // { texto, hasta } para decir "+10 XP" un momento
 
   actualizar() {
+    if (!this.ACTIVO) return;
     let e;
     try { e = this.estado(); } catch (err) { return; }       // el XP nunca debe romper la app
     this.aplicarTema(e.p.tema, e.nivel);
@@ -285,6 +289,7 @@ const Xp = {
   },
 
   abrir() {
+    if (!this.ACTIVO) { $("pantalla-inicio").hidden = false; return; }
     $("pantalla-inicio").hidden = true;
     $("pantalla-progreso").hidden = false;
     window.scrollTo(0, 0);
@@ -297,6 +302,12 @@ const Xp = {
   },
 
   iniciar() {
+    if (!this.ACTIVO) { // sin nivel ni logros a la vista (la clase los esconde en estilos.css)
+      document.documentElement.classList.add("sin-logros");
+      document.querySelectorAll("#hoja-mas .mas-grupo").forEach(g => { if (g.textContent === "Ajustes y progreso") g.textContent = "Ajustes"; });
+      const p = this.leer(); p.ultimaVisita = hoy(); this.guardar(p); // para que al volver no regale "Vuelta sin reproches"
+      return;
+    }
     $("abrir-progreso").addEventListener("click", () => this.abrir());
     $("volver-progreso").addEventListener("click", () => this.cerrar());
     $("xp-franja").addEventListener("click", () => { if (typeof Nav !== "undefined") Nav.ir("progreso"); else this.abrir(); });

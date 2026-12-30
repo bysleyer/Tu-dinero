@@ -291,6 +291,7 @@ const Logros = {
 
   // ---------- Pantalla "Logros" ----------
   abrir() {
+    if (!Xp.ACTIVO) return Xp.abrir();
     $("pantalla-inicio").hidden = true;
     $("pantalla-logros").hidden = false;
     window.scrollTo(0, 0);

@@ -1717,6 +1717,10 @@ main.contenedor > .volver { position: static; box-shadow: none; }
 }
 
 
+/* Nivel y logros en pausa (Xp.ACTIVO en xp.js) */
+.sin-logros #xp-franja, .sin-logros [data-nav="progreso"], .sin-logros [data-nav="logros"] { display: none !important; }
+.sin-logros .cabeza-inicio > :first-child { margin-right: auto; }
+
 /* ---------- Temas de color (se desbloquean con el nivel; solo cambian el acento) ---------- */
 html[data-tema="ambar"] { --menta: #ffb84d; }
 html[data-tema="hielo"] { --menta: #7fb8e6; }

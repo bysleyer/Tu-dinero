@@ -1,4 +1,4 @@
-/* TU PERSONAJE: qué pose sale y qué dice. No hace cuentas: lee Proyeccion, Plan, Vencimientos, Consejero, Metas y Xp.
+/* TU PERSONAJE: qué pose sale y qué dice. No hace cuentas: lee Proyeccion, Plan, Vencimientos, Consejero, Metas y los movimientos.
  * El dibujo es una cartera neutra (tres ánimos). Orden: 1) lo bueno que acaba de pasar (10 minutos) 2) lo urgente 3) tu día (hasta mediodía) 4) cómo está tu dinero. */
 const Poses = {
   MOMENTO: 10 * 60e3, get BASTANTE() { return 100 * escala(); },
@@ -10,8 +10,8 @@ const Poses = {
 
   reciente(fecha) { return Date.now() - new Date(fecha).getTime() < this.MOMENTO; },
   racha() { // días seguidos anotando, contando hoy
-    const g = Xp.leer().ganados; let n = 0;
-    while (g["registro:" + Jornadas.sumarDias(hoy(), -n)]) n++;
+    const g = new Set(Almacen.leerMovimientos().filter(m => m.tipo === "gasto").map(m => Xp.fechaLocal(m.creado))); let n = 0;
+    while (g.has(Jornadas.sumarDias(hoy(), -n))) n++;
     return n;
   },
 

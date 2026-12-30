@@ -26,7 +26,7 @@ const Recorrido = {
     ["pantalla-consejero", "Tu consejero", "Qué hacer con tu dinero"],
     ["pantalla-datosfijos", "Cobro y presupuesto", "Cambiar cómo cobras y tu súper"],
     ["pantalla-avisosfono", "Notificaciones", "Avisos con la app cerrada"],
-    ["pantalla-progreso", "Mi progreso", "Nivel, medallas y colores"],
+    ...(Xp.ACTIVO ? [["pantalla-progreso", "Mi progreso", "Nivel, medallas y colores"]] : []),
     ["pantalla-respaldo", "Respaldo", "Guardar y recuperar tus datos"]
   ],
   CONQUE: ["Con qué pagaste", "Elige de dónde salió. Con <b>efectivo o banco</b>, baja lo que tienes. Con <b>tarjeta de crédito</b> no baja: la app aparta ese pago para su fecha. Recuerda la última que usaste."],
@@ -78,7 +78,7 @@ const Recorrido = {
         [de("#inicio-movimientos"), "Últimos movimientos", "Lo último que anotaste. Toca uno para corregirlo o borrarlo. <b>Ver todos</b> abre la lista completa."],
         [de("#ordenar-hoy"), "Ponlo a tu gusto", "Con <b>Ordenar</b> decides qué va primero en esta pantalla."],
         [de("#pantalla-inicio .ay-btn"), "¿Quieres saber más?", "Con el <b>?</b> ves esta pantalla parte por parte. Casi todas las pantallas tienen el suyo."],
-        [de(".cabeza-inicio"), "Los botones de arriba", "El <b>número</b> es tu nivel. La <b>lupa</b> busca lo que anotaste. La <b>campana</b> guarda tus avisos."],
+        [de(".cabeza-inicio"), "Los botones de arriba", `${Xp.ACTIVO ? "El <b>número</b> es tu nivel. " : ""}La <b>lupa</b> busca lo que anotaste. La <b>campana</b> guarda tus avisos.`],
         [de("#nav"), "Las demás pantallas", "Después de Hoy, en este orden. <b>Futuro:</b> cuánto te va a quedar. <b>Debo:</b> deudas y pagos fijos. <b>Más:</b> todo lo demás. Cada una se explica la primera vez que entras."],
         [de("#nav-registrar"), "Anota cada gasto", "Es lo único que tienes que hacer todos los días. Con eso la app hace las cuentas por ti."]
       ],
