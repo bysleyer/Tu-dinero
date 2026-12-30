@@ -174,7 +174,8 @@ const Recorrido = {
       ],
       "plan-emergencias": this.EMERGENCIAS(),
       "pantalla-consejero": [
-        [de("#es-ya"), "Lo urgente primero", "Si te va a faltar dinero, aquí te da caminos con la cuenta hecha y te recomienda uno."],
+        [de("#es-ya > section"), "Lo urgente primero", "Si te va a faltar dinero, aquí te da caminos con la cuenta hecha y te recomienda uno."],
+        [() => { const e = document.querySelector("#es-ya .es-falta"); return e && e.closest("section"); }, "Con qué cuenta", "Al principio sabe poco. Aquí dice cuántos días llevas anotando y qué le falta. Toca un renglón para anotarlo. Se quita cuando tiene 4 semanas de tus gastos."],
         [sec("#cj-preguntar"), "Pregúntale", "Escribe con tus palabras. Lo simple te lo contesta la app. Para lo demás te prepara un texto y tú lo pegas en la IA que uses."],
         [de("#pantalla-consejero .es-tabs"), "Sus tres partes", "<b>Ahora:</b> qué hacer hoy. <b>Estrategia:</b> en qué orden usar lo que te sobra. <b>Sobre ti:</b> lo que sabe de ti, tus decisiones y tus topes de gasto."]
       ],

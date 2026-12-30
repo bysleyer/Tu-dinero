@@ -45,6 +45,7 @@ const MasPiel = {
     const m = $("pantalla-resumen"), cats = this.sec("r-categorias"), sel = m.querySelector(".selector"), cuadra = this.sec("r-ultimo");
     [["semana", "Semana"], ["mes", "Mes"], ["cuatro", "4 semanas"]].forEach(([p, t]) => { const b = sel.querySelector(`[data-periodo="${p}"]`); b.setAttribute("aria-label", b.textContent); b.textContent = t; });
     cats.before(this.el('<section id="mx-salio" class="tarjeta"></section>'));
+    $("r-categorias").before(this.el('<div id="mx-sin" hidden></div>')); $("mx-sin").addEventListener("click", e => { if (e.target.closest("[data-mx-gasto]")) Nav.abrirHoja("registrar", "gasto"); });
     $("r-totales").hidden = true; cats.append($("r-tendencia-nota"));
     const ci = $("abrir-cierre"); ci.className = "mx-ir"; ci.innerHTML = `<span><b>Cierre del mes</b><small>Cómo quedó y contra el mes pasado</small></span>`; cats.after(ci);
     cuadra.classList.add("mx-cuadra");
@@ -56,6 +57,12 @@ const MasPiel = {
     const c = Resumen.calcular(Resumen.periodo), sale = redondear(c.totalGastado + c.pagosDeudas);
     $("mx-salio").innerHTML = `<p class="dx-k">${{ semana: "Esta semana salieron", mes: "Este mes salieron", cuatro: "En 4 semanas salieron" }[Resumen.periodo]}</p><p class="dx-cifra">${dinero(sale)}</p>
       <dl class="mx-tres"><div><dt>Gastos</dt><dd>${dinero(c.totalGastado)}</dd></div><div><dt>A deudas</dt><dd>${dinero(c.pagosDeudas)}</dd></div><div><dt>Entró</dt><dd class="entra">${dinero(c.ingresos)}</dd></div></dl>`;
+    // Sin gastos no se enseñan ceros: se dice qué hacer
+    const nada = !(c.totalGastado > 0.005), alguno = nada && Almacen.leerMovimientos().some(m => m.tipo === "gasto"), v = $("mx-sin");
+    // Lo que apartas para súper y transporte se sigue viendo; un "$0 de $0" no dice nada
+    if (nada) document.querySelectorAll("#r-categorias > li").forEach(li => { const s = li.querySelector(".deuda-saldo small"); if (!s || !/[1-9]/.test(s.textContent)) li.remove(); });
+    v.hidden = !nada;
+    if (nada) v.innerHTML = `<p>${alguno ? `No hay gastos ${{ semana: "esta semana", mes: "este mes", cuatro: "en estas 4 semanas" }[Resumen.periodo]}.` : "Aquí vas a ver en qué se te va el dinero."}</p><button type="button" class="boton-chico lleno" data-mx-gasto>${alguno ? "Anotar un gasto" : "Anota tu primer gasto"}</button>`;
     document.querySelectorAll("#r-categorias > li").forEach(li => {
       const n = li.querySelector(".deuda-nombre").textContent, x = this.el('<div class="mx-cat"></div>');
       x.append(...li.childNodes); li.append(this.el(this.icono(n)), x);

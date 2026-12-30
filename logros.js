@@ -325,9 +325,11 @@ const Logros = {
           <span class="lg-cond">${cond}</span>${barra}
           <span class="lg-meta"><span class="lg-xp">+${this.XP_JEFE} XP</span><span class="lg-estado">${estado}</span></span></span></li>`;
     };
-    $("lg-lista").innerHTML = this.GRUPOS.map(g => {
+    // Sin deudas ni jefes, lo de jefes va al final: primero lo que ya se puede ganar
+    const deJefes = g => /jefes/i.test(g), grupos = jefes.length ? this.GRUPOS : [...this.GRUPOS.filter(g => !deJefes(g)), ...this.GRUPOS.filter(deJefes)];
+    $("lg-lista").innerHTML = grupos.map(g => {
       if (g === "Jefes") return `<h2 class="lg-grupo">Jefes</h2>` + (jefes.length ? `<ul class="lg-grid">${jefes.map(tarjetaJefe).join("")}</ul>`
-        : `<p class="nota-sobre">Todavía no hay jefes: cada deuda que tengas será uno.</p>`);
+        : `<p class="nota-sobre">Todavía no hay jefes. Cada deuda que anotes en Debo será uno; las tarjetas de crédito no.</p>`);
       const tarjetas = this.LISTA.filter(l => l.g === g).map(l => {
         const ok = p.logros[l.id], av = !ok && this.avance(l.id, c, p);
         const estado = ok ? `Ganado · ${fecha(ok.fecha)}` : av ? `${av[0]} de ${av[1]}` : l.s ? "Secreto" : "Pendiente";
