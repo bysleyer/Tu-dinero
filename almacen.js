@@ -97,7 +97,7 @@ const Almacen = {
   },
 
   // Se anota cuándo cambió cada dato (para que gane lo más reciente) y se avisa para subirlo.
-  CLAVES_SIN_SYNC: ["sync", "metaSync", "baseSync", "reemplazoSync", "config", "formato", "consejero", "avisosAqui", "versionApp", "copias", "apariencia"],
+  CLAVES_SIN_SYNC: ["sync", "metaSync", "baseSync", "reemplazoSync", "config", "formato", "consejero", "avisosAqui", "versionApp", "copias", "apariencia", "terminos", "uso"],
   aplicandoSync: false,
 
   cambioParaSync(clave) {
@@ -113,8 +113,12 @@ const Almacen = {
   leerMetaSync() { return this.leerMapa("metaSync"); },
   guardarMetaSync(meta) { return this.guardar("metaSync", meta); },
 
+  // El conteo de uso (uso.js) no sube "version": si la subiera, cada cambio de pantalla obligaría a rehacer las cuentas
+  guardarUso(u) { try { localStorage.setItem(this.prefijo + "uso", JSON.stringify(u)); return true; } catch (e) { return false; } },
+
   // Borra todo lo de Rinde en este teléfono (solo lo suyo: otras apps de la misma dirección no se tocan)
-  borrarTodo() { try { Object.keys(localStorage).filter(k => k.startsWith(this.prefijo)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* sin almacenamiento */ } },
+  // "deja": claves que se quedan. Al pasar de los datos inventados a los propios no se vuelve a pedir lo ya aceptado
+  borrarTodo(deja = []) { try { Object.keys(localStorage).filter(k => k.startsWith(this.prefijo) && !deja.includes(k.slice(this.prefijo.length))).forEach(k => localStorage.removeItem(k)); } catch (e) { /* sin almacenamiento */ } },
 
   leerSync() { return this.leer("sync"); },
   guardarSync(cambios) { return this.guardar("sync", { ...(this.leer("sync") || {}), ...cambios }); },
@@ -140,7 +144,7 @@ const Almacen = {
 
   // ---------- Copias automáticas (version.js) ----------
   COPIAS: 3, // cuántas se guardan
-  APARTE: ["copias", "versionApp", "candado", "avisosAqui", "apariencia"], // son del teléfono: ni se copian ni cambian al volver a una copia
+  APARTE: ["copias", "versionApp", "candado", "avisosAqui", "apariencia", "terminos", "uso"], // son del teléfono: ni se copian ni cambian al volver a una copia
   crudo() { // todo lo guardado, tal cual está escrito
     const c = {};
     Object.keys(localStorage).filter(k => k.startsWith(this.prefijo)).forEach(k => { const n = k.slice(this.prefijo.length); if (!this.APARTE.includes(n)) c[n] = localStorage.getItem(k); });

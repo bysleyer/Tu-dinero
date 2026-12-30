@@ -5,7 +5,7 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 **Orden para leer:** 1) Empieza aquí. 2) Lo que ya se decidió y Cómo trabajamos. 3) Para no romperla. 4) Cómo probar y Cómo sacar una versión, antes de publicar.
 
 ## Empieza aquí
-**La versión publicada es la 26 y ya la usan otras personas.** Un error aquí le llega a gente que no puede preguntarte. Sus datos están solo en su teléfono: nadie puede verlos ni recuperarlos desde aquí.
+**La versión publicada es la 27 y ya la usan otras personas.** Un error aquí le llega a gente que no puede preguntarte. Sus datos están solo en su teléfono: nadie puede verlos ni recuperarlos desde aquí.
 
 **Qué es.** HTML, CSS y JavaScript sin librerías ni compilación: lo que está en el repositorio es lo que corre. Se publica con GitHub Pages desde `main`, en https://bysleyer.github.io/Tu-dinero/ (con T mayúscula). El repositorio es `bysleyer/tu-dinero`.
 
@@ -20,7 +20,8 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 *Falta que lo confirme en un teléfono:*
 1. Que la ventana se cierre al guardar una cuenta o tarjeta, y que la fecha no se salga (iPhone).
 2. Los pasos para instalar, en un Android de verdad.
-3. Modo claro: que no haya mancha junto al menú de abajo (en los dos modos), que cambie sola con el teléfono y que la hora se lea si la app queda fija en un modo y el iPhone en el otro. Lo de arriba ya lo confirmó.
+3. Que "Términos y condiciones" suba bien, que "Leer más" se deslice y que, al salir de la app, el número llegue a su página (v27).
+4. Modo claro: que cambie sola con el teléfono y que la hora se lea si la app queda fija en un modo y el iPhone en el otro.
 
 *Se le propuso y no ha contestado. No lo hagas hasta que diga que sí:* traer de Mi dinero el promedio que no cuenta las compras de una sola vez (allá v142, `sinEsperar()` en `motor.js`). Aquí una compra grande todavía sube el promedio y puede alejar la fecha de quedar sin deudas.
 
@@ -32,7 +33,8 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 - **Para cualquiera.** Nada en el código es de la vida de una persona: todo lo personal es un dato que escribe quien la usa.
 - **Una sola moneda por persona**, a elegir al empezar: peso dominicano (RD$) o dólar.
 - **Todas las formas de cobrar:** cada semana, cada 2 semanas, 2 veces al mes, cada mes o variable. Si no cobra por hora, no ve nada de horas.
-- **Sin cuentas y sin sincronizar.** Los datos quedan en el teléfono. La página solo puede conectarse al servidor de avisos (CSP `connect-src`), y solo si la persona prende las notificaciones.
+- **Sin cuentas y sin sincronizar.** Los datos quedan en el teléfono. La página solo puede conectarse a dos servidores (CSP `connect-src`): el de avisos, si la persona prende las notificaciones, y el del conteo de uso, si aceptó los términos.
+- **Términos y conteo anónimo (v27):** quien no acepta los términos no entra. Es decisión suya: no hay botón para apagar el conteo ni para verlo en Más, no lo agregues. El conteo es anónimo: sin código de persona, sin montos, nombres ni textos. Los números los ve solo él, en una página privada. Mi dinero no lleva conteo.
 - **Notificaciones:** apagadas al empezar. Todo se configura: nombre, tono, dominicano, malas palabras, horas, frecuencia y motivos. La pantalla son cinco renglones que se abren (Pagos y dinero, Saludos, Tu consejero, Cómo te habla, Horas y límites) y la Pausa siempre a la vista. Un ajuste nuevo va dentro del renglón de su tema, no suelto.
 - **Tu IA:** la app arma el texto, la persona lo lee completo, lo copia y lo pega en la IA que use. La app no lo envía.
 - **Tutoriales:** la app se explica sola para quien nunca la ha usado. La primera vez, cada pantalla señala solo lo más importante: 5 pasos en Hoy, hasta 2 al anotar y hasta 3 en las demás. La explicación completa sigue y se ve desde "?" o Más → Aprende, donde también se apaga. Además hay lecciones cortas con sus números. **Si agregas o cambias una parte de una pantalla, actualiza su recorrido.**
@@ -96,7 +98,7 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 | En un teléfono de 320 px, en Tu consejero el personaje tapaba la cifra que falta | El personaje tenía ancho fijo y la cifra en pesos es más larga | Debajo de 350 px se achican los dos. Revisa siempre 320 px con pesos (RD$), no solo con dólares |
 | Al abrir "Cambiar aporte", no salía marcado para qué era | Se buscaba el destino como objeto, y la lista se vuelve a crear cada vez: nunca es el mismo | Compara por tipo e id, nunca el objeto. Abre cada ventana también en modo "cambiar" y mira que lo elegido esté marcado |
 | "Ver Pagos y emergencias" salía aplastado en "¿De dónde sale Para después?" | Su clase (`cu-sec`) solo tenía estilo dentro de `.cu`, y esa ventana no lo es: salía con la forma del navegador | El estilo vale también en `#hoja-explica`. Si usas una clase fuera de donde nació, mide el botón: ninguno baja de 44 px |
-| En claro, arriba salía una franja gris y entre el menú de abajo y "Anotar" una mancha gris | Se puso una franja negra detrás de la hora suponiendo que el iPhone la escribe en blanco; la escribe en negro y además aclara lo que haya detrás. La mancha era un desenfoque viejo del menú; se quitó primero solo en claro, creyendo que en oscuro no se notaba, y sí se notaba | No pongas nada detrás de la hora y no supongas cómo pinta el iPhone: pide una captura. El menú va sin desenfoque en los dos modos (`tema.css`). Un arreglo de un modo se mira también en el otro. Lo de arriba ya lo confirmó en su iPhone; falta la mancha de abajo |
+| En claro, arriba salía una franja gris y entre el menú de abajo y "Anotar" una mancha gris | Se puso una franja negra detrás de la hora suponiendo que el iPhone la escribe en blanco; la escribe en negro y además aclara lo que haya detrás. La mancha era un desenfoque viejo del menú; se quitó primero solo en claro, creyendo que en oscuro no se notaba, y sí se notaba | No pongas nada detrás de la hora y no supongas cómo pinta el iPhone: pide una captura. El menú va sin desenfoque en los dos modos (`tema.css`). Un arreglo de un modo se mira también en el otro. Confirmado en su iPhone, arriba y abajo |
 | El tutorial decía que los sobres evitan gastar de más y que la app aparta sola el dinero de una meta. No era cierto | Se escribió la explicación sin probar en la app qué cambiaba | **Ningún texto promete algo que no se haya probado antes en la app.** Antes de escribirlo, haz la acción y mira qué cambia en Tengo y en Puedes gastar. Si no cambia nada, el texto lo dice |
 
 ### Errores de cuentas y de avisos que ya pasaron
@@ -177,6 +179,17 @@ await p.evaluate(() => Nav.ir("futuro")); // inicio, futuro, deudas, plan, conse
 - Aquí no hay pruebas guardadas: compara con la versión anterior, que sacas con `git archive origin/main | tar x -C CARPETA`. Si no ibas a cambiar una cuenta, no debe cambiar ningún número.
 - Prueba también entrar desde cero, contestando las preguntas como una persona nueva.
 
+## Términos y conteo de uso (v27)
+- **Si cambia lo que se manda o lo que dice el texto, sube `Terminos.VERSION`:** se vuelve a pedir a todos. El texto debe decir siempre la verdad de lo que se manda.
+- En Safari, antes de instalar, no se pide ni se cuenta: el ícono guarda sus datos aparte y saldría dos veces. Se pide al abrir el ícono o al tocar "Seguir aquí sin instalar".
+- **Cómo se cuentan teléfonos sin reconocerlos:** cada teléfono dice cuántos días hacía que no usaba esa cosa, y el servidor suma solo la primera vez dentro del tiempo que se mira. No le pongas un código al teléfono: dejaría de ser anónimo.
+- `uso` y `terminos` son de cada teléfono: no van en el respaldo ni en las copias. `uso` se guarda con `Almacen.guardarUso`, que no sube `version`; con `guardar` se harían de nuevo todas las cuentas en cada cambio de pantalla.
+- **Una pantalla, función o ventana nueva** se agrega en tres lugares: `uso.js`, `SIRVEN` en `servidor/uso.js` y los nombres en `servidor/numeros.html`. Si falta en `SIRVEN`, el servidor rechaza el resumen completo: **sube primero el servidor y después la app.**
+- De un error solo viaja el archivo, la línea y el tipo. El mensaje no, porque podría llevar algo de la persona.
+- Un grupo de menos de 5 teléfonos sale sin número desde el servidor. Con pocos amigos, casi todo dirá "menos de 5".
+- **En Cloudflare son dos programas,** aparte del de avisos, y pasarlos a `main` no los actualiza: `rinde-uso` recibe y guarda las sumas; `rinde-numeros` es la página, usa los datos del otro y va detrás de Cloudflare Access. Su correo está en `DUENO`, en la configuración del programa, nunca aquí. Sin Access o sin `DUENO` la página dice que es privada.
+- Desde otra dirección que no sea la publicada, la app no manda nada: las pruebas no ensucian los números.
+
 ## Cómo sacar una versión
 1. Sube el número en `VERSION_APP` (`version.js`) y en `CACHE` (`sw.js`), y escribe en `NOVEDADES` (`version.js`) de 1 a 3 renglones cortos de lo que la persona va a notar. Si no va a notar nada, no pongas nada y no sale el aviso.
    - **La dirección no se cambia:** los datos de cada persona están atados a ella. El dueño decidió dejar la que tiene.
@@ -246,3 +259,4 @@ git restore --source origin/respaldo/vNN --staged --worktree . && git restore --
 | **24** | **Modo claro y oscuro**, pedido para las dos apps. Automático (sigue al teléfono), Claro u Oscuro en Más, Apariencia. El oscuro no cambió. Cómo funciona: los colores están todos en `tema.css`, cada uno en una variable con su valor oscuro y su valor claro. La letra dice para qué es: `--f` fondo, `--t` texto, `--b` borde, `--s` letra sobre un botón de color. **No escribas colores fijos en otro archivo:** en el otro modo no se leerían. `arranque.js` pone la clase `claro` antes de dibujar, para que no haya destello; `tema.js` la cambia. La elección es de cada aparato (`apariencia`): no se sincroniza ni va en el respaldo. En claro, el iPhone escribe solo la hora y la batería en negro (visto en una captura suya): no pongas nada detrás. No cambies el tipo de barra de estado: mueve toda la pantalla. **Toda pantalla nueva se mira en los dos modos**, también con dinero faltando. `tema.js` es idéntico en las dos apps. |
 | **25** | En claro, sin la franja de arriba ni la mancha gris junto al menú de abajo (`tema.css`). El oscuro no cambió |
 | **26** | La mancha gris junto al menú de abajo, quitada también en oscuro (`tema.css`) |
+| **27** | **Términos y condiciones** que hay que aceptar para entrar (`terminos.js`, texto en `index.html`) y **conteo anónimo de uso** (`uso.js`). Los números se ven en una página privada en Cloudflare (`servidor/`). Lo pidió para saber cuántas personas la usan, qué usan más, dónde se pierden y qué falla |

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <!-- Seguridad: solo código de la propia app; ninguna conexión a otros sitios -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://avisos.bysleyer.workers.dev; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://avisos.bysleyer.workers.dev https://rinde-uso.bysleyer.workers.dev; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Rinde</title>
   <meta name="theme-color" content="#070708">
@@ -1040,6 +1040,24 @@
     </div>
   </div>
 
+  <div id="terminos" class="hoja" hidden>
+    <div class="hoja-caja tc" role="dialog" aria-modal="true" aria-labelledby="tc-titulo">
+      <h2 id="tc-titulo" tabindex="-1">Términos y condiciones</h2>
+      <p class="tc-corto">Tus datos se quedan en tu teléfono. Rinde recibe estadísticas anónimas de uso para mejorar la app.</p>
+      <button type="button" id="tc-mas" class="tc-mas" aria-expanded="false" aria-controls="tc-todo">Leer más</button>
+      <div id="tc-todo" class="tc-todo" tabindex="0" role="region" aria-label="Términos completos" hidden>
+        <h3>Para usar Rinde</h3><p>Hay que aceptar estos términos. Si no los aceptas, no puedes entrar a la app. Lo que ya tenías anotado no se borra.</p>
+        <h3>Tus datos</h3><p>Lo que anotas se guarda solo en este teléfono. Si lo pierdes o borras la app, nadie puede recuperarlo por ti: guarda un respaldo.</p>
+        <h3>Estadísticas anónimas</h3><p>Al salir de la app se manda un resumen: qué pantallas y funciones usaste y cuántas veces, qué dejaste a medias, si algo falló, cada cuánto la abres y desde cuándo, y tu tipo de teléfono, versión, colores y moneda. Se suma a los totales y se borra.</p>
+        <p>Nunca se manda tu nombre, tus montos, tus notas ni nada que escribas.</p>
+        <h3>Notificaciones</h3><p>Si las prendes, un servidor guarda las horas y la dirección para avisarle a tu teléfono. No sabe qué dice el aviso.</p>
+        <h3>Tus decisiones</h3><p>Rinde te ayuda a hacer cuentas con lo que anotas. No es un banco ni un asesor financiero, y puede equivocarse. Lo que decidas con tu dinero es tuyo.</p>
+      </div>
+      <p class="error" id="tc-error" role="alert"></p>
+      <button type="button" id="tc-si" class="en-b">Aceptar</button>
+    </div>
+  </div>
+
   <!-- Orden (el de arriba, comparten nombres globales: no lo cambies). Debe coincidir con ARCHIVOS de sw.js: -->
 
   <script src="local.js"></script>
@@ -1100,5 +1118,7 @@
   <script src="aportes.js"></script>
   <script src="barra.js"></script>
   <script src="tema.js"></script>
+  <script src="terminos.js"></script>
+  <script src="uso.js"></script>
 </body>
 </html>

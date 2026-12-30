@@ -316,7 +316,7 @@ const Entrada = {
       } else if (h("enApp")) {
         const x = this._app; this._app = null; x.prompt(); x.userChoice.then(() => { if (this._tras) this.pinta(); });
       } else if (h("enSigue")) {
-        const t = this._tras; this._tras = null; if (t === "sig") S.paso = 1; this.pinta(); scrollTo(0, 0); if (t === "resp") this.caja("resp"); else this.leer();
+        Terminos.pide(() => { const t = this._tras; this._tras = null; if (t === "sig") S.paso = 1; this.pinta(); scrollTo(0, 0); if (t === "resp") this.caja("resp"); else this.leer(); });
       } else if (h("enAtras")) {
         if (this._tras) { this._tras = null; this.pinta(); return scrollTo(0, 0); }
         this.leer(); if (this.solo && S.paso === 2) return location.reload();
@@ -324,7 +324,7 @@ const Entrada = {
       } else if (h("enOp")) { this.leer(); S[d.enOp] = d.v; this.leer(); this.pinta(); P.querySelector(`[data-en-op][data-v="${d.v}"]`).focus(); }
       else if (h("enEje")) this.caja("eje");
       else if (h("enResp")) { if (this.movil()) { this._tras = "resp"; this.pinta(); scrollTo(0, 0); } else this.caja("resp"); }
-      else if (h("enEjm")) { if (this.guardar(this.ejemplo(d.enEjm))) location.reload(); else $("en-error").textContent = "No se pudo guardar en este teléfono."; }
+      else if (h("enEjm")) Terminos.pide(() => { if (this.guardar(this.ejemplo(d.enEjm))) location.reload(); else $("en-error").textContent = "No se pudo guardar en este teléfono."; });
       else if (h("enMas")) { this.leer(); S.pagos.push({ n: d.enMas, o: !d.enMas, c: d.c, m: "", d: "" }); this.pinta(); foco((d.enMas ? "en-pm" : "en-pn") + (S.pagos.length - 1)); }
       else if (h("enSep")) { this.leer(); S.sep = d.enSep === "1"; if (S.sep && !S.ctas.length) S.ctas = this.CTAS.map(([t, n]) => ({ t, n, m: t === "banco" ? S.tengo : "" })); this.leer(); this.pinta(); P.querySelector(`[data-en-sep="${d.enSep}"]`).focus(); }
       else if (h("enCta")) { this.leer(); S.ctas.push({ t: "banco", n: "", m: "", o: 1 }); this.pinta(); foco("en-cn" + (S.ctas.length - 1)); }
