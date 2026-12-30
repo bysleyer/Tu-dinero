@@ -9,7 +9,7 @@
 .cu-tipos .mx-txt small { white-space: normal; }
 .cu-dos { display: flex; gap: 10px; margin: 20px 0 0; } .cu-dos .cu-sec { flex: 1 1 0; } .cu-motivo + .cu-dos { margin-top: 0; }
 .cu-tres { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .cu-tres .boton-grande { grid-column: 1 / -1; }
-.cu .cu-sec { min-width: 0; min-height: 50px; padding: 0 10px; border: 1px solid #3c3c44; border-radius: 26px; background: #232328; color: #f7f7f9; font: inherit; font-size: .9375rem; font-weight: 600; cursor: pointer; touch-action: manipulation; } .cu-sec:active { background: #34343c; } .cu .cu-ancho { width: 100%; margin-top: 10px; }
+.cu .cu-sec, #hoja-explica .cu-sec { min-width: 0; min-height: 50px; padding: 0 10px; border: 1px solid #3c3c44; border-radius: 26px; background: #232328; color: #f7f7f9; font: inherit; font-size: .9375rem; font-weight: 600; cursor: pointer; touch-action: manipulation; } .cu-sec:active { background: #34343c; } .cu .cu-ancho { width: 100%; margin-top: 10px; }
 .cu .boton-grande { width: 100%; min-height: 52px; margin: 0; border-radius: 26px; } .cu .cu-tres + .cu-datos, .cu .boton-grande + .cu-datos { margin-top: 20px; } .cu-nota + .boton-grande, .cu .error + .boton-grande { margin-top: 16px; }
 .cu .cu-link { display: block; width: 100%; min-height: 44px; margin: 12px 0 0; text-align: center; }
 .cu-atras { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -8px 0 4px -6px; padding: 0 10px 0 0; border: 0; background: none; color: #8fc0ff; font: inherit; font-weight: 600; cursor: pointer; } .cu-atras svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -47,3 +47,4 @@
 @media (max-width: 350px) { #inicio-pagos > h2 { padding-right: 104px; } } /* que "Ver todos" no tape el título */
 .fs-no { color: #a6a6b0; } #hoja-explica .cu-inter[data-ap-fuera] { margin-top: 20px; }
 .resumen.ex-lista li > span:first-child > .detalle { text-align: left; }
+#hoja-explica .ex-lista li { flex-wrap: nowrap; } #hoja-explica .ex-lista li > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; } #hoja-explica .ex-lista li > span:last-child { flex: none; }
