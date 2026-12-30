@@ -5,12 +5,14 @@
  * Sin internet (o si la red tarda mucho): usa la copia guardada.
  * Solo guarda archivos de la app; nunca tus datos (esos están en el almacén del navegador).
  */
-const CACHE = "rinde-v23"; // mismo número que VERSION_APP en version.js
+const CACHE = "rinde-v24"; // mismo número que VERSION_APP en version.js
 const ESPERA_RED_MS = 4000;     // si la red tarda más, se usa la copia guardada
 const ARCHIVOS = [
   "./",
   "./index.html",
   "./estilos.css",
+  "./tema.css",
+  "./tema.js",
   "./piel.css",
   "./estratega.css",
   "./avisosfono.css",

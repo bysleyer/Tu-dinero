@@ -152,7 +152,8 @@ const Recorrido = {
       "hoja-mas": [
         [con("#hoja-mas .hoja-lista", "Movimientos"), "Tu dinero", "En <b>Cuentas y tarjetas</b> ves cuánto hay en cada una. <b>Movimientos</b> es todo lo anotado. <b>A dónde va</b> suma tus gastos. <b>Pagos y emergencias</b> es lo que separas y lo que guardas."],
         [con("#hoja-mas .hoja-lista", "Aprende"), "Ayuda", "<b>Tu consejero</b> te dice qué hacer. En <b>Aprende</b> repites estas explicaciones cuando quieras."],
-        [con("#hoja-mas .hoja-lista", "Cobro y presupuesto"), "Ajustes", "Cambia cómo cobras, prende las <b>Notificaciones</b> y guarda un <b>Respaldo</b>. Tus datos solo están en este teléfono."]
+        [con("#hoja-mas .hoja-lista", "Cobro y presupuesto"), "Ajustes", "Cambia cómo cobras, prende las <b>Notificaciones</b> y guarda un <b>Respaldo</b>. Tus datos solo están en este teléfono."],
+        [de("#hoja-mas .apa-caja"), "Apariencia", "<b>Automático</b> pone la app clara u oscura según tu teléfono. También puedes dejar fijo <b>Claro</b> u <b>Oscuro</b>."]
       ],
       "pantalla-movimientos": [
         [de("#pantalla-movimientos .mv-busca"), "Busca", "Escribe un nombre, una nota o un monto."],

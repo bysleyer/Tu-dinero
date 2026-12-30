@@ -24,6 +24,7 @@
  *   avisosTel     ajustes de Notificaciones, con tu nombre (avisosfono.js)
  *   consejeroDijo  lo que el consejero te mandó y qué contestaste
  *   avisosAqui     avisos de este teléfono: { id secreto, on, enviado } (no va en el respaldo)
+ *   apariencia     "auto", "claro" u "oscuro" (tema.js). Solo en este aparato; no va en el respaldo
  *   notasConsejero tus notas para el consejero: { id, texto, creado, modificado }
  *   cierres        meses cuyo cierre ya viste (resumen.js, Cierre): { "2026-10": 1 }. Solo en este aparato
  *   acuerdos       bitácora de acuerdos y conversaciones por deuda (acuerdos.js): { id, deudaId, con, fecha, dijo, detalle,
@@ -96,7 +97,7 @@ const Almacen = {
   },
 
   // Se anota cuándo cambió cada dato (para que gane lo más reciente) y se avisa para subirlo.
-  CLAVES_SIN_SYNC: ["sync", "metaSync", "baseSync", "reemplazoSync", "config", "formato", "consejero", "avisosAqui", "versionApp", "copias"],
+  CLAVES_SIN_SYNC: ["sync", "metaSync", "baseSync", "reemplazoSync", "config", "formato", "consejero", "avisosAqui", "versionApp", "copias", "apariencia"],
   aplicandoSync: false,
 
   cambioParaSync(clave) {
@@ -139,7 +140,7 @@ const Almacen = {
 
   // ---------- Copias automáticas (version.js) ----------
   COPIAS: 3, // cuántas se guardan
-  APARTE: ["copias", "versionApp", "candado", "avisosAqui"], // son del teléfono: ni se copian ni cambian al volver a una copia
+  APARTE: ["copias", "versionApp", "candado", "avisosAqui", "apariencia"], // son del teléfono: ni se copian ni cambian al volver a una copia
   crudo() { // todo lo guardado, tal cual está escrito
     const c = {};
     Object.keys(localStorage).filter(k => k.startsWith(this.prefijo)).forEach(k => { const n = k.slice(this.prefijo.length); if (!this.APARTE.includes(n)) c[n] = localStorage.getItem(k); });
