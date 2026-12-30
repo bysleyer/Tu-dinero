@@ -25,6 +25,8 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 
 *Se sabe que falta y no lo ha pedido:* Futuro por cuenta, avisos propios de la tarjeta y anotar una devolución. 
 
+*En maqueta, sin publicar:* **modo claro y oscuro** en las dos apps, con Automático (sigue al iPhone), Claro u Oscuro en Más, Apariencia. Ya aprobó Hoy en claro; falta su visto bueno de las demás pantallas. La maqueta está en el repositorio privado, `propuestas/claro`: `colores.py` pasa cada color fijo a variable sin cambiar el oscuro. No escribas colores fijos nuevos si puedes usar una variable.
+
 *En pausa por pedido suyo:* **el nivel y los logros** (v23). Los va a rehacer porque están desactualizados. No los prendas ni los rediseñes sin hablarlo con él. Al rehacerlos: hay un texto que dice "registrando gastos" y debe decir "anotando" (`logros.js`), y los colores de la app ya no deberían depender del nivel si para entonces hay temas.
 
 ## Lo que ya se decidió
