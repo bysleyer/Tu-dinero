@@ -5,7 +5,7 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 **Orden para leer:** 1) Empieza aquí. 2) Lo que ya se decidió y Cómo trabajamos. 3) Para no romperla. 4) Cómo probar y Cómo sacar una versión, antes de publicar.
 
 ## Empieza aquí
-**La versión publicada es la 27 y ya la usan otras personas.** Un error aquí le llega a gente que no puede preguntarte. Sus datos están solo en su teléfono: nadie puede verlos ni recuperarlos desde aquí.
+**La versión publicada es la 28 y ya la usan otras personas.** Un error aquí le llega a gente que no puede preguntarte. Sus datos están solo en su teléfono: nadie puede verlos ni recuperarlos desde aquí.
 
 **Qué es.** HTML, CSS y JavaScript sin librerías ni compilación: lo que está en el repositorio es lo que corre. Se publica con GitHub Pages desde `main`, en https://bysleyer.github.io/Tu-dinero/ (con T mayúscula). El repositorio es `bysleyer/tu-dinero`.
 
@@ -15,7 +15,7 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 - `suave.js`, `barra.js` y `barra.css` son idénticos: si cambias uno, cópialo a la otra. `aportes.js`, `cuentas.js`, `cuentas-pantalla.js`, `avisosfono.js` y `avisosfono.css` son casi iguales: pasa el cambio a mano, sin copiar el archivo entero.
 - Ella tiene sincronización, renta atrasada, acuerdo y préstamo semanal. Eso no se trae aquí.
 
-**En qué punto estamos (30 dic 2026).** No hay nada a medias en el código. Queda esto:
+**En qué punto estamos (1 ene 2027).** No hay nada a medias en el código. Queda esto:
 
 *Falta que lo confirme en un teléfono:*
 1. Que la ventana se cierre al guardar una cuenta o tarjeta, y que la fecha no se salga (iPhone).
@@ -107,6 +107,8 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 | Una deuda podía contarse dos veces al agregar la tarjeta que ya estaba en Debo | Quedaba en los dos lugares | Al agregarla se pregunta si ya está anotada en Debo. Las compras con crédito tampoco se suman como deuda |
 | La persona programó un aporte y no lo vio en Futuro | Solo se preguntaba ese día; la cuenta no lo sabía | Lo que la persona programa se ve en Futuro y en Puedes gastar (v17). Quien ya reparte ese dinero usa `sinAportes`, o se resta dos veces |
 | Pareció que el aviso de prueba no había llegado | Un modo de concentración del iPhone lo guardó sin sonar | Antes de buscar una falla, pregunta si está en el centro de notificaciones y si tiene un modo puesto |
+| Un pago planeado a una deuda se olvidaba al día siguiente y "Puedes gastar" subía | Se descartaba si su fecha ya pasó | Sigue pendiente hasta pagarlo, quitarlo en Debo o planear otro; de uno que se repite, solo la última vez (v28). Prueba cada pago el día antes, el día y el día después |
+| Pagar una parte de la casa la daba por pagada y el resto parecía dinero libre | Se miraba si había un pago, no cuánto | `Vencimientos.casaEnPartes` compara lo pagado con el monto. Solo para la casa: en una factura, pagar menos es que llegó por menos (v28) |
 
 **Antes de enseñar o publicar una pantalla:**
 1. Mírala tú, en captura, en 320, 390 y 1280 px. No basta con que el código corra.
@@ -260,3 +262,4 @@ git restore --source origin/respaldo/vNN --staged --worktree . && git restore --
 | **25** | En claro, sin la franja de arriba ni la mancha gris junto al menú de abajo (`tema.css`). El oscuro no cambió |
 | **26** | La mancha gris junto al menú de abajo, quitada también en oscuro (`tema.css`) |
 | **27** | **Términos y condiciones** que hay que aceptar para entrar (`terminos.js`, texto en `index.html`) y **conteo anónimo de uso** (`uso.js`). Los números se ven en una página privada en Cloudflare (`servidor/`). Lo pidió para saber cuántas personas la usan, qué usan más, dónde se pierden y qué falla |
+| **28** | Un pago planeado a una deuda que no se hizo sigue pendiente, con "Cambiarlo o quitarlo". Si se paga una parte de la casa, dice cuánto falta (`pagos.js`, `piel-debo.js`, `avisos.js`, `poses.js`). Son dos de las fallas que se encontraron en la renta de Mi dinero; pidió revisarlas aquí |
