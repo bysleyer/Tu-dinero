@@ -5,9 +5,10 @@
  * Al sacar una versión: sube "numero" (y CACHE en sw.js, el mismo) y escribe en NOVEDADES de 1 a 3 renglones cortos,
  * para alguien que no sabe de la app. Si no hay nada que esa persona vaya a notar, no pongas nada: no sale el aviso.
  */
-const VERSION_APP = { numero: 27, fecha: "30 dic 2026" };
+const VERSION_APP = { numero: 28, fecha: "1 ene 2027" };
 
 const NOVEDADES = {
+  28: ["Si no pagas a tiempo lo que planeaste a una deuda, sigue pendiente hasta que lo pagues o lo quites.", "Si pagas una parte de la casa, la app te dice cuánto falta."],
   24: ["Ahora hay modo claro y oscuro. Cambia solo, según el modo de tu teléfono. Si prefieres uno fijo, está en Más, Apariencia."],
   23: ["El nivel y los logros no salen por ahora: los vamos a rehacer. Lo que ganaste queda guardado."],
   22: ["Si algo sale mal con una actualización, puedes volver a tus datos de antes. Está en Más, Respaldo, Copias automáticas."]

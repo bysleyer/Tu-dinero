@@ -5,7 +5,7 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 **Orden para leer:** 1) Empieza aquí. 2) Lo que ya se decidió y Cómo trabajamos. 3) Para no romperla. 4) Cómo probar y Cómo sacar una versión, antes de publicar.
 
 ## Empieza aquí
-**La versión publicada es la 27 y ya la usan otras personas.** Un error aquí le llega a gente que no puede preguntarte. Sus datos están solo en su teléfono: nadie puede verlos ni recuperarlos desde aquí.
+**La versión publicada es la 28 y ya la usan otras personas.** Un error aquí le llega a gente que no puede preguntarte. Sus datos están solo en su teléfono: nadie puede verlos ni recuperarlos desde aquí.
 
 **Qué es.** HTML, CSS y JavaScript sin librerías ni compilación: lo que está en el repositorio es lo que corre. Se publica con GitHub Pages desde `main`, en https://bysleyer.github.io/Tu-dinero/ (con T mayúscula). El repositorio es `bysleyer/tu-dinero`.
 
@@ -15,12 +15,12 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 - `suave.js`, `barra.js` y `barra.css` son idénticos: si cambias uno, cópialo a la otra. `aportes.js`, `cuentas.js`, `cuentas-pantalla.js`, `avisosfono.js` y `avisosfono.css` son casi iguales: pasa el cambio a mano, sin copiar el archivo entero.
 - Ella tiene sincronización, renta atrasada, acuerdo y préstamo semanal. Eso no se trae aquí.
 
-**En qué punto estamos (30 dic 2026).** No hay nada a medias en el código. Queda esto:
+**En qué punto estamos (1 ene 2027).** No hay nada a medias en el código. Queda esto:
 
 *Falta que lo confirme en un teléfono:*
 1. Que la ventana se cierre al guardar una cuenta o tarjeta, y que la fecha no se salga (iPhone).
 2. Los pasos para instalar, en un Android de verdad.
-3. Que "Términos y condiciones" suba bien, que "Leer más" se deslice y que, al salir de la app, el número llegue a su página (v27).
+3. Que "Términos y condiciones" suba bien, que "Leer más" se deslice (v27). Su página de números ya la abrió y la tiene en su inicio.
 4. Modo claro: que cambie sola con el teléfono y que la hora se lea si la app queda fija en un modo y el iPhone en el otro.
 
 *Se le propuso y no ha contestado. No lo hagas hasta que diga que sí:* traer de Mi dinero el promedio que no cuenta las compras de una sola vez (allá v142, `sinEsperar()` en `motor.js`). Aquí una compra grande todavía sube el promedio y puede alejar la fecha de quedar sin deudas.
@@ -107,6 +107,8 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 | Una deuda podía contarse dos veces al agregar la tarjeta que ya estaba en Debo | Quedaba en los dos lugares | Al agregarla se pregunta si ya está anotada en Debo. Las compras con crédito tampoco se suman como deuda |
 | La persona programó un aporte y no lo vio en Futuro | Solo se preguntaba ese día; la cuenta no lo sabía | Lo que la persona programa se ve en Futuro y en Puedes gastar (v17). Quien ya reparte ese dinero usa `sinAportes`, o se resta dos veces |
 | Pareció que el aviso de prueba no había llegado | Un modo de concentración del iPhone lo guardó sin sonar | Antes de buscar una falla, pregunta si está en el centro de notificaciones y si tiene un modo puesto |
+| Un pago planeado a una deuda se olvidaba al día siguiente y "Puedes gastar" subía | Se descartaba si su fecha ya pasó | Sigue pendiente hasta pagarlo, quitarlo en Debo o planear otro; de uno que se repite, solo la última vez (v28). Prueba cada pago el día antes, el día y el día después |
+| Pagar una parte de la casa la daba por pagada y el resto parecía dinero libre | Se miraba si había un pago, no cuánto | `Vencimientos.casaEnPartes` compara lo pagado con el monto. Solo para la casa: en una factura, pagar menos es que llegó por menos (v28) |
 
 **Antes de enseñar o publicar una pantalla:**
 1. Mírala tú, en captura, en 320, 390 y 1280 px. No basta con que el código corra.
@@ -187,7 +189,7 @@ await p.evaluate(() => Nav.ir("futuro")); // inicio, futuro, deudas, plan, conse
 - **Una pantalla, función o ventana nueva** se agrega en tres lugares: `uso.js`, `SIRVEN` en `servidor/uso.js` y los nombres en `servidor/numeros.html`. Si falta en `SIRVEN`, el servidor rechaza el resumen completo: **sube primero el servidor y después la app.**
 - De un error solo viaja el archivo, la línea y el tipo. El mensaje no, porque podría llevar algo de la persona.
 - Un grupo de menos de 5 teléfonos sale sin número desde el servidor. Con pocos amigos, casi todo dirá "menos de 5".
-- **En Cloudflare son dos programas,** aparte del de avisos, y pasarlos a `main` no los actualiza: `rinde-uso` recibe y guarda las sumas; `rinde-numeros` es la página, usa los datos del otro y va detrás de Cloudflare Access. Su correo está en `DUENO`, en la configuración del programa, nunca aquí. Sin Access o sin `DUENO` la página dice que es privada.
+- **En Cloudflare son dos programas,** aparte del de avisos, y pasarlos a `main` no los actualiza: `rinde-uso` recibe y guarda las sumas; `rinde-numeros` es la página, usa los datos del otro y va detrás de Cloudflare Access. Su correo está en `DUENO`, en la configuración del programa, nunca aquí. Sin Access o sin `DUENO` la página dice que es privada. Access ya está puesto (30 dic 2026): protege solo `rinde-numeros`, entra con su cuenta de Cloudflare y dura 30 días. No lo actives para todos los programas: el conteo y los avisos dejarían de recibir.
 - Desde otra dirección que no sea la publicada, la app no manda nada: las pruebas no ensucian los números.
 
 ## Cómo sacar una versión
@@ -260,3 +262,4 @@ git restore --source origin/respaldo/vNN --staged --worktree . && git restore --
 | **25** | En claro, sin la franja de arriba ni la mancha gris junto al menú de abajo (`tema.css`). El oscuro no cambió |
 | **26** | La mancha gris junto al menú de abajo, quitada también en oscuro (`tema.css`) |
 | **27** | **Términos y condiciones** que hay que aceptar para entrar (`terminos.js`, texto en `index.html`) y **conteo anónimo de uso** (`uso.js`). Los números se ven en una página privada en Cloudflare (`servidor/`). Lo pidió para saber cuántas personas la usan, qué usan más, dónde se pierden y qué falla |
+| **28** | Un pago planeado a una deuda que no se hizo sigue pendiente, con "Cambiarlo o quitarlo". Si se paga una parte de la casa, dice cuánto falta (`pagos.js`, `piel-debo.js`, `avisos.js`, `poses.js`). Son dos de las fallas que se encontraron en la renta de Mi dinero; pidió revisarlas aquí |

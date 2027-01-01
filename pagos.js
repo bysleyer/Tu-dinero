@@ -199,7 +199,8 @@ const Vencimientos = {
           const clave = `${item.claveMov}#${i + 1}`;
           items.push({ ...item, fecha: pt.fecha, movido: { ...info, parte: i + 1 },
             partes: [{ nombre: `${item.nombre} (parte ${i + 1} de ${m.partes.length})`, monto: pt.monto, accion, clave,
-                       sinClave: !!item.inmediato, pagado: !item.inmediato && pagados.has(clave) }] });
+                       sinClave: !!item.inmediato, pagado: !item.inmediato && pagados.has(clave),
+                       ...(item.propio && this.casaEnPartes(item.nombre, { ...pt, variable: item.variable }, clave)) }] });
         });
       }
       // Recargo acordado al mover un pago (ej.: préstamo de una persona): línea aparte en la última fecha.
@@ -228,7 +229,9 @@ const Vencimientos = {
       .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.orden - b.orden);
   },
 
-  // Fechas y montos de los pagos planeados a deudas, desde hoy. Lo ya pagado (con "Ya lo pagué") se ve como pagado;
+  // Fechas y montos de los pagos planeados a deudas. Lo ya pagado (con "Ya lo pagué") se ve como pagado;
+  // El que no se pagó en su día NO desaparece: sigue pendiente (vencido) hasta que se pague, se quite en Debo o se planee otro.
+  // De uno que se repite solo queda la última vez, para que no se junten varias de golpe.
   pagosPlaneadosDeuda(desde, hasta, pagados = this.pagados()) {
     const hoyClave = hoy();
     const fechas = [];
@@ -243,19 +246,26 @@ const Vencimientos = {
     });
     const resta = {};
     const salida = [];
+    const atras = this.desdeVencidos(hoyClave), pagosDe = {}, planes = Almacen.leerPlanesDeuda();
+    // Lo que le pagaste a esa deuda sin tocar "Ya lo pagué", desde 6 días antes de la fecha y después de planearlo
+    const abonado = (pl, fecha) => (pagosDe[pl.deudaId] = pagosDe[pl.deudaId] || Almacen.leerMovimientos().filter(m => m.tipo === "pagoDeuda" && m.deudaId === pl.deudaId && !m.vencimiento))
+      .filter(m => m.fecha >= Jornadas.sumarDias(fecha, -6) && m.fecha <= hoyClave && (m.creado || "") > (pl.creado || "")).reduce((s, m) => s + m.monto, 0);
+    const ultima = {};
+    fechas.forEach(({ pl, fecha }) => { if (fecha < hoyClave && fecha > (ultima[pl.id] || "")) ultima[pl.id] = fecha; });
     fechas.sort((a, b) => a.fecha.localeCompare(b.fecha)).forEach(({ pl, fecha }) => {
       const d = Datos.deudas().find(x => x.id === pl.deudaId);
       if (!d) return;
       const clave = `plandeuda-${pl.id}@${fecha}`;
       const item = monto => ({ id: "plandeuda", deudaId: d.id, letra: "", nombre: `${d.nombre} (pago planeado)`, orden: 12,
-        partes: [{ nombre: `${d.nombre} (pago planeado)`, monto, clave, accion: { tipo: "pagoDeuda", deudaId: d.id } }] });
+        partes: [{ nombre: `${d.nombre} (pago planeado)`, monto, clave, exacto: true, accion: { tipo: "pagoDeuda", deudaId: d.id } }] });
       if (pagados.has(clave)) { if (fecha >= desde && fecha <= hasta) salida.push({ item: item(pl.monto), fecha }); return; }
-      if (fecha < hoyClave) return;
+      if (fecha < hoyClave && (fecha !== ultima[pl.id] || planes.some(x => x.deudaId === pl.deudaId && x.id !== pl.id && Datos.claveDe(new Date(x.creado || 0)) > fecha))) return;
       if (resta[d.id] == null) resta[d.id] = Math.max(0, Datos.saldoReparto(d.id));
-      const monto = redondear(Math.min(pl.monto, resta[d.id]));
+      const monto = redondear(Math.min(pl.monto - (fecha <= hoyClave ? abonado(pl, fecha) : 0), resta[d.id]));
       if (monto <= 0.005) return;
       resta[d.id] = redondear(resta[d.id] - monto);
-      if (fecha >= desde && fecha <= hasta) salida.push({ item: item(monto), fecha });
+      const ve = fecha < atras ? atras : fecha; // uno muy viejo también se ve: va al primer día que se mira
+      if (ve >= desde && ve <= hasta) salida.push({ item: { ...item(monto), vencio: fecha }, fecha: ve });
     });
     return salida;
   },
@@ -272,6 +282,14 @@ const Vencimientos = {
     }).reverse();
     if (queda > 0.005) partes[0].monto = redondear(partes[0].monto + queda);
     return { ...m, partes: partes.filter(pt => pt.monto > 0.005) };
+  },
+
+  // La casa (renta, alquiler o hipoteca) pagada en parte: no está pagada, queda lo que falta. Si otra persona te dio su parte
+  // en efectivo, cuenta el pago completo (montoTotal). Las facturas que varían no: ahí pagar menos es que llegó por menos.
+  casaEnPartes(nombre, p, clave) {
+    if (p.variable || !Proyeccion.esCasa({ nombre, monto: -1 })) return null;
+    const ya = redondear(Almacen.leerMovimientos().filter(m => m.vencimiento === clave && m.tipo === "gasto").reduce((s, m) => s + (m.montoTotal || m.monto), 0));
+    return ya > 0.005 && p.monto - ya > 0.005 ? { monto: redondear(p.monto - ya), abonado: ya, pagado: false } : null;
   },
 
   // Un pago ya vencido que se registró como gasto normal (sin tocar "Ya lo pagué") cuenta como pagado si hay un gasto de
@@ -296,6 +314,9 @@ const Vencimientos = {
       item.fecha = fecha;
       item.partes = item.partes.map((p, i) => {
         const clave = p.clave || `${item.id}-${i}@${fecha}`;
+        if (p.exacto) return { ...p, clave, pagado: pagados.has(clave) };
+        const parte = item.propio && this.casaEnPartes(item.nombre, p, clave);
+        if (parte) return { ...p, clave, ...parte };
         return { ...p, clave, pagado: !p.sinClave && (pagados.has(clave) || (fecha < hoyClave && this.pagadoSinClave(p, fecha))) };
       });
       items.push(item);
@@ -378,7 +399,7 @@ const Vencimientos = {
     const hasta = Jornadas.sumarDias(hoyClave, this.DIAS_ADELANTE);
     const filas = [];
     this.entre(desde, hasta).forEach(item => item.partes.forEach(p => {
-      const dias = this.diasHasta(item.fecha);
+      const dias = this.diasHasta(item.vencio || item.fecha);
       if (dias < 0 && p.pagado) return; // lo pagado que ya pasó no hace falta verlo
       filas.push({ item, p, dias });
     }));
@@ -411,7 +432,8 @@ const Vencimientos = {
           const boton = p.pagado
             ? `<span class="pago-hecho">✓ Pagado</span>`
             : `<button class="boton-chico lleno" data-pagar-venc="${escapar(p.clave)}">Ya lo pagué</button>` + recibo +
-              (puedeMover ? `<button class="boton-chico" data-mover="${escapar(this.claveMover(item))}">Mover</button>` : "");
+              (puedeMover ? `<button class="boton-chico" data-mover="${escapar(this.claveMover(item))}">Mover</button>` : "") +
+              (item.id === "plandeuda" ? `<button class="boton-chico" data-plan-ver="${escapar(item.deudaId)}">Cambiarlo o quitarlo</button>` : "");
           const movido = item.movido && !item.movido.igual
             ? `<div class="mov-detalle"><span class="marca-movido">movido</span> del ${Jornadas.textoDia(item.movido.fechaOriginal).toLowerCase()}</div>` +
               (sinAcuerdo ? `<div class="aviso-movido">⚠ Falta acordarlo con la empresa</div>` : "")
@@ -420,7 +442,7 @@ const Vencimientos = {
             <li class="pago-fila ${color}">
               <div class="mov-info">
                 <div class="mov-tipo">${simbolo ? `<span aria-hidden="true">${simbolo}</span> ` : ""}${escapar(p.nombre)}</div>
-                <div class="mov-detalle">${sinFecha ? "Sin fecha · págalo cuando puedas" : this.cuandoCorto(item.fecha, dias)}${p.estimado && !p.pagado ? ' · <span class="marca-estimado">estimado</span>' : ""}</div>
+                <div class="mov-detalle">${sinFecha ? "Sin fecha · págalo cuando puedas" : this.cuandoCorto(item.fecha, dias)}${p.estimado && !p.pagado ? ' · <span class="marca-estimado">estimado</span>' : ""}${p.abonado > 0.005 && !p.pagado ? `. Pagaste ${dinero(p.abonado)}` : ""}</div>
                 ${movido}
               </div>
               <div class="pago-lado">
@@ -455,6 +477,8 @@ const Vencimientos = {
       if (b) this.pagar(b.dataset.pagarVenc);
       const m = e.target.closest("[data-mover]");
       if (m) Mover.abrir(m.dataset.mover, "pantalla-inicio");
+      const pv = e.target.closest("[data-plan-ver]"); // un pago planeado a una deuda se cambia o se quita en Debo
+      if (pv) { if (typeof Debo !== "undefined") Debo.abiertas.add(pv.dataset.planVer); Nav.ir("deudas"); const d = $("dx-" + pv.dataset.planVer); if (d) d.scrollIntoView({ block: "center" }); }
       const rc = e.target.closest("[data-recibo]");
       if (rc) PagosFijos.abrirRecibo(rc.dataset.recibo, rc.dataset.reciboMes);
     });

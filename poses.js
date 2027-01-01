@@ -24,7 +24,12 @@ const Poses = {
       const d = Datos.deudasDeAntes().find(x => x.id === deuda.deudaId), nombre = d ? d.nombre : "la deuda", debe = Datos.saldoReparto(deuda.deudaId);
       return debe < 0.005 ? ["libre-deuda", `¡Terminaste de pagar ${nombre}!`] : ["abono", `Abonaste ${dinero(deuda.monto)} a ${nombre}. Te quedan ${dinero(debe)}`];
     }
-    if (nuevos.some(m => m.tipo === "gasto" && Plan.esPagoDeCasa(m))) return ["renta", "Casa pagada. Un peso menos"];
+    const casa = nuevos.find(m => m.tipo === "gasto" && Plan.esPagoDeCasa(m));
+    if (casa) {
+      const f = (/@(\d{4}-\d{2}-\d{2})/.exec(casa.vencimiento) || [])[1], id = casa.vencimiento.replace(/-\d+@.*$/, "");
+      const p = f && Vencimientos.entreBase(f, f).filter(i => i.id === id).flatMap(i => i.partes).find(x => x.clave === casa.vencimiento && !x.pagado);
+      return ["renta", p ? `Pagaste ${dinero(casa.montoTotal || casa.monto)} de la casa. Faltan ${dinero(p.monto)}` : "Casa pagada. Un peso menos"];
+    }
     if (nuevos.some(esCheque)) return ["cobro", "¡Ya cobraste!"];
     const roto = nuevos.find(m => (m.reglasFueraPlan || []).length); if (roto) return this.regla(roto);
     const n = nuevos.length ? this.racha() : 0;
