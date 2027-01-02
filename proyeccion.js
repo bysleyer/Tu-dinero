@@ -184,6 +184,8 @@ const Proyeccion = {
       lineas.push({ fecha, orden: 0, tipo: "cheque", id: "cheque", monto, origen, sinRegistrar: cobro < hoyClave ? cobro : undefined,
         nombre: origen === "escenario" ? "Cobro (este escenario)" : cobro < hoyClave ? "Cobro (todavía no lo anotas)" : Cobro.nombre(esperado) });
     };
+    // ¿Ese día entra un cobro que paga la comida y el transporte de la semana que sigue? Si no cobra cada semana, otras semanas salen de lo que ya hay
+    const paga = c => Cobro.semanal() || (!Cobro.varia() && Cobro.es(c));
     // Si no cobra cada semana, sus días de cobro van aparte de lo que se aparta cada semana (súper y transporte)
     if (!Cobro.semanal()) {
       const previo = Cobro.anterior(Jornadas.sumarDias(hoyClave, -1));
@@ -210,14 +212,14 @@ const Proyeccion = {
         const { comida, transporte, minima } = Datos.conFecha(dispPrev, () => ({
           comida: Vencimientos.gasto("comida"), transporte: Vencimientos.gasto("transporte"), minima: this.comidaMinima() }));
         const diasT = transporte ? this.diasTransporte(lunesSig, transporte.diasPorSemana) : 0;
-        if (transporte && transporte.porDia > 0 && diasT > 0) lineas.push({ fecha: hoyClave, orden: Prioridad.orden("transporte") ?? 3, tipo: "semanal", id: "transporte",
+        if (transporte && transporte.porDia > 0 && diasT > 0) lineas.push({ delCheque: paga(cobroPrev), fecha: hoyClave, orden: Prioridad.orden("transporte") ?? 3, tipo: "semanal", id: "transporte",
           nombre: `Transporte (semana que sigue: ${dinero(transporte.porDia)} × ${diasT} ${diasT === 1 ? "día" : "días"})`,
           monto: -redondear(transporte.porDia * diasT) });
         if (comida) {
           const base = extrema && minima != null ? minima : comida.monto;
           const ya = this.comidaYaGastada(gastosComida, dispPrev);
           const falta = redondear(Math.max(0, base - ya));
-          if (falta > 0.005) lineas.push({ fecha: hoyClave, orden: Prioridad.orden("comida") ?? 4, tipo: "semanal", id: "comida",
+          if (falta > 0.005) lineas.push({ delCheque: paga(cobroPrev), fecha: hoyClave, orden: Prioridad.orden("comida") ?? 4, tipo: "semanal", id: "comida",
             nombre: (extrema && minima != null ? "Súper (modo extremo" : "Súper (semana que sigue") + (ya > 0.005 ? `, ya gastaste ${dinero(ya)})` : ")"),
             monto: -falta });
         }
@@ -236,14 +238,14 @@ const Proyeccion = {
       const { comida, transporte, minima } = Datos.conFecha(disponible, () => ({
         comida: Vencimientos.gasto("comida"), transporte: Vencimientos.gasto("transporte"), minima: this.comidaMinima() }));
       const diasTransporte = transporte ? this.diasTransporte(lunesSig, transporte.diasPorSemana) : 0;
-      if (transporte && transporte.porDia > 0 && diasTransporte > 0) lineas.push({ fecha: disponible, orden: Prioridad.orden("transporte") ?? 3, tipo: "semanal", id: "transporte",
+      if (transporte && transporte.porDia > 0 && diasTransporte > 0) lineas.push({ delCheque: paga(cobro), fecha: disponible, orden: Prioridad.orden("transporte") ?? 3, tipo: "semanal", id: "transporte",
         nombre: `Transporte (semana que sigue: ${dinero(transporte.porDia)} × ${diasTransporte} ${diasTransporte === 1 ? "día" : "días"})`,
         monto: -redondear(transporte.porDia * diasTransporte) });
       if (comida) {
         const base = extrema && minima != null ? minima : comida.monto;
         const ya = this.comidaYaGastada(gastosComida, disponible);
         const falta = redondear(Math.max(0, base - ya));
-        if (falta > 0.005) lineas.push({ fecha: disponible, orden: Prioridad.orden("comida") ?? 4, tipo: "semanal", id: "comida",
+        if (falta > 0.005) lineas.push({ delCheque: paga(cobro), fecha: disponible, orden: Prioridad.orden("comida") ?? 4, tipo: "semanal", id: "comida",
           nombre: (extrema && minima != null ? "Súper (modo extremo" : "Súper (semana que sigue") + (ya > 0.005 ? `, ya gastaste ${dinero(ya)})` : ")"),
           monto: -falta });
       }
@@ -268,7 +270,7 @@ const Proyeccion = {
     const atras = Vencimientos.desdeVencidos(hoyClave);
     Vencimientos.entre(atras, fin).forEach(item => {
       const vencido = item.fecha < hoyClave;
-      if (vencido && (item.planeado || item.inmediato)) return;
+      if (vencido && (item.pasado || item.inmediato)) return; // un gasto planeado que no hiciste sigue contando hasta que digas qué pasó
       if (item.alerta || [].concat(excluir || []).includes(item.claveMov)) return; // excluir: una clave o varias
       if (item.inmediato && !item.movido) return;
       if (excluirPlaneado && [].concat(excluirPlaneado).includes(item.planeadoId)) return;

@@ -291,9 +291,10 @@ const Futuro = {
     // 2 y 3: largo plazo, con las reglas de prioridad y del colchón
     const largo = Proyeccion.planDeudas({ chequeEscenario: Escenarios.config()[escenario] });
     const fechaTexto = f => f === "ya" ? "Ya está en cero" : f ? this.dia(f) : null;
-    const nunca = `No se alcanza en ${Math.round(largo.dias / 365)} años con estos números`;
+    const cero = Plan.sinAporte(); // no es que no alcance: su aporte está en cero
+    const nunca = cero ? `Tu aporte está en ${dineroCorto(0)}` : `No se alcanza en ${Math.round(largo.dias / 365)} años con estos números`;
     if (Datos.deudas().length || Cuentas.debo() > 0.005) tarjetas.push({ titulo: "¿Cuándo quedo libre de deudas?", grande: largo.libre === "ya" ? "Ya no debes nada" : fechaTexto(largo.libre) || nunca,
-      texto: largo.libre && largo.libre !== "ya" ? "Con lo que sobra cada semana, en tu orden de deudas." : "", clase: largo.libre ? "positivo" : "negativo" });
+      texto: largo.libre && largo.libre !== "ya" ? "Con lo que sobra cada semana, en tu orden de deudas." : cero && !largo.libre ? "Por eso no hay fecha: nada de lo que te sobra va a tus deudas." : "", boton: cero && !largo.libre ? '<button type="button" class="boton-chico" data-fu-aporte>Cambiar mi aporte</button>' : "", clase: largo.libre ? "positivo" : "negativo" });
 
     // 4. ¿Cuánto cobro al mes?
     const dias = Jornadas.config().diasDeTrabajo || [];
@@ -312,13 +313,15 @@ const Futuro = {
       <section class="tarjeta fu-pregunta">
         <h2>${t.titulo}</h2>
         <p class="fu-grande ${t.clase}">${escapar(t.grande)}</p>
-        ${t.texto ? `<p class="estado">${escapar(t.texto)}</p>` : ""}
+        ${t.texto ? `<p class="estado">${escapar(t.texto)}</p>` : ""}${t.boton || ""}
       </section>`).join("");
   },
 
   iniciar() {
     $("volver-futuro").addEventListener("click", () => this.cerrar());
     $("pantalla-futuro").addEventListener("click", e => {
+      if (e.target.closest("[data-fu-aporte]")) { Nav.ir("deudas"); const d = $("d-aporte"); d.open = true; return d.scrollIntoView({ block: "start" }); }
+      if (e.target.closest("[data-fuera]")) { Estratega.tab = "estrategia"; Nav.ir("consejero"); return window.scrollTo(0, 0); }
       const vis = e.target.closest("[data-fu-vista]");
       if (vis) { Almacen.guardarFuturo({ vista: vis.dataset.fuVista }); this.mostrar(); }
       const dia = e.target.closest("[data-fu-dia]");

@@ -51,7 +51,7 @@ const Ayuda = {
     puedes: ["Qué es “Puedes gastar”", "Por qué no es lo mismo que lo que tienes", () => {
       const s = Plan.semanaReal(), a = s.apretado, t = Dinero.actual();
       return `<p>Lo que tienes no es lo mismo que lo que puedes gastar: parte ya tiene dueño. La app sigue tus cobros y tus pagos por 3 meses, busca el día en que te queda menos, y ese es tu número.</p>
-        <ul class="ay-fi"><li><span>Tienes hoy</span><b>${dinero(t)}</b></li>${a ? `<li><span>Tu día más apretado<small>${Futuro.dia(a.fecha)}</small></span><b>${Futuro.plata(a.saldo)}</b></li>` : ""}<li><span>Puedes gastar</span><b>${dinero(s.libre)}</b></li></ul>`;
+        <ul class="ay-fi"><li><span>Tienes hoy</span><b>${dinero(t)}</b></li>${a && !s.sinAnotar ? `<li><span>Tu día más apretado<small>${Futuro.dia(a.fecha)}</small></span><b>${Futuro.plata(a.saldo)}</b></li>` : ""}<li><span>Puedes gastar</span><b>${dinero(s.libre)}</b></li></ul>${s.sinAnotar ? `<p class="en-nota">Hay un cobro que no has anotado. No cuenta como dinero tuyo hasta que lo anotes en Me pagaron.</p>` : ""}`;
     }],
     deudas: ["Salir de las deudas", "Por cuál empezar", () => {
       const d = Datos.todoLoQueDebes().map(x => [x.nombre, Datos.saldoReparto(x.id)]).filter(x => x[1] > 0.005).sort((a, b) => a[1] - b[1]);

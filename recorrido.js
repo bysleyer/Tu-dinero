@@ -69,12 +69,12 @@ const Recorrido = {
         [de("#dinero-tengo"), "Esto es lo que tienes", "Banco y efectivo, juntos. Baja cuando anotas un gasto y sube cuando cobras. Tócalo para ver cuánto hay en cada cuenta, agregar una tarjeta o corregirlo."],
         [de(".px-globo"), "El número más importante", () => {
           const s = Plan.semanaReal(), t = Dinero.actual();
-          return s.libre > 0.005 ? `Tienes ${dinero(t)}, pero parte ya tiene dueño. Puedes gastar <b>${dinero(s.libre)}</b> sin fallar en ningún pago. Tócalo para ver de dónde sale.` : `Tienes ${dinero(t)}, pero ya está comprometido. Por eso dice ${dinero(0)}. Tócalo para ver el motivo.`;
+          return s.libre > 0.005 ? `Tienes ${dinero(t)}, pero parte ya tiene dueño. Puedes gastar <b>${dinero(s.libre)}</b> sin fallar en ningún pago. Un cobro cuenta cuando lo anotas. Tócalo para ver de dónde sale.` : `Tienes ${dinero(t)}, pero ya está comprometido. Por eso dice ${dinero(0)}. Tócalo para ver el motivo.`;
         }],
         [con("#inicio-semana .kpi", "Para después"), "Para después", "Es dinero que tienes hoy, pero hace falta para pagos que vienen. No lo gastes. Tócalo para ver cuáles son."],
         [de("#piel-semana"), "Tus próximos 7 días", "Punto <b>verde</b>: ese día cobras. Punto <b>amarillo</b>: tienes un pago. Aro <b>rojo</b>: ese día te falta dinero. Toca un día para ver qué pasa."],
         [de("#piel-rapidos"), "Lo que más vas a usar", "Un toque para anotar un gasto, un cobro o un pago de deuda. <b>¿Y si…?</b> te deja probar algo antes de hacerlo."],
-        [de("#inicio-pagos"), "Lo que viene", "Lo que te toca pagar en 14 días, en orden. Cuando pagues algo, tócalo y elige <b>Ya lo pagué</b>. Así se descuenta y no se cuenta dos veces."],
+        [de("#inicio-pagos"), "Lo que viene", "Lo que te toca pagar en 14 días, en orden. Cuando pagues algo, tócalo y elige <b>Ya lo pagué</b>. Así se descuenta y no se cuenta dos veces. Si algo no está claro, la app te pregunta ahí."],
         [de("#inicio-movimientos"), "Últimos movimientos", "Lo último que anotaste. Toca uno para corregirlo o borrarlo. <b>Ver todos</b> abre la lista completa."],
         [de("#ordenar-hoy"), "Ponlo a tu gusto", "Con <b>Ordenar</b> decides qué va primero en esta pantalla."],
         [de("#pantalla-inicio .ay-btn"), "¿Quieres saber más?", "Con el <b>?</b> ves esta pantalla parte por parte. Casi todas las pantallas tienen el suyo."],
@@ -111,7 +111,7 @@ const Recorrido = {
         [de("#hoja-continuar"), "Guárdalo", "Si te equivocas, no pasa nada: se corrige o se borra después."]
       ],
       "pantalla-futuro": [
-        [de("#pantalla-futuro .fx-graf"), "¿Te va a faltar dinero?", "La respuesta sale aquí primero. Si te va a faltar, dice qué día y cuánto."],
+        [de("#pantalla-futuro .fx-graf"), "¿Te va a faltar dinero?", "La respuesta sale aquí primero. Si te va a faltar, dice qué día y cuánto. Lo que gastas sin planear no se resta aquí."],
         [de("#fu-ysi"), "Prueba antes de decidir", "¿Un gasto grande? ¿Un cobro menor? Míralo aquí sin cambiar nada de lo tuyo."],
         [de("#fu-libre"), "Un día sin trabajar", "Dile a la app qué día no vas a trabajar y ajusta tu próximo cobro."],
         [de("#pantalla-futuro .fx-cal"), "Día por día", "El número pequeño es lo que te queda ese día. <b>Verde</b>: bien. <b>Amarillo</b>: casi nada. <b>Rojo</b>: te falta. <b>$</b> es un cobro y las letras son pagos. Toca un día para ver el detalle."],
