@@ -5,7 +5,7 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 **Orden para leer:** 1) Empieza aquí. 2) Lo que ya se decidió y Cómo trabajamos. 3) Para no romperla. 4) Cómo probar y Cómo sacar una versión, antes de publicar.
 
 ## Empieza aquí
-**La versión publicada es la 28 y ya la usan otras personas.** Un error aquí le llega a gente que no puede preguntarte. Sus datos están solo en su teléfono: nadie puede verlos ni recuperarlos desde aquí.
+**La versión publicada es la 29 y ya la usan otras personas.** Un error aquí le llega a gente que no puede preguntarte. Sus datos están solo en su teléfono: nadie puede verlos ni recuperarlos desde aquí.
 
 **Qué es.** HTML, CSS y JavaScript sin librerías ni compilación: lo que está en el repositorio es lo que corre. Se publica con GitHub Pages desde `main`, en https://bysleyer.github.io/Tu-dinero/ (con T mayúscula). El repositorio es `bysleyer/tu-dinero`.
 
@@ -15,7 +15,7 @@ App para manejar el dinero propio: dice cuánto puedes gastar sin fallar en ning
 - `suave.js`, `barra.js` y `barra.css` son idénticos: si cambias uno, cópialo a la otra. `aportes.js`, `cuentas.js`, `cuentas-pantalla.js`, `avisosfono.js` y `avisosfono.css` son casi iguales: pasa el cambio a mano, sin copiar el archivo entero.
 - Ella tiene sincronización, renta atrasada, acuerdo y préstamo semanal. Eso no se trae aquí.
 
-**En qué punto estamos (1 ene 2027).** No hay nada a medias en el código. Queda esto:
+**En qué punto estamos (2 ene 2027).** La v29 corrige ocho formas en que la app podía engañar a la persona; salieron al atacarla y él pidió arreglarlas. No hay nada a medias en el código. Queda esto:
 
 *Falta que lo confirme en un teléfono:*
 1. Que la ventana se cierre al guardar una cuenta o tarjeta, y que la fecha no se salga (iPhone).
@@ -108,7 +108,15 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 | La persona programó un aporte y no lo vio en Futuro | Solo se preguntaba ese día; la cuenta no lo sabía | Lo que la persona programa se ve en Futuro y en Puedes gastar (v17). Quien ya reparte ese dinero usa `sinAportes`, o se resta dos veces |
 | Pareció que el aviso de prueba no había llegado | Un modo de concentración del iPhone lo guardó sin sonar | Antes de buscar una falla, pregunta si está en el centro de notificaciones y si tiene un modo puesto |
 | Un pago planeado a una deuda se olvidaba al día siguiente y "Puedes gastar" subía | Se descartaba si su fecha ya pasó | Sigue pendiente hasta pagarlo, quitarlo en Debo o planear otro; de uno que se repite, solo la última vez (v28). Prueba cada pago el día antes, el día y el día después |
-| Pagar una parte de la casa la daba por pagada y el resto parecía dinero libre | Se miraba si había un pago, no cuánto | `Vencimientos.casaEnPartes` compara lo pagado con el monto. Solo para la casa: en una factura, pagar menos es que llegó por menos (v28) |
+| Pagar una parte de la casa la daba por pagada y el resto parecía dinero libre | Se miraba si había un pago, no cuánto | `Vencimientos.casaEnPartes` compara lo pagado con el monto. Solo para la casa. En una factura se pregunta si falta el resto (v29) |
+| El día de cobro y los días siguientes, "Puedes gastar" incluía el cobro que no se había anotado | La cuenta pone ese cobro hoy para no decir que falta dinero, y la pantalla lo tomaba por dinero que ya está | Lo de hoy sale solo de lo que hay (`sinCheque` en `Plan.semanaReal`) y el cobro se dice aparte. `delCheque` marca la comida y el transporte que paga ese cobro; si no se cobra cada semana, solo cuando caen el mismo día. Pruébalo con las cinco formas de cobrar (v29) |
+| Una factura pagada a medias decía "Pagado" | Bastaba con que hubiera un pago | Se pregunta (`faltaResto`) y se guarda `parcial` en el movimiento. No supongas ninguna de las dos (v29) |
+| Una compra de la misma categoría daba por pagada una factura vencida | Bastaba con que el monto se pareciera | Solo el mismo monto cuenta solo. Si se parece, se pregunta en la fila y la factura sigue contando; `noEs` guarda el "no" (v29) |
+| Un gasto que se repite y no se hizo se dejaba de contar al otro día | Se descartaba al pasar su fecha | Cuenta hasta que la persona diga qué pasó, o hasta que llegue la vez que sigue (v29) |
+| Con "Mi aporte" en cero, Futuro decía que la deuda no se alcanzaba | La pantalla no decía que el aporte estaba en cero | Si una cuenta no da resultado por un ajuste de la persona, nombra ese ajuste y lleva a cambiarlo (v29) |
+| Una deuda sin pago planeado y lo que se gasta sin planear no se restaban ni se decían | La cuenta solo lleva lo que tiene fecha | No se restan; se dicen al lado (`Plan.sinPlan`, `fx-mas`). Lo gastado va como suma de 4 semanas, no como costumbre, porque aquí las compras únicas no se apartan (v29) |
+| Una cuenta quedaba en negativo sin avisar | Nadie miraba el saldo antes de guardar | `Cuentas.seguro(mov)` pregunta antes. Úsalo en toda ventana nueva que saque dinero de una cuenta (v29) |
+| En 320 px, una pregunta en "Lo que viene" salía cortada. Se vio antes de publicar | El detalle de las filas se corta a tres renglones | Una fila abierta enseña su texto completo (`piel.css`) |
 
 **Antes de enseñar o publicar una pantalla:**
 1. Mírala tú, en captura, en 320, 390 y 1280 px. No basta con que el código corra.
@@ -178,7 +186,7 @@ await p.evaluate(() => Nav.ir("futuro")); // inicio, futuro, deudas, plan, conse
 ```
 
 - Hazlo en 320, 390 y 1280 px, en las dos monedas, y comprueba que `document.documentElement.scrollWidth` no pase de `innerWidth` y que no haya errores (`pageerror`).
-- Aquí no hay pruebas guardadas: compara con la versión anterior, que sacas con `git archive origin/main | tar x -C CARPETA`. Si no ibas a cambiar una cuenta, no debe cambiar ningún número.
+- Hay una prueba guardada, con datos inventados, en el repositorio privado de datos: `pruebas/p-rinde-ocho.js`. Con `GRUPO=0` a `GRUPO=3` a la vez termina en medio minuto. En la v29 da 117 de 117. Para lo demás, compara con la versión anterior, que sacas con `git archive origin/main | tar x -C CARPETA`. Si no ibas a cambiar una cuenta, no debe cambiar ningún número.
 - Prueba también entrar desde cero, contestando las preguntas como una persona nueva.
 
 ## Términos y conteo de uso (v27)
